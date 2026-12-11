@@ -40,6 +40,10 @@ def load_avatar(avatar_id):
     return cv2.resize(image, size)
 
 
+def warm_up(*_args, **_kwargs):
+    """The separate worker prepares the portrait before exposing /health."""
+
+
 def render_clip(url, chunks, size):
     wav = BytesIO()
     with wave.open(wav, "wb") as stream:
