@@ -50,7 +50,7 @@ def render_clip(url, chunks, size):
     request = Request(url + "/render", data=wav.getvalue(), headers={"Content-Type": "audio/wav"})
     with TemporaryDirectory() as folder:
         path = Path(folder) / "render.mp4"
-        with urlopen(request, timeout=90) as response:
+        with urlopen(request, timeout=360) as response:
             payload = response.read(32 * 1024 * 1024 + 1)
         if len(payload) > 32 * 1024 * 1024:
             raise ValueError("Rendered clip exceeded 32 MiB")

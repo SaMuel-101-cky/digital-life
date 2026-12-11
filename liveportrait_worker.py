@@ -21,8 +21,20 @@ def main():
 
     import sys
     sys.path.insert(0, str(root))
+    import torch
     from omegaconf import OmegaConf
     from src.pipelines.gradio_live_portrait_pipeline import GradioLivePortraitPipeline
+
+    import soundfile
+    from types import SimpleNamespace
+    from src.pipelines import joyvasa_audio_to_motion_pipeline as joyvasa
+
+    def load_wav(path):
+        samples, rate = soundfile.read(path, dtype="float32", always_2d=True)
+        return torch.from_numpy(samples.T.copy()), rate
+
+    # This worker receives PCM WAV. Decode it without TorchCodec's FFmpeg DLLs.
+    joyvasa.torchaudio = SimpleNamespace(load=load_wav, functional=joyvasa.torchaudio.functional)
 
     config = OmegaConf.load(args.config)
     config.infer_params.flag_pasteback = True
@@ -55,9 +67,11 @@ def main():
                 with TemporaryDirectory() as folder:
                     audio = Path(folder) / "speech.wav"
                     audio.write_bytes(self.rfile.read(size))
-                    video, _, _ = pipeline.run_audio_driving(
-                        str(audio), str(portrait), save_dir=folder
-                    )
+                    checkpoint_args = [argparse.Namespace, (type(portrait), "pathlib.PosixPath")]
+                    with torch.serialization.safe_globals(checkpoint_args):
+                        video, _, _ = pipeline.run_audio_driving(
+                            str(audio), str(portrait), save_dir=folder
+                        )
                     payload = Path(video).read_bytes()
             except Exception:
                 traceback.print_exc()
