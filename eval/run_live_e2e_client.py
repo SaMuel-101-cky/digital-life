@@ -433,7 +433,7 @@ class Capture:
 async def main():
     global PROMPT
     parser = argparse.ArgumentParser()
-    parser.add_argument("--case", required=True, choices=["E2E-01", "E2E-02", "E2E-03", "E2E-04"])
+    parser.add_argument("--case", required=True, choices=["E2E-01", "E2E-02", "E2E-03", "E2E-04", "E2E-05"])
     parser.add_argument("--avatar", required=True)
     parser.add_argument("--tts", required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:8011")

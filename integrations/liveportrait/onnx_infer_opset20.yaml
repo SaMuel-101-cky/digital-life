@@ -1,0 +1,105 @@
+models:
+  warping_spade:
+    name: WarpingSpadeModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/warping_spade_opset20.onnx
+  motion_extractor:
+    name: MotionExtractorModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/motion_extractor.onnx
+  landmark:
+    name: LandmarkModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/landmark.onnx
+  face_analysis:
+    name: FaceAnalysisModel
+    predict_type: ort
+    model_path:
+    - ./checkpoints/liveportrait_onnx/retinaface_det_static.onnx
+    - ./checkpoints/liveportrait_onnx/face_2dpose_106_static.onnx
+  app_feat_extractor:
+    name: AppearanceFeatureExtractorModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/appearance_feature_extractor.onnx
+  stitching:
+    name: StitchingModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/stitching.onnx
+  stitching_eye_retarget:
+    name: StitchingModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/stitching_eye.onnx
+  stitching_lip_retarget:
+    name: StitchingModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/stitching_lip.onnx
+animal_models:
+  warping_spade:
+    name: WarpingSpadeModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_animal_onnx/warping_spade.onnx
+  motion_extractor:
+    name: MotionExtractorModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_animal_onnx/motion_extractor.onnx
+  app_feat_extractor:
+    name: AppearanceFeatureExtractorModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_animal_onnx/appearance_feature_extractor.onnx
+  stitching:
+    name: StitchingModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_animal_onnx/stitching.onnx
+  stitching_eye_retarget:
+    name: StitchingModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_animal_onnx/stitching_eye.onnx
+  stitching_lip_retarget:
+    name: StitchingModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_animal_onnx/stitching_lip.onnx
+  landmark:
+    name: LandmarkModel
+    predict_type: ort
+    model_path: ./checkpoints/liveportrait_onnx/landmark.onnx
+  face_analysis:
+    name: FaceAnalysisModel
+    predict_type: ort
+    model_path:
+    - ./checkpoints/liveportrait_onnx/retinaface_det_static.onnx
+    - ./checkpoints/liveportrait_onnx/face_2dpose_106_static.onnx
+joyvasa_models:
+  motion_model_path: checkpoints/JoyVASA/motion_generator/motion_generator_hubert_chinese.pt
+  audio_model_path: checkpoints/chinese-hubert-base
+  motion_template_path: checkpoints/JoyVASA/motion_template/motion_template.pkl
+crop_params:
+  src_dsize: 512
+  src_scale: 2.3
+  src_vx_ratio: 0.0
+  src_vy_ratio: -0.125
+  dri_scale: 2.2
+  dri_vx_ratio: 0.0
+  dri_vy_ratio: -0.1
+infer_params:
+  flag_crop_driving_video: false
+  flag_normalize_lip: true
+  flag_source_video_eye_retargeting: false
+  flag_video_editing_head_rotation: false
+  flag_eye_retargeting: false
+  flag_lip_retargeting: false
+  flag_stitching: true
+  flag_relative_motion: true
+  flag_pasteback: true
+  flag_do_crop: true
+  flag_do_rot: true
+  lip_normalize_threshold: 0.03
+  source_video_eye_retargeting_threshold: 0.18
+  driving_smooth_observation_variance: 1.0e-07
+  anchor_frame: 0
+  mask_crop_path: ./assets/mask_template.png
+  driving_multiplier: 1.0
+  animation_region: all
+  cfg_mode: incremental
+  cfg_scale: 1.2
+  source_max_dim: 1280
+  source_division: 2

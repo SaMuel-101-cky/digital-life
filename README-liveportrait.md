@@ -1,48 +1,68 @@
-# LiveTalking + FasterLivePortrait + JoyVASA
+# LiveTalking + CosyVoice + FasterLivePortrait/JoyVASA
 
-`LivePortrait-adapter` 上的原型使用 LiveTalking 接收文字或 WAV。TTS 仍由 LiveTalking 执行。适配器按句收集 16 kHz PCM，将该句音频交给本机 FasterLivePortrait 服务。JoyVASA 生成运动数据，FasterLivePortrait 渲染人像，LiveTalking 用原始 PCM 和渲染帧在 WebRTC 中同步播放。
+本地 LivePortrait-adapter 的提交已合并到总整合分支，保留原适配器、worker 和时间轴逻辑。run_liveportrait.py 现在可以注册本仓库的 CosyVoice 插件，并与 eval 的 E2E-05 入口共用。
 
-首版面向单会话和单张人像。模型生成期间浏览器显示静态人像。每段最长 12 秒，视频按 25 FPS 播放。首帧等待包含整段模型推理及编码。打断会清理适配器的待播段，已经交给 WebRTC 的帧仍可能短暂播放，模型服务中的当前任务会自然结束。
+这是单会话、单张人像的分段生成后端：收集 16kHz PCM，JoyVASA 生成运动，FasterLivePortrait 渲染，LiveTalking 按 25 FPS 播放原音频与对应视频。每段最长 12 秒；生成期间显示静态人像。首帧等待包含整段推理和编码。它不保证实时逐帧生成，性能由实际测评确认。打断会清理待播段，已交给 WebRTC 的帧可能短暂播放，worker 当前任务自然结束。
 
-## 测试准备
+## 本地资源
 
-- 两个 Python 环境。一个是已跑通 WebRTC 的 LiveTalking 环境，另一个是按 [FasterLivePortrait 上游说明](https://github.com/warmshao/FasterLivePortrait#environment-setup) 安装的环境。当前项目的原版 LivePortrait 环境可能需要另装 FasterLivePortrait 的依赖。
-- LiveTalking 启动入口按项目现有的 `2aa3ca11ab48d519997bed3b9a274faaa68c4604` 检查。建议给这次测试单独准备一份 LiveTalking checkout，避免多个服务共用数据库和日志。启动器在内存中注册后端。
-- FasterLivePortrait 需要渲染权重、JoyVASA 和 chinese-hubert-base。上游 README 的 JoyVASA 更新说明有下载命令。Windows 还需准备上游要求的 FFmpeg 文件。先在 FasterLivePortrait WebUI 的 **Driving Audio** 用同一张人像和短 WAV 跑通。若已验证的是 TensorRT 环境，下面的 worker 命令加上 `--config configs/trt_infer.yaml`。
-- 准备一张正面、单人脸的人像，两个进程使用同一张图片。先用 2–5 秒语音试跑。
+默认 --local-root 是启动脚本所在仓库；独立 worktree 可指向 D:/staff_cky/digital-life 复用已有资源。
 
-## PowerShell 启动
+- LiveTalking：local-root/LiveTalking，基线 2aa3ca11ab48d519997bed3b9a274faaa68c4604。
+- FasterLivePortrait：local-root/local_models/repos/avatar_animation/FasterLivePortrait，本机基线 8aad3602177547aaa5e4beec0c3ef5b7944e7a1f。
+- 人像：默认 local-root/test_assets/video/portrait.png。worker 和 LiveTalking 必须使用同一张图。
+- 三个独立环境：CosyVoice、LiveTalking、FasterLivePortrait；沿用已有安装。
+- worker 默认使用仓库内 integrations/liveportrait/onnx_infer_opset20.yaml，来自本机新增配置；权重路径相对 FasterLivePortrait 根目录。
 
-两个窗口都先切到此分支的工作区。变量用自己机器上的绝对路径。每个窗口里各自设置 portrait。
+权重、环境、上游 checkout 均不提交。先准备 FasterLivePortrait、JoyVASA、chinese-hubert-base 权重和 FFmpeg。worker 读取 PCM WAV 时使用 SoundFile，保留已有 Windows 兼容实现。安装与模型文件清单依据固定版本，不在此入口自动下载权重。
 
-窗口一使用 FasterLivePortrait 环境：
+## 启动三个进程
 
-```powershell
-$portrait = 'D:\test-assets\portrait.jpg'
-$fasterRoot = 'D:\models\FasterLivePortrait'
-python .\liveportrait_worker.py --faster-root $fasterRoot --portrait $portrait
-```
+在总整合仓库目录打开 PowerShell。
 
-等 worker 打印监听 9871 后，窗口二使用 LiveTalking 环境：
+窗口一启动 CosyVoice，详见 [CosyVoice 说明](docs/CosyVoice整合.md)：
 
-```powershell
-$portrait = 'D:\test-assets\portrait.jpg'
-$liveTalkingRoot = 'D:\models\LiveTalking'
-python .\run_liveportrait.py --livetalking $liveTalkingRoot --portrait $portrait --transport webrtc --tts edgetts --avatar_id liveportrait --max_session 1 --listenport 8012
-```
+~~~powershell
+$localRoot = 'D:\staff_cky\digital-life'
+& "$localRoot/local_models/envs/cosyvoice/python.exe" -B ./serve_cosyvoice.py --local-root $localRoot
+~~~
 
-打开 [本地 LiveTalking 页面](http://127.0.0.1:8012/index.html)，连接后先上传 WAV 或发送 Echo 短句。WAV 能单独验证视频驱动。Echo 还会验证 Edge-TTS，需要联网。确认能看到待机人像，随后能听到语音并看到对应口型。可发两句或用页面打断，观察是否出现旧片段。若推理失败，查看 worker 窗口的错误栈。
+窗口二在已有 FasterLivePortrait 环境中启动 worker：
 
-`python -B -m unittest test_liveportrait_adapter` 可检查时间轴换算。GPU 推理和浏览器联调需在装好权重后执行。
+~~~powershell
+$localRoot = 'D:\staff_cky\digital-life'
+& "$localRoot/local_models/envs/fasterliveportrait/python.exe" -B ./liveportrait_worker.py --local-root $localRoot --port 9871
+~~~
 
-### 本项目的 Windows ONNX 配置
+可以覆盖 --faster-root、--portrait 和 --config。显式相对 config 路径按 FasterLivePortrait 根目录解析；默认 config 来自本仓库。Windows PATH 需包含 FFmpeg 的 Library/bin 和当前环境 PyTorch 的 Lib/site-packages/torch/lib。worker 打印监听信息后再启动窗口三：
 
-使用 Python 3.10、PyTorch 2.9.1+cu128、ONNX Runtime GPU 1.23.2 和 Transformers 4.38.0。JoyVASA 的 HuBERT 包装与较新版本的 SDPA 路径存在接口差异。worker 使用 SoundFile 读取 PCM WAV。
+~~~powershell
+$localRoot = 'D:\staff_cky\digital-life'
+& "$localRoot/local_models/envs/livetalking/python.exe" -B ./run_liveportrait.py --local-root $localRoot --tts cosyvoice --tts-server http://127.0.0.1:9881 --worker-port 9871 --transport webrtc --avatar_id liveportrait --listenport 8012
+~~~
 
-原版 warping_spade.onnx 使用 opset 16 的 GridSample，无法执行模型中的 5 维采样。用 ONNX 的版本转换器生成独立模型与配置。以下命令在 FasterLivePortrait 根目录和其 Python 环境中执行：
+打开 http://127.0.0.1:8012/index.html 后连接，可用 Echo 文字或上传 WAV。选择其他 TTS 时仍可传 --tts edgetts 或 --tts gpt-sovits，TTS 参数沿用 LiveTalking 配置。启动器固定模型 liveportrait、25 FPS、单会话，不接受其他值覆盖这一原型约定。Chat 另外依赖本机 LLM 设置。
 
-```powershell
-python -c "import onnx; from onnx import version_converter; from omegaconf import OmegaConf; model=version_converter.convert_version(onnx.load('checkpoints/liveportrait_onnx/warping_spade.onnx'),20); onnx.checker.check_model(model); onnx.save(model,'checkpoints/liveportrait_onnx/warping_spade_opset20.onnx'); config=OmegaConf.load('configs/onnx_infer.yaml'); config.models.warping_spade.model_path='./checkpoints/liveportrait_onnx/warping_spade_opset20.onnx'; OmegaConf.save(config,'configs/onnx_infer_opset20.yaml')"
-```
+--check 只检查路径、源码布局或插件注册，不调用 worker、不加载模型权重，也不代表模型资源/推理已验收。
 
-启动 worker 时加上 `--config configs/onnx_infer_opset20.yaml`。Windows 的 PATH 需要包含项目 FFmpeg 的 `Library/bin` 和 FasterLivePortrait 环境中 PyTorch 的 `Lib/site-packages/torch/lib`。此配置可用于验证接入，出画速度以实际推理为准。
+## Windows ONNX 配置
+
+本机记录为 Python 3.10、PyTorch 2.9.1+cu128、ONNX Runtime GPU 1.23.2、Transformers 4.38.0。默认配置使用 warping_spade_opset20.onnx。若机器上只有原始 opset16 文件，可在 FasterLivePortrait 根目录和对应环境执行以下本地转换，不覆盖原模型：
+
+~~~powershell
+python -c "import onnx; from onnx import version_converter; model=version_converter.convert_version(onnx.load('checkpoints/liveportrait_onnx/warping_spade.onnx'),20); onnx.checker.check_model(model); onnx.save(model,'checkpoints/liveportrait_onnx/warping_spade_opset20.onnx')"
+~~~
+
+已有转换文件时跳过。若采用其他经验证的配置，用 --config 显式指定，例如 configs/trt_infer.yaml。该配置与上游提交一起固定，不能只复制 YAML 就认定权重齐备。
+
+## eval 对接
+
+先手动启动 TTS 和 worker，评测启动器只管理它自己启动的 LiveTalking 与采样进程：
+
+~~~powershell
+./eval/run_live_e2e_case.ps1 -LocalRoot $localRoot -CaseId E2E-05 -Model liveportrait -Avatar liveportrait -Tts cosyvoice -Portrait "$localRoot/test_assets/video/portrait.png" -WorkerPort 9871 -Mode echo -DryRun
+~~~
+
+去掉 -DryRun 才会执行测评。此处只给参数预览，实际时长、文本、打断和生成超时需结合分段后端特点设置。客户端目前单次等待首回复上限 60 秒，同时受整场时长限制；超时会记失败，不视为模型或脚本测评已通过。--check / -DryRun 通过也不等于 GPU 链路通过。
+
+本轮按用户要求只做代码整合；完整模型联调和测评交由用户执行。

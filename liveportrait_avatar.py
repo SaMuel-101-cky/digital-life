@@ -100,6 +100,10 @@ class LivePortraitAvatar(BaseAvatar):
 
     def put_audio_frame(self, audio_chunk, datainfo=None):
         info = dict(datainfo or {})
+        if info.get("status") == "start" and info.get("_cival_request_started_perf") is not None and os.environ.get("CIVAL_E2E_RUN_DIR"):
+            from time import perf_counter
+            from eval.cival_e2e_events import record_stage
+            record_stage("server_first_tts_audio_frame", info["_cival_request_started_perf"], perf_counter(), info)
         data = np.zeros(self.chunk, dtype=np.float32)
         count = min(len(audio_chunk), self.chunk)
         data[:count] = audio_chunk[:count]

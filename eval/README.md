@@ -92,3 +92,7 @@ E2E 输出含 run.json、client_metrics.json、service_events.jsonl、client_eve
 ## 对接状态
 
 当前任务按用户要求完成代码对接，实际模型测评交由用户执行。迁移中发现带 DataChannel 的客户端可能等待首次音频前端延迟导入，预热尚未实现；详见 [对接记录](../docs/数字人测评对接记录.md)。不要将本次代码提交视为完整实机测评已通过。
+
+## LivePortrait 分段后端
+
+本地 LivePortrait-adapter 已与当前 TTS 接入整合，可使用 `-Model liveportrait -CaseId E2E-05 -Portrait <人像路径> -WorkerPort 9871`。先手动启动 FasterLivePortrait worker 与 TTS；`-DryRun` 只预览参数。完整启动与分段生成限制见 [LivePortrait 说明](../README-liveportrait.md)。E2E-05 的新内置入口与原 measure_e2e.ps1 外部请求包装器均保留；不要将分段生成的播放 FPS 当作模型实时生成 FPS。

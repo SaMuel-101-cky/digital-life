@@ -1,6 +1,7 @@
 """Run inside the FasterLivePortrait environment and serve one local portrait."""
 
 import argparse
+import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import os
 from pathlib import Path
@@ -8,15 +9,33 @@ from tempfile import TemporaryDirectory
 import traceback
 
 
+REPO = Path(__file__).resolve().parent
+
+def resolve_paths(local_root, faster_root, portrait, config):
+    local_root = local_root.resolve()
+    root = (faster_root or local_root / "local_models/repos/avatar_animation/FasterLivePortrait").resolve()
+    portrait = (portrait or local_root / "test_assets/video/portrait.png").resolve()
+    if config is None:
+        config = REPO / "integrations/liveportrait/onnx_infer_opset20.yaml"
+    elif not config.is_absolute():
+        config = root / config
+    return root, portrait, config.resolve()
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--faster-root", type=Path, required=True)
-    parser.add_argument("--portrait", type=Path, required=True)
-    parser.add_argument("--config", default="configs/onnx_infer.yaml")
+    parser.add_argument("--local-root", type=Path, default=REPO)
+    parser.add_argument("--faster-root", type=Path)
+    parser.add_argument("--portrait", type=Path)
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--check", action="store_true", help="Check paths only; does not load or validate model weights")
     parser.add_argument("--port", type=int, default=9871)
     args = parser.parse_args()
-    portrait = args.portrait.resolve(strict=True)
-    root = args.faster_root.resolve(strict=True)
+    root, portrait, config_path = resolve_paths(args.local_root, args.faster_root, args.portrait, args.config)
+    if not root.is_dir() or not portrait.is_file() or not config_path.is_file():
+        parser.error("FasterLivePortrait checkout, portrait or config does not exist")
+    if args.check:
+        print(json.dumps({"faster_root": str(root), "portrait": str(portrait), "config": str(config_path), "weights_loaded": False}))
+        return
     os.chdir(root)
 
     import sys
@@ -36,7 +55,7 @@ def main():
     # This worker receives PCM WAV. Decode it without TorchCodec's FFmpeg DLLs.
     joyvasa.torchaudio = SimpleNamespace(load=load_wav, functional=joyvasa.torchaudio.functional)
 
-    config = OmegaConf.load(args.config)
+    config = OmegaConf.load(config_path)
     config.infer_params.flag_pasteback = True
     config.infer_params.flag_relative_motion = False
     pipeline = GradioLivePortraitPipeline(config)

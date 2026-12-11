@@ -14,7 +14,8 @@
 - [ ] 让运行时插件安装重复调用时保持幂等；目前同一 Python 进程内只允许安装一次，重复调用会明确报错，正常重新启动进程不受影响。
 - [ ] 补充零样本模式的自动化分派与参数测试，保留实际模型合成验证。
 - [ ] 参考音频特征缓存，减少重复提取开销。
-- [ ] 与 LivePortrait-adapter 分支整合统一启动入口，验证 CosyVoice + FasterLivePortrait/JoyVASA；当前只验证 Wav2Lip 组合。
+- [x] 与 LivePortrait-adapter 分支完成代码和启动入口整合，新增 eval/E2E-05。
+- [ ] 完成 CosyVoice + FasterLivePortrait/JoyVASA 的实际模型联调与性能测评。
 - [ ] 多会话调度与打断恢复：当前模型一次处理一个请求，忙时返回 409，没有请求排队或自动重试。
 - [ ] 对 60 秒阻塞读取、连续打断、长文本、服务中途退出和首音频后失败做专门验证。
 - [ ] 统一设备/环境/源码版本记录和实验编号，接入同事的端到端评测工具。
@@ -29,3 +30,7 @@
 - 已有 16 项自动化测试；已完成实际 instruct2 合成和 Wav2Lip/WebRTC 非静音音视频接收测试。
 
 运行方式见 [CosyVoice 整合说明](CosyVoice整合.md)。
+
+## 总整合审查补充
+
+- [ ] LivePortrait 的 server_first_tts_audio_frame 事件按 request_id 去重。目前每句开始会记录一次，客户端读取第一次匹配事件，首音频延迟结果不受影响；作为后续小项整理。

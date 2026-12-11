@@ -33,7 +33,7 @@ digital-life/
 
 ## 协作约定
 
-项目维护的脚本、评测源码和配置可以随仓库共享。模块专用评测源码放在相应模块的 `eval/` 下。上游项目各自保留 Git 历史，本仓库通过部署手册记录来源和版本。依赖环境、模型权重、素材、数据集和实验产物保存在本机，Git 中用 `.gitkeep` 保留目录入口。API 密钥写入本机的 `.env` 或环境变量。
+项目维护的脚本、评测源码和配置可以随仓库共享。项目维护的评测入口统一放在仓库根目录的 `eval/` 下。上游项目各自保留 Git 历史，本仓库通过部署手册记录来源和版本。依赖环境、模型权重、素材、数据集和实验产物保存在本机，Git 中用 `.gitkeep` 保留目录入口。API 密钥写入本机的 `.env` 或环境变量。
 
 ## CosyVoice 整合
 
@@ -42,3 +42,7 @@ digital-life/
 ## 数字人补丁与测评
 
 模型计时补丁和可迁移的端到端/离线测评入口统一放在 [eval](eval/README.md)。包含固定版本预检、补丁安装、Echo/Chat 测试及 GPU 采样；原始结果保存在本机忽略目录。
+
+## LivePortrait 与统一整合
+
+本地 FasterLivePortrait/JoyVASA 适配器已接入当前 CosyVoice 插件和 eval/E2E-05，见 [LivePortrait 启动说明](README-liveportrait.md)。合入范围、验证和本地资源约定见 [main 合入说明](docs/main合入说明.md)。

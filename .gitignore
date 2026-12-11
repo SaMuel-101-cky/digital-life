@@ -20,6 +20,7 @@ __pycache__/
 /local_models/repos/tts/seed-tts-eval/
 /local_models/repos/avatar_animation/MuseTalk/
 /local_models/repos/avatar_animation/LivePortrait/
+/local_models/repos/avatar_animation/FasterLivePortrait/
 /local_models/repos/avatar_animation/SadTalker/
 /local_models/repos/avatar_animation/echomimic_v2/
 /local_models/repos/emotion/emotion2vec/
@@ -71,8 +72,9 @@ __pycache__/
 *.conda
 *.log
 *.part
-/test_assets/**/*.png
-/test_assets/**/*.jpg
-/test_assets/**/*.jpeg
+
+# Local test assets. Leave subdirectories traversable for .gitkeep.
+/test_assets/**
+!/test_assets/**/
 
 !.gitkeep

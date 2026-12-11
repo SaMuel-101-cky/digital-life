@@ -14,9 +14,14 @@ import time
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 
-def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model):
+def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model, *, portrait=None, worker_port=9871):
     python = local_root / "local_models/envs/livetalking/python.exe"
-    if tts == "cosyvoice":
+    if model == "liveportrait":
+        command = [str(python), "-u", str(REPO / "run_liveportrait.py"), "--local-root", str(local_root),
+                   "--portrait", str(portrait or local_root / "test_assets/video/portrait.png"),
+                   "--worker-port", str(worker_port), "--tts", tts,
+                   "--tts-server", tts_server or "http://127.0.0.1:9881"]
+    elif tts == "cosyvoice":
         command = [str(python), "-u", str(REPO / "run_cosyvoice.py"),
                    "--local-root", str(local_root), "--tts-server", tts_server or "http://127.0.0.1:9881"]
     else:
@@ -59,8 +64,8 @@ def stop_process(process):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", required=True, choices=[f"E2E-0{i}" for i in range(1, 5)])
-    parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk"))
+    parser.add_argument("--case", required=True, choices=[f"E2E-0{i}" for i in range(1, 6)])
+    parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk", "liveportrait"))
     parser.add_argument("--avatar", required=True)
     parser.add_argument("--tts", required=True, choices=("cosyvoice", "edgetts", "gpt-sovits"))
     parser.add_argument("--local-root", type=Path, default=REPO)
@@ -68,6 +73,8 @@ def main():
     parser.add_argument("--tts-server", default="")
     parser.add_argument("--ref-file", default="")
     parser.add_argument("--prompt-file", type=Path)
+    parser.add_argument("--portrait", type=Path)
+    parser.add_argument("--worker-port", type=int, default=9871)
     parser.add_argument("--mode", choices=("chat", "echo"), default="chat")
     parser.add_argument("--llm-provider", default="")
     parser.add_argument("--llm-model", default="")
@@ -83,7 +90,8 @@ def main():
         parser.error("duration and min-requests must be positive")
     local = args.local_root.resolve()
     command, cwd = build_server_command(local, args.model, args.avatar, args.tts,
-                                        args.tts_server, args.port, args.llm_provider, args.llm_model)
+                                        args.tts_server, args.port, args.llm_provider, args.llm_model,
+                                        portrait=args.portrait.resolve() if args.portrait else None, worker_port=args.worker_port)
     command += ["--batch_size", str(args.batch_size)]
     if args.ref_file:
         command += ["--REF_FILE", args.ref_file]
@@ -107,11 +115,16 @@ def main():
     server = sampler = None
     record = {"case_id": args.case, "mode": args.mode, "avatar_model": args.model, "tts": args.tts,
               "duration_planned_seconds": args.duration, "status": "failed", "local_root": str(local)}
+    if args.model == "liveportrait":
+        record["portrait"] = str(args.portrait.resolve() if args.portrait else local / "test_assets/video/portrait.png")
+        record["worker_port"] = args.worker_port
     record["source_revisions"] = {
         "integration": source_revision(REPO),
         "LiveTalking": source_revision(local / "LiveTalking"),
         "CosyVoice": source_revision(local / "local_models/repos/tts/CosyVoice"),
     }
+    if args.model == "liveportrait":
+        record["source_revisions"]["FasterLivePortrait"] = source_revision(local / "local_models/repos/avatar_animation/FasterLivePortrait")
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     try:
         with (out / "sampler.log").open("wb") as gpu_log, (out / "server.stdout.log").open("wb") as stdout, (out / "server.stderr.log").open("wb") as stderr:
