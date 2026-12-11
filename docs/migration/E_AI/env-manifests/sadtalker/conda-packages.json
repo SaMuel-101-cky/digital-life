@@ -1,0 +1,86 @@
+[
+  {
+    "name": "ca-certificates",
+    "version": "2026.11.5",
+    "build": "h382c6e5_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/noarch",
+    "subdir": "noarch"
+  },
+  {
+    "name": "libffi",
+    "version": "3.4.8",
+    "build": "h42d73b9_3",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "openssl",
+    "version": "3.5.9",
+    "build": "hbb43b14_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "pip",
+    "version": "24.2",
+    "build": "py38haa95532_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "python",
+    "version": "3.8.20",
+    "build": "h8205438_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "setuptools",
+    "version": "75.1.0",
+    "build": "py38haa95532_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "sqlite",
+    "version": "3.54.1",
+    "build": "hee5a0db_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "ucrt",
+    "version": "10.0.22621.0",
+    "build": "haa95532_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "vc",
+    "version": "14.3",
+    "build": "h2df5915_12",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "vc14_runtime",
+    "version": "14.44.35208",
+    "build": "h4927774_12",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "vs2015_runtime",
+    "version": "14.44.35208",
+    "build": "ha6b5a95_12",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  },
+  {
+    "name": "wheel",
+    "version": "0.44.0",
+    "build": "py38haa95532_0",
+    "channel": "https://repo.anaconda.com/pkgs/main/win-64",
+    "subdir": "win-64"
+  }
+]

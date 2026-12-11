@@ -1,0 +1,45 @@
+diff --git a/inference.py b/inference.py
+index 97c1436..60b1265 100644
+--- a/inference.py
++++ b/inference.py
+@@ -53,10 +53,16 @@ def main():
+     inference_cfg = partial_fields(InferenceConfig, args.__dict__)
+     crop_cfg = partial_fields(CropConfig, args.__dict__)
+ 
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'load_start', _cival_time.perf_counter(), 0, flush=True)
+     live_portrait_pipeline = LivePortraitPipeline(
+         inference_cfg=inference_cfg,
+         crop_cfg=crop_cfg
+     )
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'load_end', _cival_time.perf_counter(), 0, flush=True)
+ 
+     # run
+     live_portrait_pipeline.execute(args)
+diff --git a/src/live_portrait_pipeline.py b/src/live_portrait_pipeline.py
+index 2a58d40..8846509 100644
+--- a/src/live_portrait_pipeline.py
++++ b/src/live_portrait_pipeline.py
+@@ -270,6 +270,9 @@ class LivePortraitPipeline(object):
+             log(f"The animated video consists of {n_frames} frames.")
+         else:
+             log(f"The output of image-driven portrait animation is an image.")
++        import time as _cival_time, torch as _cival_torch
++        if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++        print('[CIVAL_METRIC]', 'generate_start', _cival_time.perf_counter(), 0, flush=True)
+         for i in track(range(n_frames), description='🚀Animating...', total=n_frames):
+             if flag_is_source_video:  # source video
+                 x_s_info = source_template_dct['motion'][i]
+@@ -448,6 +451,9 @@ class LivePortraitPipeline(object):
+                 else:
+                     I_p_pstbk = paste_back(I_p_i, crop_info['M_c2o'], source_rgb_lst[0], mask_ori_float)
+                 I_p_pstbk_lst.append(I_p_pstbk)
++        import time as _cival_time, torch as _cival_torch
++        if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++        print('[CIVAL_METRIC]', 'generate_end', _cival_time.perf_counter(), len(I_p_lst), flush=True)
+ 
+         mkdir(args.output_dir)
+         wfp_concat = None
