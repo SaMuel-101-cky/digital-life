@@ -1,0 +1,44 @@
+diff --git a/infer.py b/infer.py
+index d22fb60..b7d964a 100644
+--- a/infer.py
++++ b/infer.py
+@@ -82,6 +82,9 @@ def main():
+ 
+     ############# model_init started #############
+     ## vae init
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'load_start', _cival_time.perf_counter(), 0, flush=True)
+     vae = AutoencoderKL.from_pretrained(
+         config.pretrained_vae_path,
+     ).to(device, dtype=weight_dtype)
+@@ -137,6 +140,9 @@ def main():
+     )
+ 
+     pipe = pipe.to(device, dtype=weight_dtype)
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'load_end', _cival_time.perf_counter(), 0, flush=True)
+ 
+     if args.seed is not None and args.seed > -1:
+         generator = torch.manual_seed(args.seed)
+@@ -197,6 +203,9 @@ def main():
+     audio_clip = AudioFileClip(inputs_dict['audio'])
+     
+     audio_clip = audio_clip.set_duration(args.L / final_fps)
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'generate_start', _cival_time.perf_counter(), 0, flush=True)
+     video = pipe(
+         ref_image_pil,
+         inputs_dict['audio'],
+@@ -215,6 +224,9 @@ def main():
+     ).videos 
+     
+     final_length = min(video.shape[2], poses_tensor.shape[2], args.L)
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'generate_end', _cival_time.perf_counter(), final_length, flush=True)
+     video_sig = video[:, :, :final_length, :, :]
+     
+     save_videos_grid(

@@ -1,0 +1,63 @@
+{
+  "source_commit": "1e964f1a49912f3f3f88e52b618e52e4ff65cf9d",
+  "files": [
+    {
+      "source": "patches/LiveTalking.patch",
+      "sha256": "bd237fd4c706ca36c217117d16cbfe54bce134f252c504f675dda14a682fad16"
+    },
+    {
+      "source": "patches/LivePortrait.patch",
+      "sha256": "1cb2a660aa8aa945da6d64cebd7a41cb864c519f8674a14733f34ed3bbf6f5c1"
+    },
+    {
+      "source": "patches/MuseTalk.patch",
+      "sha256": "96cd2f001b66d688ddae87c9e1fc4f1a2e64957dbb5242867481cd2f10da85ff"
+    },
+    {
+      "source": "patches/SadTalker.patch",
+      "sha256": "3eff3406752d263b9aaf193ada9fa49be08e3b50694d4ba93d178f6c9c4bf678"
+    },
+    {
+      "source": "patches/echomimic_v2.patch",
+      "sha256": "c99f3553d2cbbc2d0691dcfdcf977c3cf0a6b9df0295c8474b7a2505e7d99cdf"
+    },
+    {
+      "source": "local-overrides/avatar_bench/avatar_bench_4090.py",
+      "sha256": "e0f1098a1ce49ae12ad250e9b91161a595355fc80e92ee15577c5e3032f73a5b"
+    },
+    {
+      "source": "local-overrides/avatar_bench/measure_e2e.ps1",
+      "sha256": "ba7e14baa8ff264a96473733d7f0114a9d2a9bc3aca15738216ef8a279ef0673"
+    },
+    {
+      "source": "local-overrides/avatar_bench/sample_e2e_gpu.ps1",
+      "sha256": "9696b897fff4c022e1d876b7b7f5298c86755298e77b79d78162d779aead3208"
+    },
+    {
+      "source": "local-overrides/avatar_bench/prepare_musetalk_avatar_from_w2l_frames.py",
+      "sha256": "367949a8586a2dcea96b90f605616a0faaac2ff079f9d7b30e76d6ab41806b51"
+    },
+    {
+      "source": "local-overrides/avatar_bench/run_avatar_suite.py",
+      "sha256": "97dba5dec4e7caadecdc0d4b5d6ff905557c6fd6653b8fa3e29dfcd055aafcc9"
+    },
+    {
+      "source": "local-overrides/avatar_bench/run_live_e2e_case.ps1",
+      "sha256": "48925fc0797f66f3a00cd7a5a415ee838ce547d217b82daf7158343777dbabf6"
+    },
+    {
+      "source": "local-overrides/avatar_bench/run_live_e2e_client.py",
+      "sha256": "e0983b0ab577faef3735a44b6b2c25312d86d2763abbe666415b74753801ff49"
+    },
+    {
+      "source": "local-overrides/avatar_bench/install_e2e_service_timing.py",
+      "sha256": "7670fbeca014ff428ec6b06cea32a1ece1ae83f194ba6c0e97afde59098ee3f2"
+    }
+  ],
+  "adaptations": [
+    "Portable paths and GPU identity, no forced LLM model",
+    "LiveTalking old TTS registration and gitignore hunks omitted",
+    "Current repository CosyVoice launcher used; E2E supervisors rewritten",
+    "Invalid or incomplete evidence fails measurement status"
+  ]
+}

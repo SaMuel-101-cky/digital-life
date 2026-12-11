@@ -38,3 +38,7 @@ digital-life/
 ## CosyVoice 整合
 
 使用本仓库维护的服务与 LiveTalking 启动入口，参见 [CosyVoice 整合说明](docs/CosyVoice整合.md)。支持 instruct2 和零样本模式，沿用本地环境与权重。
+
+## 数字人补丁与测评
+
+模型计时补丁和可迁移的端到端/离线测评入口统一放在 [eval](eval/README.md)。包含固定版本预检、补丁安装、Echo/Chat 测试及 GPU 采样；原始结果保存在本机忽略目录。

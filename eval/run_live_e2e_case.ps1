@@ -1,0 +1,35 @@
+param(
+    [Parameter(Mandatory)][string]$CaseId,
+    [Parameter(Mandatory)][ValidateSet('wav2lip','musetalk')][string]$Model,
+    [Parameter(Mandatory)][string]$Avatar,
+    [Parameter(Mandatory)][ValidateSet('cosyvoice','edgetts','gpt-sovits')][string]$Tts,
+    [string]$LocalRoot = (Split-Path $PSScriptRoot -Parent),
+    [string]$OutputRoot = '',
+    [string]$TtsServer = '',
+    [string]$RefFile = '',
+    [string]$PromptFile = '',
+    [ValidateSet('chat','echo')][string]$Mode = 'chat',
+    [string]$LlmProvider = '',
+    [string]$LlmModel = '',
+    [int]$DurationSeconds = 180,
+    [int]$Port = 8014,
+    [int]$GpuIndex = 0,
+    [int]$BatchSize = 4,
+    [int]$MinRequests = 3,
+    [switch]$SkipInterruption,
+    [switch]$DryRun
+)
+$ErrorActionPreference = 'Stop'
+$python = Join-Path $LocalRoot 'local_models/envs/livetalking/python.exe'
+$arguments = @((Join-Path $PSScriptRoot 'run_live_e2e_case.py'), '--case', $CaseId,
+    '--model', $Model, '--avatar', $Avatar, '--tts', $Tts, '--local-root', $LocalRoot,
+    '--mode', $Mode, '--duration', "$DurationSeconds", '--port', "$Port",
+    '--batch-size', "$BatchSize", '--gpu-index', "$GpuIndex", '--min-requests', "$MinRequests")
+foreach ($pair in @(@('--output-root',$OutputRoot),@('--tts-server',$TtsServer),
+    @('--prompt-file',$PromptFile),@('--ref-file',$RefFile),@('--llm-provider',$LlmProvider),@('--llm-model',$LlmModel))) {
+    if ($pair[1]) { $arguments += $pair }
+}
+if ($SkipInterruption) { $arguments += '--skip-interruption' }
+if ($DryRun) { $arguments += '--dry-run' }
+& $python @arguments
+exit $LASTEXITCODE

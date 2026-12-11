@@ -1,0 +1,44 @@
+diff --git a/scripts/inference.py b/scripts/inference.py
+index 428afb9..6d983c8 100644
+--- a/scripts/inference.py
++++ b/scripts/inference.py
+@@ -18,6 +18,9 @@ from musetalk.utils.blending import get_image
+ from musetalk.utils.face_parsing import FaceParsing
+ from musetalk.utils.audio_processor import AudioProcessor
+ from musetalk.utils.utils import get_file_type, get_video_fps, datagen, load_all_model
++import time as _cival_time, torch as _cival_torch
++if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++print('[CIVAL_METRIC]', 'load_start', _cival_time.perf_counter(), 0, flush=True)
+ from musetalk.utils.preprocessing import get_landmark_and_bbox, read_imgs, coord_placeholder
+ 
+ def fast_check_ffmpeg():
+@@ -81,6 +84,9 @@ def main(args):
+     print("Loaded inference config:", inference_config)
+     
+     # Process each task
++    import time as _cival_time, torch as _cival_torch
++    if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++    print('[CIVAL_METRIC]', 'load_end', _cival_time.perf_counter(), 0, flush=True)
+     for task_id in inference_config:
+         try:
+             # Get task configuration
+@@ -196,6 +202,9 @@ def main(args):
+             total = int(np.ceil(float(video_num) / batch_size))
+             
+             # Execute inference
++            import time as _cival_time, torch as _cival_torch
++            if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++            print('[CIVAL_METRIC]', 'generate_start', _cival_time.perf_counter(), 0, flush=True)
+             for i, (whisper_batch, latent_batch) in enumerate(tqdm(gen, total=total)):
+                 audio_feature_batch = pe(whisper_batch)
+                 latent_batch = latent_batch.to(dtype=unet.model.dtype)
+@@ -204,6 +213,9 @@ def main(args):
+                 recon = vae.decode_latents(pred_latents)
+                 for res_frame in recon:
+                     res_frame_list.append(res_frame)
++            import time as _cival_time, torch as _cival_torch
++            if _cival_torch.cuda.is_available(): _cival_torch.cuda.synchronize()
++            print('[CIVAL_METRIC]', 'generate_end', _cival_time.perf_counter(), len(res_frame_list), flush=True)
+             
+             # Pad generated images to original video size
+             print("Padding generated images to original video size")

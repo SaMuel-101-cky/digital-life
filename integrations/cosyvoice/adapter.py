@@ -1,5 +1,6 @@
 """LiveTalking TTS plugin for the repository's mono 16 kHz PCM service."""
 import logging
+import os
 from http.client import HTTPException
 from threading import Event
 from time import perf_counter
@@ -72,6 +73,9 @@ class CosyVoiceTTS(BaseTTS):
                         return
                     event = dict(metadata)
                     if not sent:
+                        if os.environ.get("CIVAL_E2E_RUN_DIR"):
+                            from eval.cival_e2e_events import record_stage
+                            record_stage("tts_first_pcm", started, perf_counter(), metadata)
                         event.update(status="start", text=text)
                         LOG.info("CosyVoice first PCM: %.1f ms", (perf_counter() - started) * 1000)
                     self.parent.put_audio_frame(frame, event)
