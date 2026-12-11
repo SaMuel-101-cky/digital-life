@@ -1,0 +1,87 @@
+"""LiveTalking TTS plugin for the repository's mono 16 kHz PCM service."""
+import logging
+from http.client import HTTPException
+from threading import Event
+from time import perf_counter
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+import numpy as np
+from tts.base_tts import BaseTTS, State
+from registry import register
+
+LOG = logging.getLogger(__name__)
+
+
+def pcm_frames(response, frame_samples, running):
+    """Reassemble HTTP reads independently of sample/frame boundaries."""
+    if frame_samples < 1:
+        raise ValueError("frame_samples must be positive")
+    size = frame_samples * 2
+    pending = bytearray()
+    while running():
+        chunk = response.read(size - len(pending))
+        if not running():
+            return
+        if not chunk:
+            break
+        pending.extend(chunk)
+        if len(pending) == size:
+            yield np.frombuffer(pending, dtype="<i2").astype(np.float32) / 32768.0
+            pending.clear()
+    if not running():
+        return
+    if len(pending) % 2:
+        raise ValueError("Truncated PCM16 sample")
+    if pending:
+        pending.extend(b"\0" * (size - len(pending)))
+        yield np.frombuffer(pending, dtype="<i2").astype(np.float32) / 32768.0
+
+
+@register("tts", "cosyvoice")
+class CosyVoiceTTS(BaseTTS):
+    def __init__(self, opt, parent):
+        super().__init__(opt, parent)
+        self._cancel = Event()
+
+    def flush_talk(self):
+        self._cancel.set()
+        super().flush_talk()
+
+    def stop_tts(self):
+        self._cancel.set()
+
+    def txt_to_audio(self, msg):
+        text, metadata = msg
+        if not text.strip() or self.state != State.RUNNING:
+            return
+        cancel = self._cancel = Event()
+        running = lambda: self.state == State.RUNNING and not cancel.is_set()
+        request = Request(
+            self.opt.TTS_SERVER.rstrip("/") + "/tts",
+            data=urlencode({"text": text}).encode("ascii"),
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        started = perf_counter()
+        sent = False
+        failed = False
+        try:
+            with urlopen(request, timeout=60) as response:
+                for frame in pcm_frames(response, self.chunk, running):
+                    if not running():
+                        return
+                    event = dict(metadata)
+                    if not sent:
+                        event.update(status="start", text=text)
+                        LOG.info("CosyVoice first PCM: %.1f ms", (perf_counter() - started) * 1000)
+                    self.parent.put_audio_frame(frame, event)
+                    sent = True
+        except (OSError, ValueError, HTTPException) as exc:
+            failed = True
+            LOG.warning("CosyVoice request failed: %s", exc)
+        finally:
+            if sent and running():
+                event = dict(metadata, status="end", text=text)
+                if failed:
+                    event["error"] = "cosyvoice_request_failed"
+                self.parent.put_audio_frame(np.zeros(self.chunk, dtype=np.float32), event)
