@@ -13,13 +13,14 @@ import time
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+VIDEO_WORKERS = {"liveportrait": 9871, "echomimic_v2": 9872}
 
-def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model, *, portrait=None, worker_port=9871):
+def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model, *, portrait=None, worker_port=None):
     python = local_root / "local_models/envs/livetalking/python.exe"
-    if model == "liveportrait":
+    if model in VIDEO_WORKERS:
         command = [str(python), "-u", str(REPO / "run_liveportrait.py"), "--local-root", str(local_root),
                    "--portrait", str(portrait or local_root / "test_assets/video/portrait.png"),
-                   "--worker-port", str(worker_port), "--tts", tts,
+                   "--worker-port", str(worker_port or VIDEO_WORKERS[model]), "--tts", tts,
                    "--tts-server", tts_server or "http://127.0.0.1:9881"]
     elif tts == "cosyvoice":
         command = [str(python), "-u", str(REPO / "run_cosyvoice.py"),
@@ -48,6 +49,10 @@ def source_revision(path):
 def sampling_ok(returncode, summary):
     return returncode == 0 and summary.get("samples", 0) > 0
 
+def find_sampler_shell():
+    return shutil.which("pwsh") or shutil.which("powershell")
+
+
 def port_open(port):
     with socket.socket() as sock:
         sock.settimeout(0.25)
@@ -64,17 +69,19 @@ def stop_process(process):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", required=True, choices=[f"E2E-0{i}" for i in range(1, 6)])
-    parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk", "liveportrait"))
+    parser.add_argument("--case", required=True, choices=[f"E2E-0{i}" for i in range(1, 8)])
+    parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk", "liveportrait", "echomimic_v2"))
     parser.add_argument("--avatar", required=True)
-    parser.add_argument("--tts", required=True, choices=("cosyvoice", "edgetts", "gpt-sovits"))
+    parser.add_argument("--tts", required=True, choices=("cosyvoice", "edgetts", "gpt-sovits", "openvoice"))
     parser.add_argument("--local-root", type=Path, default=REPO)
     parser.add_argument("--output-root", type=Path)
     parser.add_argument("--tts-server", default="")
+    parser.add_argument("--launcher", type=Path)
+    parser.add_argument("--ref-text-file", type=Path)
     parser.add_argument("--ref-file", default="")
     parser.add_argument("--prompt-file", type=Path)
     parser.add_argument("--portrait", type=Path)
-    parser.add_argument("--worker-port", type=int, default=9871)
+    parser.add_argument("--worker-port", type=int)
     parser.add_argument("--mode", choices=("chat", "echo"), default="chat")
     parser.add_argument("--llm-provider", default="")
     parser.add_argument("--llm-model", default="")
@@ -83,41 +90,71 @@ def main():
     parser.add_argument("--gpu-index", type=int, default=0)
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--min-requests", type=int, default=3)
+    parser.add_argument("--reply-timeout", type=int, default=60)
     parser.add_argument("--skip-interruption", action="store_true")
+    parser.add_argument("--single-request", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.duration < 1 or args.min_requests < 1:
-        parser.error("duration and min-requests must be positive")
+    if min(args.duration, args.min_requests, args.reply_timeout) < 1:
+        parser.error("duration, min-requests and reply-timeout must be positive")
+    if args.single_request and args.min_requests != 1:
+        parser.error("single-request requires --min-requests 1")
     local = args.local_root.resolve()
-    command, cwd = build_server_command(local, args.model, args.avatar, args.tts,
+    transport_tts = "cosyvoice" if args.tts == "openvoice" else args.tts
+    if args.tts == "openvoice" and not args.tts_server:
+        args.tts_server = "http://127.0.0.1:9883"
+    command, cwd = build_server_command(local, args.model, args.avatar, transport_tts,
                                         args.tts_server, args.port, args.llm_provider, args.llm_model,
                                         portrait=args.portrait.resolve() if args.portrait else None, worker_port=args.worker_port)
+    if args.launcher:
+        command = [command[0], "-u", str(args.launcher.resolve()), "--tts", transport_tts] + command[command.index("--transport"):]
+        if args.tts_server:
+            command += ["--TTS_SERVER", args.tts_server]
+    if args.ref_text_file:
+        command += ["--REF_TEXT", args.ref_text_file.read_text(encoding="utf-8-sig").strip()]
     command += ["--batch_size", str(args.batch_size)]
     if args.ref_file:
         command += ["--REF_FILE", args.ref_file]
     if args.dry_run:
         print(json.dumps({"command": command, "cwd": str(cwd), "mode": args.mode}, indent=2))
         return
+    if args.tts == "openvoice":
+        from urllib.request import urlopen
+        try:
+            with urlopen(args.tts_server.rstrip("/") + "/health",timeout=5) as response:
+                health = json.load(response)
+        except (OSError,ValueError) as exc:
+            parser.error(f"Start serve_openvoice.py first: {exc}")
+        if health.get("mode") != "openvoice-v2-melo" or not health.get("ready"):
+            parser.error("Expected OpenVoice V2 + MeloTTS service")
     if port_open(args.port):
         parser.error(f"Port {args.port} is occupied; select another port")
     if not Path(command[0]).is_file() or not cwd.is_dir():
         parser.error("LiveTalking checkout/interpreter not found under local-root")
-    shell = shutil.which("pwsh")
+    shell = find_sampler_shell()
     if not shell:
-        parser.error("PowerShell 7 (pwsh) is required for the GPU sampler")
+        parser.error("The GPU sampler requires pwsh or Windows PowerShell (powershell)")
     out_root = (args.output_root or local / "local_models/results/eval").resolve()
     out = out_root / (args.case + "-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     out.mkdir(parents=True)
     env = os.environ.copy()
+    key = env.pop("E2E_API_KEY", "")
+    endpoint = env.pop("E2E_BASE_URL", "")
+    server_env = {}
+    if args.mode == "chat" and key and endpoint:
+        server_env = {"aliyun-apikey":key, "base-url":endpoint}
     env.update(CIVAL_E2E_RUN_DIR=str(out), CIVAL_E2E_CASE=args.case,
                CIVAL_E2E_REQUEST_ID="supervisor", PYTHONUNBUFFERED="1")
     stop = out / "sampling.stop"
     server = sampler = None
     record = {"case_id": args.case, "mode": args.mode, "avatar_model": args.model, "tts": args.tts,
-              "duration_planned_seconds": args.duration, "status": "failed", "local_root": str(local)}
-    if args.model == "liveportrait":
+              "duration_planned_seconds": args.duration, "reply_timeout_seconds": args.reply_timeout,
+              "status": "failed", "local_root": str(local)}
+    if args.model in VIDEO_WORKERS:
         record["portrait"] = str(args.portrait.resolve() if args.portrait else local / "test_assets/video/portrait.png")
-        record["worker_port"] = args.worker_port
+        record["worker_port"] = args.worker_port or VIDEO_WORKERS[args.model]
+        if not args.launcher:
+            record["video_generation"] = "segmented"
     record["source_revisions"] = {
         "integration": source_revision(REPO),
         "LiveTalking": source_revision(local / "LiveTalking"),
@@ -125,8 +162,22 @@ def main():
     }
     if args.model == "liveportrait":
         record["source_revisions"]["FasterLivePortrait"] = source_revision(local / "local_models/repos/avatar_animation/FasterLivePortrait")
+    if args.model == "echomimic_v2":
+        record["source_revisions"]["echomimic_v2"] = source_revision(local / "local_models/repos/avatar_animation/echomimic_v2")
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     try:
+        if args.model in VIDEO_WORKERS and not args.launcher:
+            # A prior round can exit while its worker is still producing a clip.
+            # Wait before starting the next GPU sampling window.
+            if str(REPO) not in sys.path:
+                sys.path.insert(0, str(REPO))
+            from avatar_render_service import wait_for_idle_renderer
+            url = f"http://127.0.0.1:{record['worker_port']}"
+            print(f"Waiting for {args.model} worker to be idle at {url}", flush=True)
+            record["video_worker"] = wait_for_idle_renderer(url, args.model, Path(record["portrait"]).resolve())
+            if args.model == "liveportrait" and record["video_worker"].get("renderer") == "torch":
+                native = local / "local_models/repos/avatar_animation/LivePortrait"
+                record["source_revisions"]["LivePortrait"] = source_revision(native)
         with (out / "sampler.log").open("wb") as gpu_log, (out / "server.stdout.log").open("wb") as stdout, (out / "server.stderr.log").open("wb") as stderr:
             sampler = subprocess.Popen([shell, "-NoProfile", "-File", str(HERE / "sample_e2e_gpu.ps1"),
                         "-CaseId", args.case, "-OutputRoot", str(out), "-DurationSeconds", "7200",
@@ -138,7 +189,7 @@ def main():
                 if sampler.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError("GPU sampler not ready; see sampler.log")
                 time.sleep(0.2)
-            server = subprocess.Popen(command, cwd=cwd, env=env, stdout=stdout, stderr=stderr, creationflags=flags)
+            server = subprocess.Popen(command, cwd=cwd, env={**env, **server_env}, stdout=stdout, stderr=stderr, creationflags=flags)
             deadline = time.monotonic() + 600
             while not port_open(args.port):
                 if server.poll() is not None or time.monotonic() > deadline:
@@ -147,11 +198,16 @@ def main():
             client = [command[0], "-u", str(HERE / "run_live_e2e_client.py"), "--case", args.case,
                       "--avatar", args.avatar, "--tts", args.tts, "--base-url", f"http://127.0.0.1:{args.port}",
                       "--duration", str(args.duration), "--mode", args.mode, "--min-requests", str(args.min_requests),
+                      "--reply-timeout", str(args.reply_timeout),
                       "--model-name", args.llm_model or "upstream-configured", "--out", str(out)]
+            if args.model in VIDEO_WORKERS and not args.launcher:
+                client.append("--track-tts-segments")
             if args.prompt_file:
                 client += ["--prompt-file", str(args.prompt_file.resolve())]
             if args.skip_interruption:
                 client.append("--skip-interruption")
+            if args.single_request:
+                client.append("--single-request")
             with (out / "client.log").open("wb") as log:
                 result = subprocess.run(client, env=env, stdout=log, stderr=subprocess.STDOUT)
             if (out / "client_metrics.json").exists():

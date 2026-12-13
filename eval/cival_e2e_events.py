@@ -19,6 +19,8 @@ def record_stage(event, started, observed, metadata):
         "elapsed_ms": round((observed - started) * 1000, 3),
         "utc": datetime.now(timezone.utc).isoformat(),
     }
+    if (metadata or {}).get("tts_segment_id"):
+        item["tts_segment_id"] = metadata["tts_segment_id"]
     try:
         with (Path(run_dir) / "service_events.jsonl").open("a", encoding="utf-8") as log:
             log.write(json.dumps(item) + "\n")

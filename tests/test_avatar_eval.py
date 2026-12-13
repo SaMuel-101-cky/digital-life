@@ -63,6 +63,12 @@ class PatchTests(unittest.TestCase):
                 inspect_patch(root, Path(folder) / "missing.patch", "0000000")
 
 class RunnerTests(unittest.TestCase):
+    def test_gpu_sampler_can_use_windows_powershell_when_pwsh_is_absent(self):
+        from eval.run_live_e2e_case import find_sampler_shell
+
+        with patch("eval.run_live_e2e_case.shutil.which", side_effect=[None, "powershell.exe"]):
+            self.assertEqual(find_sampler_shell(), "powershell.exe")
+
     def test_cosyvoice_command_uses_repository_entry_and_local_paths(self):
         from eval.run_live_e2e_case import build_server_command
         command, cwd = build_server_command(Path("resources"), "wav2lip", "avatar", "cosyvoice", "http://127.0.0.1:9881", 8014, "", "")

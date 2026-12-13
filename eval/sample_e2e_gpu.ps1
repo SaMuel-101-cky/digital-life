@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('E2E-01', 'E2E-02', 'E2E-03', 'E2E-04', 'E2E-05', 'E2E-06')]
+    [ValidateSet('E2E-01', 'E2E-02', 'E2E-03', 'E2E-04', 'E2E-05', 'E2E-06', 'E2E-07')]
     [string]$CaseId,
     [string]$OutputRoot = (Join-Path (Split-Path $PSScriptRoot -Parent) 'local_models/results/eval'),
     [ValidateRange(250, 10000)]
@@ -47,7 +47,7 @@ try {
         $utilization = [int]$Matches[2]
         $correlation = @{}
         if ($CorrelationFile -and (Test-Path -LiteralPath $CorrelationFile)) {
-            try { $correlation = Get-Content -LiteralPath $CorrelationFile -Raw | ConvertFrom-Json -AsHashtable }
+            try { $correlation = Get-Content -LiteralPath $CorrelationFile -Raw -Encoding UTF8 | ConvertFrom-Json }
             catch { $correlation = @{} }
         }
         $peakMiB = if ($null -eq $peakMiB) { $usedMiB } else { [Math]::Max($peakMiB, $usedMiB) }
@@ -60,7 +60,7 @@ try {
             request_id = $correlation.request_id
             session_id = $correlation.session_id
             request_active = $correlation.active
-        } | Export-Csv -LiteralPath $gpuCsv -Append
+        } | Export-Csv -LiteralPath $gpuCsv -Append -NoTypeInformation -Encoding UTF8
 
         if ($adapterStatus -eq 'available') {
             try {
@@ -73,7 +73,7 @@ try {
                         dedicated_bytes = $_.DedicatedUsage
                         shared_bytes = $_.SharedUsage
                     }
-                } | Export-Csv -LiteralPath $adapterCsv -Append
+                } | Export-Csv -LiteralPath $adapterCsv -Append -NoTypeInformation -Encoding UTF8
             } catch {
                 $adapterStatus = 'partial'
                 Write-Warning 'Windows GPU adapter sampling stopped; dedicated GPU sampling continues.'

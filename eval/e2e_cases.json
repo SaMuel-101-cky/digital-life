@@ -1,0 +1,61 @@
+{
+  "selected_tts": "",
+  "common": {
+    "long_seconds": 210,
+    "min_requests": 5,
+    "interrupt_seconds": 60,
+    "rounds": 5,
+    "port": 18014,
+    "batch_size": 4,
+    "gpu_index": 0,
+    "prompt_file": "",
+    "interrupt_text": "请只说一句话：蓝色气球飞上了天空。",
+    "emotion": "emotion2vec",
+    "emotion_audio": "test_assets/emotion/demo_16k.wav",
+    "emotion_model": "local_models/models/emotion2vec_plus_large",
+    "tts": "cosyvoice",
+    "tts_server": "http://127.0.0.1:9881",
+    "emotion_device": "cpu"
+  },
+  "E2E-01": {
+    "model": "wav2lip",
+    "avatar": "wav2lip256_avatar1",
+    "tts": "edgetts",
+    "tts_server": "",
+    "emotion": "off"
+  },
+  "E2E-02": {
+    "model": "wav2lip",
+    "avatar": "wav2lip256_avatar1"
+  },
+  "E2E-03": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e"
+  },
+  "E2E-04": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "gpt-sovits",
+    "tts_server": "http://127.0.0.1:9880",
+    "ref_file": "test_assets/tts/reference_seed/reference.wav",
+    "ref_text_file": "test_assets/tts/reference_seed/transcript.txt"
+  },
+  "E2E-05": {
+    "model": "liveportrait",
+    "avatar": "liveportrait",
+    "portrait": "test_assets/video/portrait.png",
+    "worker_port": 9871
+  },
+  "E2E-06": {
+    "model": "echomimic_v2",
+    "avatar": "echomimic_v2",
+    "portrait": "test_assets/video/portrait.png",
+    "worker_port": 9872
+  },
+  "E2E-07": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "openvoice",
+    "tts_server": "http://127.0.0.1:9883"
+  }
+}
