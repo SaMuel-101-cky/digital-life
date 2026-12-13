@@ -1,21 +1,21 @@
 # 两阶段选型与七组端到端实验
 
-在项目根目录打开 PowerShell。旧命令仍可用。新的配置、分类器和汇总功能从 eval/run_e2e.ps1 进入。
+在项目根目录打开 PowerShell。端到端评估入口是 `eval/e2e/run_e2e.ps1`。原 `eval/run_e2e.ps1` 和 `eval/run_live_e2e_case.ps1` 仍可转发。已有的 `eval/.env` 仍可使用。
 
 ## 汇报与选型
 
 01、02 只保留历史结果。第一阶段按 03、04、07 顺序测试，共用 MuseTalk、同一 LLM、CPU emotion2vec、相同测试文本、情绪音频和授权参考人声。统一用 Chat，建议每组长测一次、打断五次。先核验实际参考音频、FP16、许可和服务配置。不同语音服务按需启动，闲置模型退出以避免影响整卡峰值。
 
-    .\eval\run_e2e.ps1 -CaseId E2E-03 -Step both
-    .\eval\run_e2e.ps1 -CaseId E2E-04 -Step both
-    .\eval\run_e2e.ps1 -CaseId E2E-07 -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-03 -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-04 -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-07 -Step both
 
 分别回填表 3 第 7、8、17 行。表 4 第 10–12、13–15、22–24 行由三位评审独立填写。I 列自然度只评节奏、连贯性、重音、断句和机械感，不改变 G 列原三项均分。1 分为严重不自然，3 分为明显合成感，5 分为接近真人。无分数留空。
 
 如果使用包含选型页的工作簿，可在 experiments_results/experiments_results.xlsx 的 5_选型汇报 B4 选择 E2E-03、04 或 07，保存后再运行第二阶段。没有选型页时，按下方示例用 -SelectedTts 显式指定语音服务。脚本默认读取 B4，复用该方案的语音服务和参考参数。独立配置文件可用 selected_tts 指定 cosyvoice、gpt-sovits 或 openvoice 覆盖 B4，汇报时务必核对 suite.json 与 B4 一致。B4 改动会联动表内语音名称，改选前请归档旧工作簿，避免把既有结果归给新模型。
 
-    .\eval\run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
-    .\eval\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step both
 
 05、06 写入第 9、10 行。未具备实时接口时保留未测。复用 B4 所选的 MuseTalk 结果作为视频基准。B5 填最终编号，B23 给出选型理由，4060 仅复测最终组合，按需补 MuseTalk 对照。
 
@@ -34,12 +34,12 @@
 
     $env:OMP_NUM_THREADS = '4'
     $env:MKL_NUM_THREADS = '4'
-    Invoke-WebRequest -Uri http://127.0.0.1:9883/tts -Method Post -ContentType 'application/x-www-form-urlencoded' -Body @{text = (Get-Content -Raw -Encoding UTF8 .\eval\prompts\echo_smoke.txt).Trim()} | Out-Null
-    .\local_models\envs\livetalking\python.exe -B .\eval\run_live_e2e_case.py --case E2E-07 --model musetalk --avatar musetalk_e2e --tts openvoice --mode echo --duration 45 --min-requests 1 --skip-interruption --batch-size 4 --port 18014 --prompt-file eval/prompts/echo_smoke.txt
+    Invoke-WebRequest -Uri http://127.0.0.1:9883/tts -Method Post -ContentType 'application/x-www-form-urlencoded' -Body @{text = (Get-Content -Raw -Encoding UTF8 .\eval\e2e\prompts\echo_smoke.txt).Trim()} | Out-Null
+    .\local_models\envs\livetalking\python.exe -B .\eval\e2e\run_live_e2e_case.py --case E2E-07 --model musetalk --avatar musetalk_e2e --tts openvoice --mode echo --duration 45 --min-requests 1 --skip-interruption --batch-size 4 --port 18014 --prompt-file eval/e2e/prompts/echo_smoke.txt
 
 ## 一次配置
 
-编辑 eval/.env（已被 Git 忽略，迁移到其他电脑时从 eval/.env.example 复制）。填 E2E_API_KEY、E2E_BASE_URL、E2E_MODEL。地址填服务商提供的 OpenAI 兼容 API 根地址，不能追加 /chat/completions。默认是阿里云百炼的国内兼容接口和 qwen-plus。换厂商时三项一起更换，服务须支持流式 Chat Completions 和 stream_options.include_usage。系统同名环境变量优先。密钥只写在本机，不要填入 JSON、命令行、截图或报告。只使用可信模型端点与启动器。
+编辑 eval/e2e/.env（已被 Git 忽略，迁移到其他电脑时从 eval/e2e/.env.example 复制）。填 E2E_API_KEY、E2E_BASE_URL、E2E_MODEL。地址填服务商提供的 OpenAI 兼容 API 根地址，不能追加 /chat/completions。默认是阿里云百炼的国内兼容接口和 qwen-plus。换厂商时三项一起更换，服务须支持流式 Chat Completions 和 stream_options.include_usage。系统同名环境变量优先。密钥只写在本机，不要填入 JSON、命令行、截图或报告。只使用可信模型端点与启动器。
 
 ## 启动依赖
 
@@ -57,7 +57,7 @@ CosyVoice 若已运行且空闲，不要重复启动。否则另开终端运行�
 
     .\local_models\envs\cosyvoice\python.exe .\serve_cosyvoice.py --local-root $PWD
 
-在 eval/e2e_cases.json 修改 common 公共参数或单个编号的同名覆盖项。路径相对项目根目录。改视频模型时同步改 model、avatar 和相关资源。改 TTS 时同步改 tts、tts_server 和参考素材。改实验组合后保留原编号对应关系和实际配置快照。外部视频后端仍可用 launcher 指向兼容的 LiveTalking Python 入口，沿用 WebRTC 路由、事件通道和 CIVAL 请求计时。
+在 eval/e2e/e2e_cases.json 修改 common 公共参数或单个编号的同名覆盖项。路径相对项目根目录。改视频模型时同步改 model、avatar 和相关资源。改 TTS 时同步改 tts、tts_server 和参考素材。改实验组合后保留原编号对应关系和实际配置快照。外部视频后端仍可用 launcher 指向兼容的 LiveTalking Python 入口，沿用 WebRTC 路由、事件通道和 CIVAL 请求计时。
 
 ## 用 CosyVoice 测视频驱动
 
@@ -74,9 +74,9 @@ CosyVoice 若已运行且空闲，不要重复启动。否则另开终端运行�
 
     Invoke-RestMethod http://127.0.0.1:9881/health
     Invoke-RestMethod http://127.0.0.1:9871/health
-    .\eval\run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
     Invoke-RestMethod http://127.0.0.1:9872/health
-    .\eval\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step both
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step both
 
 更新代码后，先停止仍在运行的旧 worker。按上面的命令启动 E2E-05 worker 后，确认 9871 的 `/health` 返回 `renderer` 为 `torch`。这是使用本机 LivePortrait 原生 PyTorch 权重的渲染模式，E2E 每轮 `run.json` 的 `video_worker.renderer` 会记录实际后端。复测原 YAML 配置时使用 `--renderer config`。
 
@@ -89,21 +89,21 @@ LivePortrait 和 EchoMimic V2 长测会等一条回复的所有语音段播完�
 EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的配置时，退出旧的 9872 worker，再用显式参数启动。`/health` 和 E2E 每轮 `run.json` 的 `video_worker.settings` 会记录分辨率和步数。更换配置后的延迟和盲评应与默认配置分别归档。
 
     .\local_models\envs\echomimicv2\python.exe -B .\echomimic_worker.py --port 9872 --size 384 --steps 4
-    .\eval\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step long
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step long
 
 统一脚本保留 60 秒首回复超时。若需要单独确认慢速模型能够完整返回一段视频，使用下面的本地 Echo 联调命令，联调结果记录实际窗口与首回复超时。
 
-    .\eval\run_live_e2e_case.ps1 -CaseId E2E-05 -Model liveportrait -Avatar liveportrait -Tts cosyvoice -TtsServer http://127.0.0.1:9881 -Mode echo -DurationSeconds 95 -ReplyTimeoutSeconds 90 -MinRequests 1 -SingleRequest -PromptFile .\eval\prompts\echo_smoke.txt
+    .\eval\e2e\run_live_e2e_case.ps1 -CaseId E2E-05 -Model liveportrait -Avatar liveportrait -Tts cosyvoice -TtsServer http://127.0.0.1:9881 -Mode echo -DurationSeconds 95 -ReplyTimeoutSeconds 90 -MinRequests 1 -SingleRequest -PromptFile .\eval\e2e\prompts\echo_smoke.txt
 
 ## 每次实验
 
-    .\eval\run_e2e.ps1 -CaseId E2E-02 -Step both -Rounds 1 -DryRun
-    .\eval\run_e2e.ps1 -CaseId E2E-02 -Step long
-    .\eval\run_e2e.ps1 -CaseId E2E-02 -Step interrupt -Rounds 5
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-02 -Step both -Rounds 1 -DryRun
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-02 -Step long
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-02 -Step interrupt -Rounds 5
 
 也可用 -Step both 连跑。默认 Chat，长测 210 秒至少 5 次，打断每轮 60 秒，默认 5 轮。每轮重启测评专用服务，端口 18014，无需打开网页。会多次调用付费接口。DryRun 只构造命令。加 -Mode echo 关闭 LLM 与情绪，复测直读基线。用 -Config 指定其他 JSON。prompt_file 是 UTF-8 文本，留空走固定提示词。interrupt_text 是打断后的新提示。若旧句在打断前已结束，换更长的测试文本并保留失败轮次。
 
-02–07 的 Chat 默认启动 CPU emotion2vec，整轮只加载一次。每次请求对 emotion_audio 指向的本地语音重新分类，输出标签加入发送给 LLM 的文本。原始语音不发送到该 LLM。默认 demo_16k.wav 仅供接线验证，正式评测换成与提示语配套、获得许可的语音。打断沿用同一音频。当前没有麦克风、ASR 或情绪驱动的 TTS 表情控制。要做无情绪对照，在相应编号设置 "emotion":"off"。更换同架构权重可改 emotion_model，其他分类器需适配 eval/emotion_worker.py 的输入输出。
+02–07 的 Chat 默认启动 CPU emotion2vec，整轮只加载一次。每次请求对 emotion_audio 指向的本地语音重新分类，输出标签加入发送给 LLM 的文本。原始语音不发送到该 LLM。默认 demo_16k.wav 仅供接线验证，正式评测换成与提示语配套、获得许可的语音。打断沿用同一音频。当前没有麦克风、ASR 或情绪驱动的 TTS 表情控制。要做无情绪对照，在相应编号设置 "emotion":"off"。更换同架构权重可改 emotion_model，其他分类器需适配 eval/e2e/emotion_worker.py 的输入输出。
 
 ## 看结果
 

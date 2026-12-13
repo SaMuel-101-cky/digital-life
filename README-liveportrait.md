@@ -63,7 +63,7 @@ python -c "import onnx; from onnx import version_converter; model=version_conver
 先手动启动 TTS 和 worker，评测启动器只管理它自己启动的 LiveTalking 与采样进程：
 
 ~~~powershell
-./eval/run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
+./eval/e2e/run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
 ~~~
 
-使用评测脚本时，由脚本启动 LiveTalking，CosyVoice 和 worker 在各自窗口保持运行。客户端单次等待首回复上限 60 秒，同时受整场时长限制。视频结果和 EchoMimic V2 启动方式见 [E2E 操作指南](eval/E2E操作指南.md)。
+使用评测脚本时，由脚本启动 LiveTalking，CosyVoice 和 worker 在各自窗口保持运行。客户端单次等待首回复上限 60 秒，同时受整场时长限制。视频结果和 EchoMimic V2 启动方式见 [E2E 操作指南](eval/e2e/E2E操作指南.md)。
