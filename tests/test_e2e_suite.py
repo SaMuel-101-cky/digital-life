@@ -1,6 +1,6 @@
 import json
 import unittest
-from eval.e2e_suite import HERE, plan, report_row
+from eval.e2e.e2e_suite import HERE, plan, report_row
 
 
 class SuiteTest(unittest.TestCase):

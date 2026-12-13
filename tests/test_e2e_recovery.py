@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 from tests import test_cosyvoice
-from eval.run_live_e2e_client import Capture
+from eval.e2e.run_live_e2e_client import Capture
 
 
 class Recovery(unittest.TestCase):
@@ -41,7 +41,7 @@ class Recovery(unittest.TestCase):
                         cap.audio_events["reply"].append(
                             {"status": "end", "time": now, "tts_segment_id": "last"})
 
-                with patch("eval.run_live_e2e_client.asyncio.sleep", tick):
+                with patch("eval.e2e.run_live_e2e_client.asyncio.sleep", tick):
                     finished = await cap._wait_audio_idle("reply", deadline)
                 return finished, now
 

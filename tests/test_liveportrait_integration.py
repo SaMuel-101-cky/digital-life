@@ -47,7 +47,7 @@ class LaunchTests(unittest.TestCase):
             add_backend("def main(): pass")
 
     def test_eval_routes_liveportrait_with_cosyvoice(self):
-        from eval.run_live_e2e_case import build_server_command
+        from eval.e2e.run_live_e2e_case import build_server_command
         command, _ = build_server_command(Path("resources"), "liveportrait", "person",
             "cosyvoice", "http://127.0.0.1:9881", 8014, "", "",
             portrait=Path("portrait.png"), worker_port=9873)
@@ -58,7 +58,7 @@ class LaunchTests(unittest.TestCase):
         self.assertIn("cosyvoice", command)
 
     def test_eval_routes_echomimic_to_the_segmented_worker(self):
-        from eval.run_live_e2e_case import build_server_command
+        from eval.e2e.run_live_e2e_case import build_server_command
         command, _ = build_server_command(Path("resources"), "echomimic_v2", "person",
             "cosyvoice", "http://127.0.0.1:9881", 8014, "", "")
         self.assertTrue(command[2].endswith("run_liveportrait.py"))

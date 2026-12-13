@@ -2,17 +2,22 @@
 import argparse
 import csv
 import json
+import math
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
-import threading
 import time
 from datetime import datetime
 
+if __package__:
+    from .evidence import file_record, gpu_identity, gpu_samples, revision, stage_metrics, write_json
+else:
+    from evidence import file_record, gpu_identity, gpu_samples, revision, stage_metrics, write_json
+
 def require_valid_output(returncode, has_video, duration):
-    if returncode != 0 or not has_video or duration is None or duration <= 0:
+    if returncode != 0 or not has_video or duration is None or not math.isfinite(duration) or duration <= 0:
         raise RuntimeError("Inference did not produce a valid, probeable video")
 
 def main():
@@ -23,7 +28,9 @@ def main():
     parser.add_argument("--drive", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--echo-config", type=Path)
-    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "local_models/results/eval")
+    parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "local_models/results/modules")
+    parser.add_argument("--gpu-index", type=int, default=0)
+    parser.add_argument("--musetalk-fp16", action="store_true")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--label", default="M-LOCAL", help="Machine/experiment label, e.g. M3080TI")
     args = parser.parse_args()
@@ -34,12 +41,8 @@ def main():
     probe = shutil.which("ffprobe")
     if not smi or not probe or not shutil.which("ffmpeg"):
         parser.error("nvidia-smi, ffmpeg and ffprobe must be on PATH")
-    gpu = subprocess.check_output(
-        [smi, "--query-gpu=index,name,driver_version,memory.total", "--format=csv,noheader,nounits"],
-        text=True
-    ).strip()
-    if len(gpu.splitlines()) != 1:
-        parser.error("Offline sampler currently requires one visible GPU: " + gpu)
+    gpu = gpu_identity(args.gpu_index)
+    os.environ["CUDA_VISIBLE_DEVICES"] = gpu["uuid"]
     subprocess.run([sys.executable, "-c",
                     "import torch; assert torch.cuda.is_available(); print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"],
                    cwd=repo, check=True)
@@ -54,8 +57,23 @@ def main():
         drive = file_arg(args.drive, "--drive")
     root = args.out.resolve() / (args.label + "-" + case) / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     root.mkdir(parents=True)
+    if case == "04":
+        file_arg(args.echo_config, "--echo-config")
+        echo_inputs = [repo / "assets/halfbody_demo/refimag/natural_bk_openhand/0035.png",
+                       repo / "assets/halfbody_demo/audio/chinese/echomimicv2_woman.wav"]
+        pose = repo / "assets/halfbody_demo/pose/01"
+        if not pose.is_dir():
+            parser.error(f"Missing EchoMimic pose sequence: {pose}")
+        pose_files = sorted(p for p in pose.iterdir() if p.is_file() and p.suffix.lower() in (".npy", ".png", ".jpg"))
+        if not pose_files:
+            parser.error(f"No pose frames in {pose}")
+        inputs = [args.echo_config, *echo_inputs, *pose_files]
+    else:
+        inputs = [source, drive]
+    write_json(root / "inputs.json", {"inputs": [file_record(path) for path in inputs], "gpu": gpu,
+                                       "checkout": revision(repo)})
     with (root / "environment.txt").open("w", encoding="utf-8") as log:
-        log.write(gpu + "\n" + sys.version + "\n" + sys.executable + "\n")
+        log.write(str(gpu) + "\n" + sys.version + "\n" + sys.executable + "\n")
         for command in (["git", "rev-parse", "HEAD"], [sys.executable, "-m", "pip", "freeze"]):
             if shutil.which(command[0]):
                 log.flush()
@@ -65,31 +83,24 @@ def main():
         if case == "02":
             config = folder / "muse.json"
             config.write_text(json.dumps({"bench": {"video_path": source, "audio_path": drive}}), encoding="utf-8")
-            return ["-m", "scripts.inference", "--inference_config", str(config),
+            command = ["-m", "scripts.inference", "--inference_config", str(config),
                     "--result_dir", str(folder), "--unet_model_path", "models/musetalkV15/unet.pth",
                     "--unet_config", "models/musetalkV15/musetalk.json", "--version", "v15",
                     "--ffmpeg_path", str(Path(shutil.which("ffmpeg")).parent)]
+            if args.musetalk_fp16:
+                command.append("--use_float16")
+            return command
         if case == "03":
-            return ["inference.py", "-s", source, "-d", drive, "--output-dir", str(folder)]
+            # LivePortrait writes a motion template beside its driving video.
+            inputs_dir = folder / "inputs"
+            inputs_dir.mkdir()
+            local_drive = inputs_dir / Path(drive).name
+            shutil.copy2(drive, local_drive)
+            return ["inference.py", "-s", source, "-d", str(local_drive), "--output-dir", str(folder)]
         if case == "04":
-            return ["infer.py", "--config", file_arg(args.echo_config, "--echo-config")]
+            return ["infer.py", "--config", file_arg(args.echo_config, "--echo-config"),
+                    "-W", "768", "-H", "768", "--steps", "30", "--fps", "24"]
         return ["inference.py", "--source_image", source, "--driven_audio", drive, "--result_dir", str(folder)]
-
-    def sample_gpu(stop, path):
-        with path.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.writer(handle)
-            writer.writerow(["elapsed_s", "gpu_memory_used_mib"])
-            start = time.perf_counter()
-            while not stop.is_set():
-                sample = subprocess.run(
-                    [smi, "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-                    capture_output=True, text=True
-                )
-                value = sample.stdout.strip()
-                if sample.returncode == 0 and value.isdecimal():
-                    writer.writerow([round(time.perf_counter() - start, 3), int(value)])
-                    handle.flush()
-                stop.wait(0.25)
 
     for run in range(1, args.runs + 1):
         folder = root / f"run-{run:02}"
@@ -98,28 +109,27 @@ def main():
         (folder / "command.json").write_text(json.dumps(command, ensure_ascii=False), encoding="utf-8")
         if case == "04":
             shutil.copy2(args.echo_config, folder / "echo-config.yaml")
-        previous = {p: p.stat().st_mtime_ns for p in repo.rglob("*.mp4")} if case == "04" else {}
-        stop = threading.Event()
-        monitor = threading.Thread(target=sample_gpu, args=(stop, folder / "gpu.csv"))
-        monitor.start()
-        start = time.perf_counter()
+        echo_output = repo / "outputs"
+        previous = {p: p.stat().st_mtime_ns for p in echo_output.rglob("*.mp4")} if case == "04" else {}
+        log_path = folder / "inference.log"
         print(f"Run {run}: {folder}", flush=True)
-        try:
-            with (folder / "inference.log").open("wb") as log:
-                result = subprocess.run(command, cwd=repo, stdout=log, stderr=subprocess.STDOUT)
-        finally:
+        with gpu_samples(folder / "gpu.csv", args.gpu_index) as sampling:
+            start = time.perf_counter()
+            with log_path.open("wb") as log, (folder / "inference.stderr.log").open("wb") as errors:
+                result = subprocess.run(command, cwd=repo, stdout=log, stderr=errors)
             elapsed = time.perf_counter() - start
-            stop.set()
-            monitor.join()
-        videos = list(folder.rglob("*.mp4"))
+        stages = stage_metrics(log_path)
+        write_json(folder / "timing.json", {"wall_s": elapsed, "stages": stages, "gpu": sampling,
+                                           "returncode": result.returncode})
+        inputs_dir = folder / "inputs"
+        videos = [path for path in folder.rglob("*.mp4") if inputs_dir not in path.parents]
         if case == "04":
-            for index, path in enumerate(repo.rglob("*.mp4")):
+            for index, path in enumerate(sorted(echo_output.rglob("*.mp4"))):
                 if previous.get(path) != path.stat().st_mtime_ns:
                     target = folder / f"{index:03}-{path.name}"
                     shutil.copy2(path, target)
                     videos.append(target)
-        with (folder / "gpu.csv").open() as handle:
-            peak = max((int(row["gpu_memory_used_mib"]) for row in csv.DictReader(handle)), default=None)
+        peak = sampling["peak_mib"]
         for video in videos or [None]:
             duration = None
             has_audio = None
@@ -135,7 +145,7 @@ def main():
                     value = metadata.get("format", {}).get("duration")
                     if value and value != "N/A":
                         duration = float(value)
-            status = "ok" if result.returncode == 0 and has_video and duration else "failed"
+            status = "ok" if result.returncode == 0 and has_video and duration and math.isfinite(duration) and duration > 0 else "failed"
             csv_path = root / "summary.csv"
             new = not csv_path.exists()
             with csv_path.open("a", newline="", encoding="utf-8") as handle:

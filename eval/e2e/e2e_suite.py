@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parent.parent
 
 
 def workbook_tts(path):
@@ -132,13 +132,16 @@ def main():
             args += ["--"+key.replace("_","-"),str(f)]
     if a.mode == "chat":
         from dotenv import dotenv_values
-        settings = dotenv_values(HERE/".env", encoding="utf-8-sig", interpolate=False)
+        env_file = HERE / ".env"
+        if not env_file.is_file():
+            env_file = HERE.parent / ".env"
+        settings = dotenv_values(env_file, encoding="utf-8-sig", interpolate=False)
         url, model, key = [os.getenv(k) or settings.get(k) or "" for k in ("E2E_BASE_URL","E2E_MODEL","E2E_API_KEY")]
         u = urlsplit(url)
         if not u.hostname or u.username or u.password or u.query or u.fragment or (u.scheme != "https" and not (u.scheme == "http" and u.hostname in ("localhost","127.0.0.1"))):
-            p.error("Check E2E_BASE_URL in eval/.env")
+            p.error("Check E2E_BASE_URL in the E2E .env")
         if not model or (not key.strip() and not a.dry_run):
-            p.error("Set E2E_API_KEY and E2E_MODEL in eval/.env")
+            p.error("Set E2E_API_KEY and E2E_MODEL in the E2E .env")
         args += ["--llm-provider","dashscope","--llm-model",model]
         env.update(E2E_API_KEY=key, E2E_BASE_URL=url)
         c["llm_model"], c["llm_host"] = model, u.hostname

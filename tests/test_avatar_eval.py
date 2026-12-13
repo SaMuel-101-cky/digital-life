@@ -64,13 +64,13 @@ class PatchTests(unittest.TestCase):
 
 class RunnerTests(unittest.TestCase):
     def test_gpu_sampler_can_use_windows_powershell_when_pwsh_is_absent(self):
-        from eval.run_live_e2e_case import find_sampler_shell
+        from eval.e2e.run_live_e2e_case import find_sampler_shell
 
-        with patch("eval.run_live_e2e_case.shutil.which", side_effect=[None, "powershell.exe"]):
+        with patch("eval.e2e.run_live_e2e_case.shutil.which", side_effect=[None, "powershell.exe"]):
             self.assertEqual(find_sampler_shell(), "powershell.exe")
 
     def test_cosyvoice_command_uses_repository_entry_and_local_paths(self):
-        from eval.run_live_e2e_case import build_server_command
+        from eval.e2e.run_live_e2e_case import build_server_command
         command, cwd = build_server_command(Path("resources"), "wav2lip", "avatar", "cosyvoice", "http://127.0.0.1:9881", 8014, "", "")
         self.assertTrue(command[2].endswith("run_cosyvoice.py"))
         self.assertIn("--local-root", command)
@@ -79,15 +79,49 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("glm-5.4", command)
 
     def test_failed_empty_or_short_run_cannot_be_completed(self):
-        from eval.run_live_e2e_client import measurement_status
+        from eval.e2e.run_live_e2e_client import measurement_status
         self.assertEqual(measurement_status([], [], 180, 180, 3), "failed")
         self.assertEqual(measurement_status([{}, {}, {}], [], 12, 180, 3), "failed")
         self.assertEqual(measurement_status([{}, {}, {}], [{"event": "timeout"}], 180, 180, 3), "failed")
         self.assertEqual(measurement_status([{}, {}, {}], [], 180, 180, 3), "completed")
 
 class EvidenceTests(unittest.TestCase):
+    def test_module_fps_uses_total_frames_over_paired_generation_time(self):
+        from eval.models.evidence import stage_metrics
+        from eval.models.run_avatar_suite import excel_values
+
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "inference.log"
+            log.write_text("\n".join([
+                "[CIVAL_METRIC] load_start 1 0",
+                "[CIVAL_METRIC] load_end 4 0",
+                "[CIVAL_METRIC] generate_start 10 0",
+                "[CIVAL_METRIC] generate_end 11 10",
+                "[CIVAL_METRIC] generate_start 20 0",
+                "[CIVAL_METRIC] generate_end 22 30",
+                "[CIVAL_METRIC] generate_start 23 0",
+            ]), encoding="utf-8")
+            record = stage_metrics(log)
+        self.assertEqual(record["load_s"], 3)
+        self.assertEqual(record["generated_frames"], 40)
+        self.assertEqual(record["generate_windows"], 2)
+        self.assertEqual(record["unpaired_markers"], 1)
+        self.assertAlmostEqual(record["generate_fps"], 40 / 3)
+        self.assertEqual(record["timing_status"], "incomplete")
+        excel = excel_values(record, {}, "ok")
+        self.assertTrue(all(excel[k] is None for k in "LMN"))
+        self.assertEqual(excel["R"], "已跑通")
+        self.assertIsNone(excel["J"])
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "complete.log"
+            log.write_text("[CIVAL_METRIC] load_start 1 0\n[CIVAL_METRIC] load_end 2 0\n"
+                           "[CIVAL_METRIC] generate_start 10 0\n[CIVAL_METRIC] generate_end 13 40\n")
+            complete = stage_metrics(log)
+        self.assertEqual(complete["timing_status"], "complete")
+        self.assertAlmostEqual(excel_values(complete, {}, "ok")["N"], 75)
+
     def test_invalid_offline_output_is_a_failed_process(self):
-        from eval.avatar_bench import require_valid_output
+        from eval.models.avatar_bench import require_valid_output
         with self.assertRaises(RuntimeError):
             require_valid_output(0, False, None)
         with self.assertRaises(RuntimeError):
@@ -95,7 +129,7 @@ class EvidenceTests(unittest.TestCase):
         require_valid_output(0, True, 1.5)
 
     def test_failed_or_empty_gpu_sampler_cannot_validate_run(self):
-        from eval.run_live_e2e_case import sampling_ok
+        from eval.e2e.run_live_e2e_case import sampling_ok
         self.assertFalse(sampling_ok(1, {"samples": 5}))
         self.assertFalse(sampling_ok(0, {"samples": 0}))
         self.assertFalse(sampling_ok(0, {}))
@@ -103,13 +137,13 @@ class EvidenceTests(unittest.TestCase):
 
 class CaptureEvidenceTests(unittest.TestCase):
     def test_capture_coverage_rejects_truncated_tracks(self):
-        from eval.run_live_e2e_client import media_coverage_ok
+        from eval.e2e.run_live_e2e_client import media_coverage_ok
         self.assertFalse(media_coverage_ok([0, 20], 20, 0, 180))
         self.assertFalse(media_coverage_ok([0, 179], None, 0, 180))
         self.assertTrue(media_coverage_ok([0, 179], 179, 0, 180))
 
     def test_request_fps_is_refreshed_after_playback(self):
-        from eval.run_live_e2e_client import Capture
+        from eval.e2e.run_live_e2e_client import Capture
         capture = Capture.__new__(Capture)
         capture.started = 0
         capture.video_times = [1.0]
@@ -126,7 +160,7 @@ class CaptureEvidenceTests(unittest.TestCase):
 
     def test_receive_failure_is_recorded(self):
         import asyncio
-        from eval.run_live_e2e_client import Capture
+        from eval.e2e.run_live_e2e_client import Capture
         class FailedTrack:
             kind = "video"
             async def recv(self):

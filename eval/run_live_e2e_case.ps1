@@ -23,20 +23,11 @@ param(
     [switch]$SingleRequest,
     [switch]$DryRun
 )
-$ErrorActionPreference = 'Stop'
-$python = Join-Path $LocalRoot 'local_models/envs/livetalking/python.exe'
-$arguments = @((Join-Path $PSScriptRoot 'run_live_e2e_case.py'), '--case', $CaseId,
-    '--model', $Model, '--avatar', $Avatar, '--tts', $Tts, '--local-root', $LocalRoot,
-    '--mode', $Mode, '--duration', "$DurationSeconds", '--port', "$Port",
-    '--batch-size', "$BatchSize", '--gpu-index', "$GpuIndex", '--min-requests', "$MinRequests",
-    '--reply-timeout', "$ReplyTimeoutSeconds")
-if ($WorkerPort) { $arguments += @('--worker-port', "$WorkerPort") }
-foreach ($pair in @(@('--output-root',$OutputRoot),@('--tts-server',$TtsServer),
-    @('--portrait',$Portrait),@('--prompt-file',$PromptFile),@('--ref-file',$RefFile),@('--llm-provider',$LlmProvider),@('--llm-model',$LlmModel))) {
-    if ($pair[1]) { $arguments += $pair }
+
+if ($PromptFile -and -not (Test-Path -LiteralPath $PromptFile) -and
+    $PromptFile -match '(?:^|[\\/])eval[\\/]prompts[\\/]echo_smoke\.txt$') {
+    $PSBoundParameters["PromptFile"] = Join-Path $PSScriptRoot 'e2e/prompts/echo_smoke.txt'
 }
-if ($SkipInterruption) { $arguments += '--skip-interruption' }
-if ($SingleRequest) { $arguments += '--single-request' }
-if ($DryRun) { $arguments += '--dry-run' }
-& $python @arguments
+
+& (Join-Path $PSScriptRoot "e2e/run_live_e2e_case.ps1") @PSBoundParameters
 exit $LASTEXITCODE

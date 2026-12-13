@@ -9,7 +9,7 @@ def main():
     parser.add_argument("--livetalking", type=Path, required=True)
     args, options = parser.parse_known_args()
     root = args.livetalking.resolve(strict=True)
-    sys.path[:0] = [str(root), str(Path(__file__).resolve().parent.parent)]
+    sys.path[:0] = [str(root), str(Path(__file__).resolve().parents[2])]
     os.chdir(root)
     app = root / "app.py"
     sys.argv = [str(app), *options]

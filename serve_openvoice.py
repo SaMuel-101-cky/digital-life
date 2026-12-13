@@ -50,15 +50,9 @@ class Voice:
             yield (np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reference", type=Path, default=ROOT / "test_assets/tts/reference_seed/reference.wav")
-    parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--port", type=int, default=9883)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+def check_resources(reference):
     sys.path[:0] = [str(TTS / "MeloTTS"), str(TTS / "OpenVoice")]
-    files = [args.reference, OV / "converter/config.json", OV / "converter/checkpoint.pth",
+    files = [reference, OV / "converter/config.json", OV / "converter/checkpoint.pth",
              OV / "base_speakers/ses/zh.pth", MELO / "config.json", MELO / "checkpoint.pth",
              BERT / "config.json", BERT / "model.safetensors", BERT / "vocab.txt", WAVMARK]
     missing = [str(path) for path in files if not path.is_file() or path.stat().st_size == 0]
@@ -66,16 +60,13 @@ def main():
                 "soundfile", "scipy", "fastapi", "uvicorn", "multipart", "cn2an", "pypinyin",
                 "jieba", "eng_to_ipa", "unidecode", "cached_path", "g2p_en", "gruut", "fugashi", "unidic_lite")
     missing += [name for name in packages if find_spec(name) is None]
-    if missing:
-        parser.error("Missing files or Python packages: " + ", ".join(missing))
-    if args.check:
-        print("Basic file and package check passed. Weights not loaded.")
-        return
+    return missing
+
+
+def load_voice(reference, device):
     os.environ.setdefault("HF_HOME", str(LOCAL / "cache/huggingface"))
     os.environ.setdefault("NLTK_DATA", str(LOCAL / "envs/gsv/nltk_data"))
     os.environ["HF_HUB_OFFLINE"] = "1"
-    import uvicorn
-    from integrations.cosyvoice.server import create_app
     # Use the local multilingual encoder and the cached English tokenizer.
     import transformers
     for cls in (transformers.AutoTokenizer, transformers.AutoModelForMaskedLM):
@@ -86,7 +77,25 @@ def main():
                 name = "google-bert/bert-base-uncased"
             return _original(name, *args, **kwargs)
         cls.from_pretrained = staticmethod(load)
-    app = create_app(Voice(args.reference, args.device))
+    return Voice(reference, device)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference", type=Path, default=ROOT / "test_assets/tts/reference_seed/reference.wav")
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--port", type=int, default=9883)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    missing = check_resources(args.reference)
+    if missing:
+        parser.error("Missing files or Python packages: " + ", ".join(missing))
+    if args.check:
+        print("Basic file and package check passed. Weights not loaded.")
+        return
+    import uvicorn
+    from integrations.cosyvoice.server import create_app
+    app = create_app(load_voice(args.reference, args.device))
     app.title = "OpenVoice V2 + MeloTTS"
     uvicorn.run(app, host="127.0.0.1", port=args.port)
 

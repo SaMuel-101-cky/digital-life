@@ -14,7 +14,7 @@ from pathlib import Path
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--local-root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--local-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--source-avatar", default="wav2lip256_avatar1")
     parser.add_argument("--avatar-id", default="musetalk_e2e")
     args = parser.parse_args()

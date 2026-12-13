@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$RequestScript,
     [string[]]$RequestArguments = @(),
-    [string]$OutputRoot = (Join-Path (Split-Path $PSScriptRoot -Parent) 'local_models/results/eval'),
+    [string]$OutputRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'local_models/results/eval'),
     [ValidateRange(1, 7200)]
     [int]$DurationSeconds = 240
 )

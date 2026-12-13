@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('E2E-01', 'E2E-02', 'E2E-03', 'E2E-04', 'E2E-05', 'E2E-06', 'E2E-07')]
     [string]$CaseId,
-    [string]$OutputRoot = (Join-Path (Split-Path $PSScriptRoot -Parent) 'local_models/results/eval'),
+    [string]$OutputRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'local_models/results/eval'),
     [ValidateRange(250, 10000)]
     [int]$IntervalMs = 500,
     [ValidateRange(1, 7200)]

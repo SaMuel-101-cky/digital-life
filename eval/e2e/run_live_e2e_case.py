@@ -12,7 +12,7 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+REPO = HERE.parent.parent
 VIDEO_WORKERS = {"liveportrait": 9871, "echomimic_v2": 9872}
 
 def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model, *, portrait=None, worker_port=None):
