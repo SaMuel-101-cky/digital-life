@@ -6,12 +6,33 @@ from threading import Event
 from time import perf_counter
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 import numpy as np
 from tts.base_tts import BaseTTS, State
 from registry import register
 
 LOG = logging.getLogger(__name__)
+
+
+def open_when_available(request, cancel, budget=10.0):
+    """Retry only explicit pre-stream lock conflicts, never a partial stream."""
+    deadline = perf_counter() + budget
+    delay = 0.1
+    while not cancel.is_set():
+        try:
+            return urlopen(request, timeout=60)
+        except HTTPError as exc:
+            exc.close()
+            if exc.code != 409:
+                raise
+            remaining = deadline - perf_counter()
+            if remaining <= delay:
+                raise
+            LOG.info("CosyVoice busy (409), retry in %.2fs", delay)
+            if cancel.wait(delay):
+                return None
+            delay = min(delay * 2, 0.5)
 
 
 def pcm_frames(response, frame_samples, running):
@@ -67,7 +88,10 @@ class CosyVoiceTTS(BaseTTS):
         sent = False
         failed = False
         try:
-            with urlopen(request, timeout=60) as response:
+            response = open_when_available(request, cancel)
+            if response is None:
+                return
+            with response:
                 for frame in pcm_frames(response, self.chunk, running):
                     if not running():
                         return

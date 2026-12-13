@@ -101,5 +101,5 @@ infer_params:
   animation_region: all
   cfg_mode: incremental
   cfg_scale: 1.2
-  source_max_dim: 1280
+  source_max_dim: 512
   source_division: 2

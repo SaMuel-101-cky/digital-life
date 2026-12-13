@@ -54,6 +54,17 @@ def main():
         assert "cosyvoice" in registry.list_plugins("tts")["tts"]
         print("CosyVoice plugin registration OK; upstream files unchanged")
         return
+    model_parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    model_parser.add_argument("--model")
+    if model_parser.parse_known_args(options)[0].model == "wav2lip":
+        # The upstream warmup feeds precomputed tensors, skipping librosa's
+        # lazy imports and JIT work until the first WebRTC render thread.
+        from time import perf_counter
+        import numpy as np
+        from avatars.wav2lip import audio
+        start = perf_counter()
+        audio.melspectrogram(np.zeros(8960, dtype=np.float32))
+        print(f"Wav2Lip mel warmup: {perf_counter()-start:.3f}s", flush=True)
     app = root / "app.py"
     sys.argv = [str(app), *options, "--tts", "cosyvoice", "--TTS_SERVER", args.tts_server]
     # Run the upstream __main__ path, including dotenv and multiprocessing setup.
