@@ -10,6 +10,7 @@
 
 - LiveTalking：local-root/LiveTalking，基线 2aa3ca11ab48d519997bed3b9a274faaa68c4604。
 - FasterLivePortrait：local-root/local_models/repos/avatar_animation/FasterLivePortrait，本机基线 8aad3602177547aaa5e4beec0c3ef5b7944e7a1f。
+- PyTorch 渲染模式读取 `local_models/repos/avatar_animation/LivePortrait` 的源码，以及该目录下 `pretrained_weights/liveportrait/base_models/warping_module.pth` 和 `spade_generator.pth`。
 - 人像：默认 local-root/test_assets/video/portrait.png。worker 和 LiveTalking 必须使用同一张图。
 - 三个独立环境：CosyVoice、LiveTalking、FasterLivePortrait；沿用已有安装。
 - worker 默认使用仓库内 integrations/liveportrait/onnx_infer_opset20.yaml，来自本机新增配置；权重路径相对 FasterLivePortrait 根目录。
@@ -23,21 +24,23 @@
 窗口一启动 CosyVoice，详见 [CosyVoice 说明](docs/CosyVoice整合.md)：
 
 ~~~powershell
-$localRoot = 'D:\staff_cky\digital-life'
+$localRoot = (Get-Location).Path
 & "$localRoot/local_models/envs/cosyvoice/python.exe" -B ./serve_cosyvoice.py --local-root $localRoot
 ~~~
 
-窗口二在已有 FasterLivePortrait 环境中启动 worker：
+窗口二用 FasterLivePortrait 的独立 Python 环境启动 worker。本机使用 `local_models/envs/liveportrait`。
 
 ~~~powershell
-$localRoot = 'D:\staff_cky\digital-life'
-& "$localRoot/local_models/envs/fasterliveportrait/python.exe" -B ./liveportrait_worker.py --local-root $localRoot --port 9871
+$localRoot = (Get-Location).Path
+& "$localRoot/local_models/envs/liveportrait/python.exe" -B ./liveportrait_worker.py --local-root $localRoot --port 9871 --renderer torch --warmup
 ~~~
 
-可以覆盖 --faster-root、--portrait 和 --config。显式相对 config 路径按 FasterLivePortrait 根目录解析；默认 config 来自本仓库。Windows PATH 需包含 FFmpeg 的 Library/bin 和当前环境 PyTorch 的 Lib/site-packages/torch/lib。worker 打印监听信息后再启动窗口三：
+`--renderer torch` 用 LivePortrait 原生 PyTorch CUDA 模型生成图像，沿用 FasterLivePortrait 的人像预处理、JoyVASA 音频驱动和贴回流程。省略参数或指定 `--renderer config` 即采用当前 YAML 配置的渲染后端。`/health` 与 E2E 每轮 `run.json` 的 `video_worker.renderer` 会记录实际后端。
+
+可以覆盖 `--faster-root`、`--portrait` 和 `--config`。显式相对配置路径按 FasterLivePortrait 根目录解析。默认配置来自本仓库，渲染使用最长边 512 像素。`--warmup` 在开放端口前生成一个短视频片段。worker 打印监听信息后再启动窗口三。
 
 ~~~powershell
-$localRoot = 'D:\staff_cky\digital-life'
+$localRoot = (Get-Location).Path
 & "$localRoot/local_models/envs/livetalking/python.exe" -B ./run_liveportrait.py --local-root $localRoot --tts cosyvoice --tts-server http://127.0.0.1:9881 --worker-port 9871 --transport webrtc --avatar_id liveportrait --listenport 8012
 ~~~
 
@@ -55,14 +58,12 @@ python -c "import onnx; from onnx import version_converter; model=version_conver
 
 已有转换文件时跳过。若采用其他经验证的配置，用 --config 显式指定，例如 configs/trt_infer.yaml。该配置与上游提交一起固定，不能只复制 YAML 就认定权重齐备。
 
-## eval 对接
+## 运行 E2E-05
 
 先手动启动 TTS 和 worker，评测启动器只管理它自己启动的 LiveTalking 与采样进程：
 
 ~~~powershell
-./eval/run_live_e2e_case.ps1 -LocalRoot $localRoot -CaseId E2E-05 -Model liveportrait -Avatar liveportrait -Tts cosyvoice -Portrait "$localRoot/test_assets/video/portrait.png" -WorkerPort 9871 -Mode echo -DryRun
+./eval/run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
 ~~~
 
-去掉 -DryRun 才会执行测评。此处只给参数预览，实际时长、文本、打断和生成超时需结合分段后端特点设置。客户端目前单次等待首回复上限 60 秒，同时受整场时长限制；超时会记失败，不视为模型或脚本测评已通过。--check / -DryRun 通过也不等于 GPU 链路通过。
-
-本轮按用户要求只做代码整合；完整模型联调和测评交由用户执行。
+使用评测脚本时，由脚本启动 LiveTalking，CosyVoice 和 worker 在各自窗口保持运行。客户端单次等待首回复上限 60 秒，同时受整场时长限制。视频结果和 EchoMimic V2 启动方式见 [E2E 操作指南](eval/E2E操作指南.md)。

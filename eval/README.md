@@ -37,6 +37,8 @@ LiveTalking 的补丁保留请求关联、LLM/首音频/首视频、视频事件
 
 ## 短句 Echo 连通性检查
 
+GPU 采样优先使用 `pwsh`，找不到时使用 Windows PowerShell（`powershell.exe`）。
+
 先按 [CosyVoice 说明](../docs/CosyVoice整合.md) 启动 9881 TTS 服务。运行测评时不要同时运行另一个演示或模型任务，以免显存占用影响测量。
 
 ~~~powershell
@@ -95,4 +97,4 @@ E2E 输出含 run.json、client_metrics.json、service_events.jsonl、client_eve
 
 ## LivePortrait 分段后端
 
-本地 LivePortrait-adapter 已与当前 TTS 接入整合，可使用 `-Model liveportrait -CaseId E2E-05 -Portrait <人像路径> -WorkerPort 9871`。先手动启动 FasterLivePortrait worker 与 TTS；`-DryRun` 只预览参数。完整启动与分段生成限制见 [LivePortrait 说明](../README-liveportrait.md)。E2E-05 的新内置入口与原 measure_e2e.ps1 外部请求包装器均保留；不要将分段生成的播放 FPS 当作模型实时生成 FPS。
+E2E-05 和 E2E-06 可通过 `run_e2e.ps1` 分别测试 FasterLivePortrait / JoyVASA 和 EchoMimic V2 Acc。先手动启动 TTS 和对应的视频 worker，再用 `-SelectedTts cosyvoice` 固定为 E2E-03 的 TTS 配置。`-DryRun` 只预览参数。运行命令和分段生成口径见 [E2E 操作指南](E2E操作指南.md)。

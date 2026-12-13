@@ -1,48 +1,115 @@
 # Digital Life 数字人实验项目
 
-本仓库用于协作开发和复现数字人实验。项目用 LiveTalking 集成语音合成、数字人驱动和语音情绪识别，对各模块进行单项评测，再组合验证端到端延迟、帧率和交互表现。
+项目用 LiveTalking 把文本对话、语音合成和数字人视频驱动接到同一个 WebRTC 客户端。用 [E2E 配置](eval/e2e_cases.json) 切换七组方案，比较首响应、打断后恢复、接收帧率和显存占用。测试从客户端提交文本开始，到本机收到音视频为止，不含麦克风采集、语音识别和设备实际播放延迟。
 
-## 目录结构
+**第一次运行建议从 E2E-03 开始。** 先用 Echo 查看启动参数，再做单句连通性检查，最后运行 Chat。已部署的同事可直接跳到[运行 E2E-03](#运行-e2e-03)。
 
-```text
-digital-life/
-├── docs/                         # 部署手册和实验流程
-├── experiments_results/          # 实验工作簿
-├── task background/              # 项目背景
-├── LiveTalking/                  # 本地上游仓库，端到端框架及 Wav2Lip 后端
-├── local_models/
-│   ├── repos/
-│   │   ├── tts/                  # CosyVoice、GPT-SoVITS、OpenVoice、MeloTTS、Seed-TTS 评测
-│   │   ├── avatar_animation/     # MuseTalk、LivePortrait、SadTalker、EchoMimic V2
-│   │   └── emotion/              # emotion2vec、Qwen2-Audio 源码及评测
-│   ├── envs/                     # 各模型的本地 Conda 环境
-│   ├── models/                   # 集中存放的本地模型权重和辅助资源
-│   ├── cache/                    # 包管理器及模型库缓存
-│   └── tmp/                      # 本地临时文件
-├── test_assets/                   # 共享测试文本和本地测试素材
-├── datasets/                      # 本地评测数据集
-└── results3080ti/                 # 本地日志、指标及音视频结果
+## 项目结构
+
+| 路径 | 用途 |
+| --- | --- |
+| [eval/](eval/README.md) | 统一实验入口、计时、WebRTC 客户端、GPU 采样及单模块测评 |
+| [eval/e2e_suite.py](eval/e2e_suite.py) | 合并公共参数和方案配置，安排长测、打断轮次并汇总结果 |
+| [eval/run_live_e2e_case.py](eval/run_live_e2e_case.py) | 管理每轮的 LiveTalking 进程、客户端和显存采样 |
+| [eval/run_live_e2e_client.py](eval/run_live_e2e_client.py) | 发送请求、关联回复事件、录制音视频并计算延迟 |
+| [integrations/](integrations/) | CosyVoice 适配器、LivePortrait 渲染后端及配置 |
+| [serve_cosyvoice.py](serve_cosyvoice.py) · [serve_openvoice.py](serve_openvoice.py) | 独立语音服务，按方案启动其中之一 |
+| [liveportrait_worker.py](liveportrait_worker.py) · [echomimic_worker.py](echomimic_worker.py) | 为 05、06 分段生成视频，共用 [渲染服务](avatar_render_service.py) |
+| [tests/](tests/) · [docs/](docs/) | 自动化测试、环境部署和集成说明 |
+| `LiveTalking/` · `local_models/` · `test_assets/` | 本地上游源码、环境、权重和输入文件，克隆后需单独准备 |
+
+## 选择实验
+
+| 编号 | 视频驱动 | 语音合成 | 需提前启动的本机服务 |
+| --- | --- | --- | --- |
+| E2E-01 | Wav2Lip | Edge-TTS | 无，需联网 |
+| E2E-02 | Wav2Lip | CosyVoice 2 | 9881 |
+| E2E-03 | MuseTalk | CosyVoice 2 | 9881 |
+| E2E-04 | MuseTalk | GPT-SoVITS | 9880，提供兼容的 `/tts` 接口 |
+| E2E-05 | FasterLivePortrait / JoyVASA | 显式选择 | 所选语音服务和 9871 |
+| E2E-06 | EchoMimic V2 Acc | 显式选择 | 所选语音服务和 9872 |
+| E2E-07 | MuseTalk | OpenVoice V2 + MeloTTS | 9883 |
+
+01、02 用作历史基线。比较语音时固定 MuseTalk，运行 03、04、07。比较视频时固定语音，运行对应的 MuseTalk 方案和 05、06。各组依次运行，避免其他推理进程影响整卡显存和延迟。
+
+## 准备环境
+
+所有示例都在 Windows PowerShell 或 PowerShell 7 的项目根目录执行。各窗口使用相同的工作目录。
+
+1. 根据[部署手册](docs/RTX3080Ti_全新电脑_模型部署与实验执行手册.md)核对上游版本，准备 Git、NVIDIA 驱动、`nvidia-smi` 和各模型的 Python 环境。LiveTalking 放在根目录，其余上游代码按 `local_models/repos/tts/`、`avatar_animation/`、`emotion/` 分类。各环境放在 `local_models/envs/` 下。
+2. 按[测评环境说明](eval/README.md)核对计时依赖。03 需要本地 `musetalk_e2e` 头像和 [CosyVoice 服务](docs/CosyVoice整合.md)。检查 [e2e_cases.json](eval/e2e_cases.json) 中对应方案的依赖路径。Chat 模式下 02–07 默认还需 `emotion` 环境、emotion2vec 权重及配置中的情绪音频。
+3. 运行 Chat 前，在本地创建 `eval/.env`，填写 `E2E_API_KEY`、`E2E_BASE_URL` 和 `E2E_MODEL`。系统同名环境变量优先。不要提交密钥。Echo 跳过 LLM 和情绪推理，可先用它排查本地链路。
+
+```powershell
+if (-not (Test-Path .\eval\.env)) { Copy-Item .\eval\.env.example .\eval\.env }
 ```
 
-## 开始实验
+## 运行 E2E-03
 
-1. 克隆本仓库后，按[部署与实验执行手册](docs/RTX3080Ti_全新电脑_模型部署与实验执行手册.md)第 3.1 节拉取上游源码，并核对固定提交及子模块。手册中的 `local_models/repos/<仓库>` 路径需加上对应的模块目录，例如 `local_models/repos/tts/CosyVoice`。LiveTalking 位于项目根目录。
-2. 按手册在 `local_models/envs/` 下创建独立的 Conda 环境，安装各模块依赖并验证 CUDA 或 CPU 运算。
-3. 将权重放到手册指定的位置，仓库内的权重路径也要按上一步的模块目录映射。Wav2Lip 权重放在 `LiveTalking/models/wav2lip.pth`，CosyVoice2 权重放在 `local_models/repos/tts/CosyVoice/pretrained_models/CosyVoice2-0.5B/`，emotion2vec 权重放在 `local_models/models/emotion2vec_plus_large/`。
-4. 先运行单模块实验，再运行需要的端到端组合。把归档指标填入实验工作簿，批次原始输出保存在本机的 `results3080ti/`。
+**第一步，在启动服务前预览命令。** `-DryRun` 只检查部分配置并打印计划，不启动模型或请求云端接口。它不能验证权重、服务或 WebRTC 连接是否正常。
 
-## 协作约定
+```powershell
+.\eval\run_e2e.ps1 -CaseId E2E-03 -Mode echo -Step long -DryRun
+```
 
-项目维护的脚本、评测源码和配置可以随仓库共享。项目维护的评测入口统一放在仓库根目录的 `eval/` 下。上游项目各自保留 Git 历史，本仓库通过部署手册记录来源和版本。依赖环境、模型权重、素材、数据集和实验产物保存在本机，Git 中用 `.gitkeep` 保留目录入口。API 密钥写入本机的 `.env` 或环境变量。
+**第二步，在窗口 A 启动语音服务并保持运行。** 如果服务已就绪，可跳过启动。
 
-## CosyVoice 整合
+```powershell
+.\local_models\envs\cosyvoice\python.exe -B .\serve_cosyvoice.py --local-root $PWD
+```
 
-使用本仓库维护的服务与 LiveTalking 启动入口，参见 [CosyVoice 整合说明](docs/CosyVoice整合.md)。支持 instruct2 和零样本模式，沿用本地环境与权重。
+**第三步，在窗口 B 确认服务就绪，再发送一句话。** 检查健康状态中 `ready` 为真且 `busy` 为假。脚本会自行启动 LiveTalking 和本机客户端，保持 18014 端口空闲，无需另外打开网页。
 
-## 数字人补丁与测评
+```powershell
+Invoke-RestMethod http://127.0.0.1:9881/health
+.\eval\run_live_e2e_case.ps1 -CaseId E2E-03 -Model musetalk -Avatar musetalk_e2e -Tts cosyvoice -TtsServer http://127.0.0.1:9881 -Mode echo -Port 18014 -DurationSeconds 45 -MinRequests 1 -SingleRequest -PromptFile .\eval\prompts\echo_smoke.txt
+```
 
-模型计时补丁和可迁移的端到端/离线测评入口统一放在 [eval](eval/README.md)。包含固定版本预检、补丁安装、Echo/Chat 测试及 GPU 采样；原始结果保存在本机忽略目录。
+单句记录在 `local_models/results/eval/`。检查最近一轮的 `run.json` 和音视频。服务报错时先看 `server.stderr.log` 和 `client.log`。
 
-## LivePortrait 与统一整合
+**第四步，在窗口 B 运行 Chat。** 确认本机已配置可信的模型接口。实际运行会多次调用该接口，可能产生费用。
 
-本地 FasterLivePortrait/JoyVASA 适配器已接入当前 CosyVoice 插件和 eval/E2E-05，见 [LivePortrait 启动说明](README-liveportrait.md)。合入范围、验证和本地资源约定见 [main 合入说明](docs/main合入说明.md)。
+```powershell
+.\eval\run_e2e.ps1 -CaseId E2E-03 -Mode chat -Step both
+```
+
+默认先长测 210 秒，再做 5 轮独立的 60 秒打断测试。只测长对话用 `-Step long`，只测一次打断用 `-Step interrupt -Rounds 1`。每轮会重启测评用 LiveTalking，实际用时还包括服务启动和清理。
+
+## 切换视频方案
+
+05、06 建议显式传 `-SelectedTts cosyvoice`、`gpt-sovits` 或 `openvoice`，这样无需读取本机工作簿。以下示例沿用窗口 A 的 CosyVoice。窗口 C 启动对应视频服务，窗口 B 检查健康状态后执行测试。完成 05 后退出 9871 服务再测 06。
+
+```powershell
+# 05 · 窗口 C
+.\local_models\envs\liveportrait\python.exe -B .\liveportrait_worker.py --port 9871 --renderer torch --warmup
+# 05 · 窗口 B
+Invoke-RestMethod http://127.0.0.1:9871/health
+.\eval\run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step long
+```
+
+```powershell
+# 06 · 窗口 C
+.\local_models\envs\echomimicv2\python.exe -B .\echomimic_worker.py --port 9872
+# 06 · 窗口 B
+Invoke-RestMethod http://127.0.0.1:9872/health
+.\eval\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step long
+```
+
+更多选项见 [E2E 操作指南](eval/E2E操作指南.md)和 [LivePortrait 调试说明](README-liveportrait.md)。
+
+## 查看结果与排查问题
+
+统一入口每批写入 `local_models/results/e2e/<方案>/<模式>-<时间戳>/`。先看 `suite.json` 的实际配置和各轮状态，再看 `metrics.csv` 的失败原因和统计值。单轮目录中有 `run.json`、`client_metrics.json`、服务端事件、GPU 采样和音视频录制。
+
+- **首响应**取每次请求首声、首画中较晚的到达时间，再求均值。LLM 首字和服务端首音都从服务端收到请求起算，不能直接相加。
+- **打断恢复**统计完成轮从打断到收到新回复声音的时间。比较时同时报告完成轮数和尝试轮数，失败项不要填零。
+- **接收 FPS** 包含待机画面。05、06 会缓存语音后分段渲染，生成耗时见视频服务日志。即使状态为 `completed`，仍要回看说话片段，检查人脸完整性、画面冻结和口型同步。
+
+## 开发验证
+
+按环境分别运行。第一组依赖本机 LiveTalking，第二组使用包含 FastAPI 的 CosyVoice 环境。单元测试不能代替真实 GPU 和 WebRTC 联调。
+
+```powershell
+.\local_models\envs\livetalking\python.exe -B -m unittest tests.test_e2e_suite tests.test_e2e_recovery tests.test_avatar_eval tests.test_liveportrait_integration tests.test_cosyvoice
+.\local_models\envs\cosyvoice\python.exe -B -m unittest tests.test_cosyvoice_service
+```
