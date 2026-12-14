@@ -1,0 +1,932 @@
+INFO:utils.logger:admin db initialized: ./data\admin.db
+INFO:utils.logger:Using cuda for inference.
+INFO:utils.logger:Registered avatar/musetalk: MuseReal
+INFO:utils.logger:Namespace(config='config.yaml', fps=25, l=10, m=8, r=10, model='musetalk', avatar_id='cival_p2_female_v2', batch_size=4, modelres=192, modelfile='', customvideo_config='', tts='cosyvoice', REF_FILE='E:\\AI\\avatar_bench\\inputs\\素材包_五组\\P2_成年女性_reference_0-8s.wav', REF_TEXT='伊朗总统佩泽西昂今天说他已指示外交部长阿拉格齐同美国进行公平公正谈判。', TTS_SERVER='http://127.0.0.1:9883', llm_provider='dashscope', llm_model='qwen-plus', transport='webrtc', stun='stun:stun.freeswitch.org:3478', push_url='', max_session=1, listenport=18014, audio_output_device=None, customopt=[])
+An error occurred while trying to fetch models\sd-vae: Error no file named diffusion_pytorch_model.safetensors found in directory models\sd-vae.
+Defaulting to unsafe serialization. Pass `allow_pickle=False` to raise an error instead.
+Loading weights:   0%|          | 0/167 [00:00<?, ?it/s]Loading weights: 100%|██████████| 167/167 [00:00<00:00, 55670.70it/s]
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 100.00it/s]
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 222.21it/s]
+INFO:utils.logger:[ASR] funasr not installed — local ASR endpoint disabled (pip install funasr modelscope)
+INFO:utils.logger:start http server; http://<serverip>:18014
+INFO:utils.logger:Creating sessionid=e5eaba8a-f411-441f-a4f7-6990fb4829f1, current session num=0
+INFO:utils.logger:Registered tts/cosyvoice: CosyVoiceTTS
+INFO:utils.logger:Registered streamout/rtcpush: WebRTCOutput
+INFO:utils.logger:Registered streamout/webrtc: WebRTCOutput
+INFO:utils.logger:offer sessionid=e5eaba8a-f411-441f-a4f7-6990fb4829f1
+INFO:utils.logger:Connection state is connecting
+INFO:utils.logger:Connection state is connected
+DEBUG:utils.logger:HumanPlayer Starting worker thread
+INFO:utils.logger:start inference
+INFO:utils.logger:datachannel open: events
+INFO:utils.logger:audio start:1797228916.696641
+INFO:utils.logger:video start:1797228916.697144
+INFO:utils.logger:llm Time init: 0.707035100000212s,用户语音情绪参考：中立/neutral。请结合情绪自然回复，不要复述标签。
+您的订单已经发货，预计明天下午送达，请注意查收。如有问题，随时联系我们。
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:llm Time to first chunk: 1.6728758000008384s
+INFO:utils.logger:好的，已收到！订单已发货，
+INFO:utils.logger:明天下午就能到，记得留意查收哦～有啥问题随时喊我们哈！
+INFO:utils.logger:llm Time to last chunk: 2.2999114000012923s
+INFO:utils.logger:------actual avg final fps:22.9386
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:inference 状态切换：静音 → 说话
+INFO:utils.logger:状态切换：静音 → 说话
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14688.1584928, 'status': 'start', 'text': '好的，已收到！订单已发货，'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=12
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=10
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.0094
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14688.1584928, 'status': 'end', 'text': '好的，已收到！订单已发货，'}
+INFO:utils.logger:notify:{'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14688.1584928, 'status': 'start', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我们哈！'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=12
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=11
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:52.4136
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=16
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.0041
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=9
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:inference 状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '46f465e4-0630-4ba2-87d8-5188586c1f4f', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14688.1584928, 'status': 'end', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我们哈！'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:llm Time init: 0.023612400000274647s,用户语音情绪参考：中立/neutral。请结合情绪自然回复，不要复述标签。
+您的订单已经发货，预计明天下午送达，请注意查收。如有问题，随时联系我们。
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:------actual avg final fps:24.9206
+INFO:utils.logger:llm Time to first chunk: 0.8123830999993515s
+INFO:utils.logger:好的，已收到！订单已发出，
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:明天下午就能到，记得留意查收哦～有啥问题随时喊我们！
+INFO:utils.logger:llm Time to last chunk: 1.4207213999998203s
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:inference 状态切换：静音 → 说话
+INFO:utils.logger:状态切换：静音 → 说话
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14702.297658, 'status': 'start', 'text': '好的，已收到！订单已发出，'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:53.6291
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=17
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.1121
+INFO:utils.logger:notify:{'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14702.297658, 'status': 'end', 'text': '好的，已收到！订单已发出，'}
+INFO:utils.logger:notify:{'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14702.297658, 'status': 'start', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我们！'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=16
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:54.6016
+DEBUG:utils.logger:sleep qsize=13
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=10
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=12
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=11
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.0171
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:inference 状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '444f5b71-f694-4ae9-bf63-b7edea94b2c8', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14702.297658, 'status': 'end', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我们！'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:llm Time init: 0.017699300000458607s,用户语音情绪参考：中立/neutral。请结合情绪自然回复，不要复述标签。
+您的订单已经发货，预计明天下午送达，请注意查收。如有问题，随时联系我们。
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:llm Time to first chunk: 0.9131195999998454s
+INFO:utils.logger:好的，已收到！订单已发货，
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:明天下午就能到，记得留意查收哦～有啥问题随时喊我哈！
+INFO:utils.logger:llm Time to last chunk: 1.525568499999281s
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:inference 状态切换：静音 → 说话
+INFO:utils.logger:状态切换：静音 → 说话
+INFO:utils.logger:------actual avg final fps:24.9126
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14713.1320675, 'status': 'start', 'text': '好的，已收到！订单已发货，'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=13
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=11
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:49.7133
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=17
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14713.1320675, 'status': 'end', 'text': '好的，已收到！订单已发货，'}
+INFO:utils.logger:notify:{'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14713.1320675, 'status': 'start', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我哈！'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=16
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.0085
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:54.3477
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=13
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:inference 状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '2035c364-afd3-4fea-bd54-f2db9f7d64a1', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14713.1320675, 'status': 'end', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我哈！'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:------actual avg final fps:25.0136
+INFO:utils.logger:llm Time init: 0.023997100000997307s,用户语音情绪参考：中立/neutral。请结合情绪自然回复，不要复述标签。
+您的订单已经发货，预计明天下午送达，请注意查收。如有问题，随时联系我们。
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:llm Time to first chunk: 0.8803480000005948s
+INFO:utils.logger:好的，已收到！订单已发货，
+INFO:utils.logger:明天下午就能到，记得留意查收哦～有啥问题随时喊我们哈！
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:llm Time to last chunk: 1.5030072000008659s
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:inference 状态切换：静音 → 说话
+INFO:utils.logger:状态切换：静音 → 说话
+INFO:utils.logger:notify:{'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14723.5330783, 'status': 'start', 'text': '好的，已收到！订单已发货，'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=12
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=11
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.0104
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:48.9316
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=13
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=10
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14723.5330783, 'status': 'end', 'text': '好的，已收到！订单已发货，'}
+INFO:utils.logger:notify:{'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14723.5330783, 'status': 'start', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我们哈！'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=17
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg final fps:25.0131
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=17
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:------actual avg infer fps:54.2166
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=7
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:状态切换：说话 → 静音
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:notify:{'status': 'cival_reply_video_frame', 'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1'}
+INFO:utils.logger:inference 状态切换：说话 → 静音
+INFO:utils.logger:notify:{'request_id': '5b854440-0f95-4c4e-b697-48ab60ef014e', 'case_id': 'E2E-07', 'session_id': 'e5eaba8a-f411-441f-a4f7-6990fb4829f1', '_cival_request_started_perf': 14723.5330783, 'status': 'end', 'text': '明天下午就能到，记得留意查收哦～有啥问题随时喊我们哈！'}
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:------actual avg final fps:25.0257
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=6
+INFO:utils.logger:------actual avg final fps:25.0122
+DEBUG:utils.logger:sleep qsize=5
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:------actual avg final fps:25.0188
+DEBUG:utils.logger:sleep qsize=5
+INFO:utils.logger:send_msg was cancelled
+INFO:utils.logger:datachannel close
+DEBUG:utils.logger:HumanPlayer Stopping worker thread
+INFO:utils.logger:baseavatar render thread stop

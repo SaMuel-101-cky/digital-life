@@ -1,0 +1,10 @@
+{
+  "case_id": "E2E-07",
+  "gpu_index": 0,
+  "gpu_identity": "NVIDIA GeForce RTX 4090, 610.88, 24564 MiB",
+  "samples": 156,
+  "elapsed_s": 79.813,
+  "gpu_total_dedicated_peak_mib": 11630,
+  "windows_gpu_adapter_counters": "available",
+  "oom_status": "check_inference_log"
+}
