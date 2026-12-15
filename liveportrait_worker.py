@@ -34,8 +34,14 @@ def main():
                         help="Use the configured renderer or the native LivePortrait CUDA renderer")
     parser.add_argument("--check", action="store_true", help="Check paths only; does not load or validate model weights")
     parser.add_argument("--warmup", action="store_true", help="Render a short clip before reporting ready")
+    parser.add_argument("--eye-lock", action="store_true", help="Keep source eye expression points")
+    parser.add_argument("--lip-gain", type=float, default=1.0, help="Scale lip expression variation per segment (0 to 3)")
+    parser.add_argument("--pose-weight", type=float, default=1.0, help="Driving rotation weight (0 to 1)")
+    parser.add_argument("--fusion-url", default="", help="Local persistent MuseTalk fusion service URL")
     parser.add_argument("--port", type=int, default=9871)
     args = parser.parse_args()
+    if not 0 <= args.lip_gain <= 3 or not 0 <= args.pose_weight <= 1:
+        parser.error("--lip-gain must be in [0, 3] and --pose-weight in [0, 1]")
     root, portrait, config_path = resolve_paths(args.local_root, args.faster_root, args.portrait, args.config)
     if not root.is_dir() or not portrait.is_file() or not config_path.is_file():
         parser.error("FasterLivePortrait checkout, portrait or config does not exist")
@@ -100,9 +106,31 @@ def main():
     def render(audio, folder):
         # LiveTalking sends the original TTS PCM, so the worker only writes video.
         driving = folder / "motion.pkl"
+        sequence = motion.gen_motion_sequence(str(audio))
+        if args.eye_lock or args.lip_gain != 1 or args.pose_weight != 1:
+            from integrations.liveportrait.motion_controls import control_motion
+            source = pipeline.src_infos[0][0]
+            sequence = control_motion(sequence, source[0], source[2], eye_lock=args.eye_lock,
+                                      lip_gain=args.lip_gain, pose_weight=args.pose_weight)
+        if args.fusion_url:
+            from integrations.liveportrait.motion_controls import LIP_POINTS
+            source_exp = pipeline.src_infos[0][0][0]["exp"]
+            for frame in sequence["motion"]:
+                frame["exp"][:, LIP_POINTS, :] = source_exp[:, LIP_POINTS, :]
         with driving.open("wb") as output:
-            pickle.dump(motion.gen_motion_sequence(str(audio)), output)
+            pickle.dump(sequence, output)
         video, _, _ = pipeline.run_pickle_driving(str(driving), str(portrait), save_dir=str(folder))
+        if args.fusion_url:
+            from urllib.request import Request, urlopen
+            video = Path(video).resolve()
+            fused = folder.resolve() / "fused.mp4"
+            payload = json.dumps({"video": str(video), "audio": str(audio.resolve()),
+                                  "output": str(fused)}).encode()
+            request = Request(args.fusion_url.rstrip("/") + "/render", data=payload,
+                              headers={"Content-Type": "application/json"})
+            with urlopen(request, timeout=240) as response:
+                print(f"Fusion: {response.read().decode()}", flush=True)
+            return fused
         return Path(video)
 
     if args.warmup:
@@ -115,7 +143,11 @@ def main():
             if not render(audio, folder).stat().st_size:
                 raise RuntimeError("LivePortrait warm-up returned an empty clip")
 
-    serve_renderer(args.port, "liveportrait", portrait, 12, render, renderer=renderer)
+    settings = {"eye_lock": args.eye_lock, "lip_gain": args.lip_gain, "pose_weight": args.pose_weight}
+    if args.fusion_url:
+        settings["fusion"] = "musetalk_v15_neutral_lips"
+        settings["fusion_url"] = args.fusion_url
+    serve_renderer(args.port, "liveportrait", portrait, 12, render, renderer=renderer, settings=settings)
 
 
 if __name__ == "__main__":
