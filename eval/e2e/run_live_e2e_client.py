@@ -314,7 +314,7 @@ class Capture:
         return metrics
 
     def _service_ms(self, rid, event):
-        path = self.out / "service_events.jsonl"
+        path = getattr(self, "event_path", self.out / "service_events.jsonl")
         if not path.exists():
             return None
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -353,7 +353,7 @@ class Capture:
         return response
 
     def _expected_reply_segments(self, rid):
-        path = self.out / "service_events.jsonl"
+        path = getattr(self, "event_path", self.out / "service_events.jsonl")
         segments = set()
         # Echo queues its only text item before the HTTP response. Chat can
         # keep queuing more text until its LLM stream completes.
@@ -398,6 +398,7 @@ class Capture:
         return {"request_id": rid, "event": event}
 
     async def run(self, base_url: str, event_path: Path, duration: int, case_id: str):
+        self.event_path = event_path
         self.case_id = case_id
         self.started = self.loop.time()
         end_at = self.started + duration
@@ -543,6 +544,8 @@ async def main():
     parser.add_argument("--reply-timeout", type=int, default=60)
     parser.add_argument("--prompt-file", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--service-events", type=Path,
+                        help="Read a running server's JSONL log while saving this session separately")
     args = parser.parse_args()
     if min(args.duration, args.min_requests, args.reply_timeout) < 1:
         parser.error("duration, min-requests and reply-timeout must be positive")
@@ -563,7 +566,8 @@ async def main():
     try:
         await capture.start_emotion()
         await capture.connect(args.base_url, args.avatar, args.tts)
-        await capture.run(args.base_url, args.out / "service_events.jsonl", args.duration, args.case)
+        await capture.run(args.base_url, args.service_events or args.out / "service_events.jsonl",
+                          args.duration, args.case)
     except Exception as exc:
         capture.failures.append({"event": "client_exception", "error": repr(exc)})
     finally:

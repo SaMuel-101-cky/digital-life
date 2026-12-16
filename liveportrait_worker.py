@@ -34,12 +34,17 @@ def main():
                         help="Use the configured renderer or the native LivePortrait CUDA renderer")
     parser.add_argument("--check", action="store_true", help="Check paths only; does not load or validate model weights")
     parser.add_argument("--warmup", action="store_true", help="Render a short clip before reporting ready")
+    parser.add_argument("--prepare-motion", nargs=2, type=Path, metavar=("WAV", "VIDEO"))
     parser.add_argument("--eye-lock", action="store_true", help="Keep source eye expression points")
     parser.add_argument("--lip-gain", type=float, default=1.0, help="Scale lip expression variation per segment (0 to 3)")
     parser.add_argument("--pose-weight", type=float, default=1.0, help="Driving rotation weight (0 to 1)")
     parser.add_argument("--fusion-url", default="", help="Local persistent MuseTalk fusion service URL")
     parser.add_argument("--port", type=int, default=9871)
     args = parser.parse_args()
+    if args.prepare_motion:
+        if args.fusion_url:
+            parser.error("Offline motion requires neutral lips, without fusion")
+        args.prepare_motion = [p.resolve() for p in args.prepare_motion]
     if not 0 <= args.lip_gain <= 3 or not 0 <= args.pose_weight <= 1:
         parser.error("--lip-gain must be in [0, 3] and --pose-weight in [0, 1]")
     root, portrait, config_path = resolve_paths(args.local_root, args.faster_root, args.portrait, args.config)
@@ -112,7 +117,7 @@ def main():
             source = pipeline.src_infos[0][0]
             sequence = control_motion(sequence, source[0], source[2], eye_lock=args.eye_lock,
                                       lip_gain=args.lip_gain, pose_weight=args.pose_weight)
-        if args.fusion_url:
+        if args.fusion_url or args.prepare_motion:
             from integrations.liveportrait.motion_controls import LIP_POINTS
             source_exp = pipeline.src_infos[0][0][0]["exp"]
             for frame in sequence["motion"]:
@@ -133,6 +138,12 @@ def main():
             return fused
         return Path(video)
 
+    if args.prepare_motion:
+        import shutil
+        audio, destination = args.prepare_motion
+        with TemporaryDirectory() as folder:
+            shutil.copyfile(render(audio, Path(folder)), destination)
+        return
     if args.warmup:
         with TemporaryDirectory() as folder:
             folder = Path(folder)

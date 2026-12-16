@@ -104,14 +104,29 @@ class Engine:
         self.prompt_text = prompt_text
         self.instruct_text = instruct_text
         self.lock = Lock()
+        self.speaker_options = {}
+        self.initial_hop = None
+
+    def cache_voice(self):
+        # CosyVoice2 doubles this field in-place even during warm-up.
+        self.initial_hop = getattr(self.model.model, "token_hop_len", None)
+        prompt = self.instruct_text
+        if self.mode == "zero-shot":
+            prompt = self.model.frontend.text_normalize(self.prompt_text, split=False)
+        self.model.add_zero_shot_spk(prompt, self.prompt_wav, "chat_reference")
+        self.speaker_options = {"zero_shot_spk_id": "chat_reference"}
 
     def stream(self, text):
         import numpy as np
         import soxr
+        if self.initial_hop is not None:
+            self.model.model.token_hop_len = self.initial_hop
         if self.mode == "zero-shot":
-            output = self.model.inference_zero_shot(text, self.prompt_text, self.prompt_wav, stream=True)
+            output = self.model.inference_zero_shot(text, self.prompt_text, self.prompt_wav,
+                                                    stream=True, **self.speaker_options)
         else:
-            output = self.model.inference_instruct2(text, self.instruct_text, self.prompt_wav, stream=True)
+            output = self.model.inference_instruct2(text, self.instruct_text, self.prompt_wav,
+                                                    stream=True, **self.speaker_options)
         resampler = soxr.ResampleStream(self.model_rate, self.output_rate, 1, dtype="float32")
         try:
             for item in output:
@@ -168,7 +183,13 @@ def load_engine(args):
     model = CosyVoice2(str(model_dir), fp16=args.fp16)
     if model.frontend.text_frontend != "wetext":
         raise RuntimeError("Local WeText frontend did not initialize; inspect its FST resources")
-    return Engine(model, prompt_wav, args.mode, prompt_text, args.instruct_text)
+    engine = Engine(model, prompt_wav, args.mode, prompt_text, args.instruct_text)
+    if args.cache_voice:
+        engine.cache_voice()
+        LOG.info("Warming up cached voice")
+        if not sum(len(chunk) for chunk in engine.stream("你好，很高兴见到你。")):
+            raise RuntimeError("Voice warm-up returned no PCM")
+    return engine
 
 
 def main():
@@ -182,6 +203,7 @@ def main():
     parser.add_argument("--mode", choices=("instruct2", "zero-shot"), default="instruct2")
     parser.add_argument("--instruct-text", default="请用自然、清晰、亲切的普通话表达，语速适中。<|endofprompt|>")
     parser.add_argument("--fp16", action="store_true")
+    parser.add_argument("--cache-voice", action="store_true")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9881)
     args = parser.parse_args()

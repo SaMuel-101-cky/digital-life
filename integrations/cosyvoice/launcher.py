@@ -18,9 +18,12 @@ def enable_cosyvoice(source):
     return source.replace(old, new)
 
 
-def install_plugin(root):
+def install_plugin(root, *, realtime=False):
     path = root / "avatars" / "base_avatar.py"
     source = enable_cosyvoice(path.read_text(encoding="utf-8-sig"))
+    if realtime:
+        from realtime_chat import guard_playback
+        source = guard_playback(source)
     sys.path.insert(0, str(root))
     import avatars
     name = "avatars.base_avatar"
@@ -35,6 +38,9 @@ def install_plugin(root):
         del sys.modules[name]
         raise
     avatars.base_avatar = module
+    if realtime:
+        from realtime_playback import render
+        module.BaseAvatar.render = render
     return module
 
 
