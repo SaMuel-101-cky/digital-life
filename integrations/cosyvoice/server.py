@@ -17,6 +17,9 @@ from starlette.concurrency import run_in_threadpool
 LOG = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parents[2]
 
+HOPS = {"legacy": (25, 2, 100), "fixed": (25, 1, 25),
+        "steady": (50, 1, 50), "balanced": (25, 2, 50)}
+
 
 def _next(iterator):
     return next(iterator, None)
@@ -106,6 +109,22 @@ class Engine:
         self.lock = Lock()
         self.speaker_options = {}
         self.initial_hop = None
+        self.chunk_policy = None
+        self.flow_hook = None
+
+    def configure_stream(self, policy, steps=10):
+        """Call only between requests, with exclusive access to this engine."""
+        if self.flow_hook is not None:
+            self.flow_hook.remove()
+            self.flow_hook = None
+        if steps != 10:
+            def set_steps(module, args, kwargs):
+                if "n_timesteps" not in kwargs:
+                    raise RuntimeError("Unsupported CosyVoice flow decoder")
+                return args, dict(kwargs, n_timesteps=steps)
+            self.flow_hook = self.model.model.flow.decoder.register_forward_pre_hook(
+                set_steps, with_kwargs=True)
+        self.chunk_policy = policy
 
     def cache_voice(self):
         # CosyVoice2 doubles this field in-place even during warm-up.
@@ -119,7 +138,10 @@ class Engine:
     def stream(self, text):
         import numpy as np
         import soxr
-        if self.initial_hop is not None:
+        if self.chunk_policy:
+            core = self.model.model
+            core.token_hop_len, core.stream_scale_factor, core.token_max_hop_len = HOPS[self.chunk_policy]
+        elif self.initial_hop is not None:
             self.model.model.token_hop_len = self.initial_hop
         if self.mode == "zero-shot":
             output = self.model.inference_zero_shot(text, self.prompt_text, self.prompt_wav,
@@ -181,11 +203,21 @@ def load_engine(args):
     from cosyvoice.cli.cosyvoice import CosyVoice2
     LOG.info("Loading CosyVoice2 weights from %s", model_dir)
     model = CosyVoice2(str(model_dir), fp16=args.fp16)
+    if getattr(args, "token_graph", False):
+        from integrations.cosyvoice.decoder import install
+        try:
+            if not install(model.model):
+                LOG.warning("Unsupported CosyVoice token graph, using upstream decoder")
+        except (RuntimeError, TypeError, ImportError, AttributeError, ValueError):
+            LOG.exception("Using upstream decoder after token graph setup failure")
     if model.frontend.text_frontend != "wetext":
         raise RuntimeError("Local WeText frontend did not initialize; inspect its FST resources")
     engine = Engine(model, prompt_wav, args.mode, prompt_text, args.instruct_text)
     if args.cache_voice:
         engine.cache_voice()
+    if getattr(args, "chunk_policy", None):
+        engine.configure_stream(args.chunk_policy, args.flow_steps)
+    if args.cache_voice:
         LOG.info("Warming up cached voice")
         if not sum(len(chunk) for chunk in engine.stream("你好，很高兴见到你。")):
             raise RuntimeError("Voice warm-up returned no PCM")
@@ -204,6 +236,9 @@ def main():
     parser.add_argument("--instruct-text", default="请用自然、清晰、亲切的普通话表达，语速适中。<|endofprompt|>")
     parser.add_argument("--fp16", action="store_true")
     parser.add_argument("--cache-voice", action="store_true")
+    parser.add_argument("--token-graph", action="store_true")
+    parser.add_argument("--chunk-policy", choices=HOPS)
+    parser.add_argument("--flow-steps", type=int, choices=(5, 6, 8, 10), default=10)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9881)
     args = parser.parse_args()

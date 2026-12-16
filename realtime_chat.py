@@ -1,8 +1,7 @@
 """Streaming text input for LiveTalking's existing paired 25 Hz video / 50 Hz audio pipeline."""
 from contextlib import closing, nullcontext
 import logging
-from time import perf_counter
-from time import sleep
+from time import perf_counter, sleep
 from uuid import uuid4
 
 
@@ -28,7 +27,36 @@ def segments(tokens):
         yield buf.strip()
 
 
-def llm_response(message, avatar_session, datainfo=None, *, shared_client=None):
+def phrases(tokens):
+    """Avoid resetting the acoustic model at list commas and short clauses."""
+    buf = ""
+    first = True
+    boundary = 0
+    for token in tokens:
+        for char in token:
+            buf += char
+            n = len(buf.strip())
+            if char in "。！？!?\n" and n >= (10 if first else 24):
+                boundary = len(buf)
+            elif char in "，；;：" and n >= (18 if first else 36):
+                boundary = len(buf)
+            # Keep a short tail with the previous sentence after the opening.
+            if boundary and (first or len(buf) - boundary >= 8):
+                cut = boundary
+            elif n >= (30 if first else 52) and (char.isspace() or "一" <= char <= "鿿"):
+                start = 12 if first else 24
+                natural = max(buf.rfind(p, start) for p in "，、；：,; ") + 1
+                cut = boundary or natural or len(buf)
+            else:
+                continue
+            if any(c.isalnum() for c in buf[:cut]):
+                yield buf[:cut].strip()
+                buf, first, boundary = buf[cut:], False, 0
+    if any(c.isalnum() for c in buf):
+        yield buf.strip()
+
+
+def llm_response(message, avatar_session, datainfo=None, *, shared_client=None, merge=False):
     from llm import _llm_client, _llm_model
     from cival_e2e_events import record_stage
     info = dict(datainfo or {})
@@ -62,7 +90,8 @@ def llm_response(message, avatar_session, datainfo=None, *, shared_client=None):
                 messages=[{"role": "system", "content": "请用自然口语回答，先用简短完整的一句话回应，再按需补充。避免 Markdown。"},
                           {"role": "user", "content": message}])
             with closing(stream):
-                for text in segments(tokens(stream)):
+                split = phrases if merge else segments
+                for text in split(tokens(stream)):
                     # Only throttle the LLM executor, never the aiohttp request handler.
                     while current() and avatar_session.tts.msgqueue.qsize() >= 2:
                         sleep(0.02)

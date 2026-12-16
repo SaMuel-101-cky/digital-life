@@ -141,6 +141,47 @@ def take_current(output, stale):
             return packet
 
 
+class Playout:
+    """Wait only at speech onset. Keep audio and its matching face together."""
+    def __init__(self, limit_ms, fps):
+        self.limit = limit_ms / 1000
+        self.fps = fps
+        self.reserve = min(self.limit, 0.32)
+        self.last_reply = None
+        self.idle = 0
+        self.gaps = []
+
+    def begin(self, now, estimate, reply):
+        self.started = now
+        self.earliest = now + min(0.36, max(0.12, estimate))
+        self.by = now + 0.48
+        self.resume = reply is not None and reply == self.last_reply
+
+    def waiting(self, now, predicted, frames, complete):
+        if self.limit and self.resume:
+            return not predicted and now - self.started < 0.12
+        if now < (self.earliest if predicted else self.by):
+            return True
+        if not self.limit or complete:
+            return False
+        # A 0.84s leading chunk needs more time than a 1.84s one. Let an
+        # arriving second chunk release the hold early on faster machines.
+        hold = self.limit if frames / self.fps < 1.2 else self.reserve
+        return now - self.started < hold
+
+    def observe(self, reply):
+        if reply is None:
+            if self.last_reply is not None:
+                self.idle += 1
+            return
+        if self.idle and self.last_reply == reply:
+            gap = self.idle / self.fps
+            self.gaps.append(round(gap, 3))
+            self.reserve = min(self.limit, self.reserve + gap)
+        self.last_reply = reply
+        self.idle = 0
+
+
 def render(avatar, quit_event):
     import numpy as np
     from avatars.base_avatar import AudioFrameData
@@ -152,7 +193,8 @@ def render(avatar, quit_event):
     avatar._inference_seconds = 0.0
     avatar.init_customindex()
     avatar.tts.render(quit_event)
-    output = Queue(maxsize=10)
+    gate = Playout(int(os.getenv("CHAT_BUFFER_MS", "0")), avatar.opt.fps)
+    output = Queue(maxsize=50 if gate.limit else 10)
     cursor = [0]
     pool = ThreadPoolExecutor(max_workers=1)
     producer = Thread(target=schedule, args=(avatar, output, quit_event, cursor, pool))
@@ -173,21 +215,27 @@ def render(avatar, quit_event):
             if avatar.output.get_buffer_size() >= 3 or avatar.res_frame_queue.full():
                 quit_event.wait(0.005)
                 continue
-            if held is None or held.expired():
+            if held is not None and held.expired():
+                previous = held = None
+                playing = False
+            if held is None:
                 item = take_current(output, avatar.tts.stale)
                 held = item[0] if item else None
                 if held and not playing:
-                    now = monotonic()
-                    ready_by = now + 0.48
-                    # Cover the next batch while the first two frames play.
-                    estimated = getattr(avatar, "_frame_seconds", 0.06) * avatar.batch_size
-                    earliest = now + min(0.36, max(0.12, estimated))
+                    gate.begin(monotonic(), getattr(avatar, "_frame_seconds", 0.06) * avatar.batch_size,
+                               held.pair[0].userdata.get("_cival_request_started_perf"))
+            waiting = False
+            if held is not None and not playing:
+                with output.mutex:
+                    buffered = [held, *(item[0] for item in output.queue)]
+                complete = any(f.userdata.get("status") == "end" for p in buffered for f in p.pair)
+                waiting = gate.waiting(monotonic(), held.prediction is not None, len(buffered), complete)
             if held is None:
                 previous = None
                 playing = False
                 frame, audio, index = None, [silence, silence], cursor[0]
-            elif not playing and monotonic() < (ready_by if held.prediction is None else earliest):
-                frame, audio, index = None, [silence, silence], cursor[0]
+            elif waiting:
+                frame, audio, index = None, [silence, silence], held.index
             else:
                 # Never insert silence between available PCM blocks for a late GPU batch.
                 held.played = True
@@ -205,6 +253,7 @@ def render(avatar, quit_event):
                     x1, y1, x2, y2 = avatar.coord_list_cycle[mirror_index(avatar.get_avatar_length(), index)]
                     frame = frame[y1:y2, x1:x2]
                 held = None
+            gate.observe(audio[0].userdata.get("_cival_request_started_perf"))
             avatar.res_frame_queue.put_nowait((frame, audio, mirror_index(avatar.get_avatar_length(), index)))
             cursor[0] = index + 1
             deadline = max(deadline + 1 / avatar.opt.fps, monotonic())
@@ -214,6 +263,7 @@ def render(avatar, quit_event):
         producer.join()
         pool.shutdown(wait=True, cancel_futures=True)
         stats = dict(session_id=avatar.sessionid, speech_frames=total,
+                     audio_gaps_s=gate.gaps, audio_gap_total_s=round(sum(gate.gaps), 3),
                      inferred_frames=avatar._inferred, unet_vae_seconds=round(avatar._inference_seconds, 4),
                      late_frames=missed, reused_frames=reused, fresh_frames=total-missed-reused)
         logging.getLogger("utils.logger").info("Mouth playback %s", stats)

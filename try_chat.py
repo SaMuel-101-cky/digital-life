@@ -93,7 +93,14 @@ def main():
                         help="Use streaming scheduling and GPU batches with MuseTalk alone")
     parser.add_argument("--check", action="store_true", help="Validate assets and app without inference or API calls")
     parser.add_argument("--batch-size", type=int, choices=(1, 2, 4, 8), default=4)
-    parser.add_argument("--cuda-graph", action=argparse.BooleanOptionalAction, default=True,
+    parser.add_argument("--chunk-policy", choices=("legacy", "fixed", "balanced", "steady"),
+                        help="CosyVoice2 chunk size in tokens: 25/50/100, 25, 25/50, or 50")
+    parser.add_argument("--flow-steps", type=int, choices=(5, 6, 8, 10))
+    parser.add_argument("--buffer-ms", type=int, help="Max adaptive audio startup hold (0-2000)")
+    parser.add_argument("--merge-phrases", action=argparse.BooleanOptionalAction, default=None)
+    parser.add_argument("--token-graph", action=argparse.BooleanOptionalAction, default=None,
+                        help="Capture CosyVoice2 speech token decoding on CUDA")
+    parser.add_argument("--cuda-graph", action=argparse.BooleanOptionalAction, default=False,
                         help="Capture fixed MuseTalk batches during realtime startup")
     args = parser.parse_args()
     lp = args.model == "liveportrait"
@@ -101,6 +108,17 @@ def main():
     if (official or args.optimized) and args.model != "musetalk":
         parser.error("Official clips and --optimized require the musetalk mode")
     realtime = args.model == "realtime" or args.optimized
+    if args.buffer_ms is not None and not 0 <= args.buffer_ms <= 2000:
+        parser.error("--buffer-ms must be between 0 and 2000")
+    if not realtime and (args.buffer_ms is not None or args.merge_phrases is not None):
+        parser.error("Adaptive buffering and phrase merging require --optimized or realtime")
+    policy = args.chunk_policy or ("steady" if realtime else "legacy")
+    steps = args.flow_steps or (6 if realtime and policy == "steady" else 10)
+    merge = args.merge_phrases if args.merge_phrases is not None else policy != "legacy"
+    if realtime:
+        limit = args.buffer_ms if args.buffer_ms is not None else (0 if policy == "legacy" else 900)
+        os.environ["CHAT_BUFFER_MS"] = str(limit)
+        print(f"CosyVoice {policy}, flow steps {steps}, merge {merge}, buffer limit {limit} ms", flush=True)
     if realtime or official:
         os.environ.setdefault("OMP_NUM_THREADS", "2")
         os.environ.setdefault("MKL_NUM_THREADS", "2")
@@ -156,6 +174,10 @@ def main():
     model = configure_llm()
     with ExitStack() as stack:
         extra = ["--cache-voice", "--fp16"] if realtime or official else []
+        if realtime or args.chunk_policy or args.flow_steps:
+            extra += ["--chunk-policy", policy, "--flow-steps", str(steps)]
+        if args.token_graph or (args.token_graph is None and realtime and policy != "legacy"):
+            extra += ["--token-graph"]
         start(stack, "cosyvoice", "serve_cosyvoice.py", 9881, "--prompt-wav", voice, *extra)
         if lp:
             start(stack, "musetalk", "serve_musetalk_fusion.py", 9873, "--repo", repo,
@@ -176,7 +198,7 @@ def main():
             from llm import _llm_client
             from realtime_chat import llm_response
             client = stack.enter_context(_llm_client(SimpleNamespace()))
-            namespace["llm_response"] = partial(llm_response, shared_client=client)
+            namespace["llm_response"] = partial(llm_response, shared_client=client, merge=merge)
         exec(code, namespace)
 
 

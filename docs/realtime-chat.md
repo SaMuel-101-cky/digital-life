@@ -1,8 +1,22 @@
 # 本地实时数字人
 
+## 连续播放与 CosyVoice2 调优
+
+`try_chat.py musetalk sun --optimized` 默认合并短句，优先在自然停顿处切分，采用固定 50 个语音 token 的流式分块、6 步 Flow 采样和语音解码 CUDA Graph。首块通常约 1.84 秒，实际长度取决于参考音频和句长。较大分块可能推迟首声。减少采样步数可能影响音色和咬字，请用同一段文本加 `--flow-steps 10` 对照试听。
+
+- `--chunk-policy legacy` 复测旧的 25 → 50 → 100 策略，默认恢复 10 步、旧分句和原播放队列，关闭语音图。也可选 `fixed`（25）、`balanced`（25 → 50）或 `steady`（50）。单独比较分块时请显式固定其余参数。
+- `--buffer-ms 900` 限制额外预缓冲。大块默认预留约 320 ms，小块可等至 900 ms，收到句尾可提前释放。设为 0 仅保留原有口型等待。播放中口型迟到时优先保证声音连续。会话结束后检查 `mouth_playback.jsonl` 中同一回答内的 `audio_gaps_s`、`audio_gap_total_s`。它们统计服务端缺少音频的时间，不包含语音本身的停顿和网络抖动。
+- `--no-merge-phrases` 恢复旧分句。`--no-token-graph` 关闭语音解码图及其采样优化，和 MuseTalk 的 `--no-cuda-graph` 独立。语音图仅用于单请求 FP16 Qwen2，启动时检查输出相似度。请检查服务日志中是否有 `Qwen2 speech token graph verified`。
+
+关闭数字人服务后可独立测 TTS。输出目录须为新目录，每组保存 WAV 和逐块到达时间。`reserve` 表示从首块到达起，为避免本次断供需要额外等待的秒数。去掉 `--token-graph` 并更换输出目录可做对照。
+
+```powershell
+& .\local_models\envs\cosyvoice\python.exe -B eval/e2e/bench_cosy_chunks.py --token-graph --out local_models/tmp/chat/sun-tts-01
+```
+
 ## RTX 4090 首轮复测 · MuseTalk 官方 sun
 
-先用 `sun`、Batch Size 4 和默认 CUDA Graph 跑优化版，再单独关闭优化做原生对照。两组均使用同一 LLM、CosyVoice2 FP16 和音色缓存。每次只改一个变量。此前 3080 Ti Laptop 的短测使用了 `yongen`，跨 GPU 比较时需在两台机器上使用相同素材。
+先用 `sun`、Batch Size 4 和默认语音 CUDA Graph 跑优化版，再单独关闭优化做原生对照。两组均使用同一 LLM、CosyVoice2 FP16 和音色缓存。跨 GPU 比较时需在两台机器上使用相同素材。
 
 按 [README 部署说明](../README.md) 准备已应用项目补丁的 LiveTalking、模型权重和 Python 环境。这些本地依赖和生成的缓存不随 Git 分支分发。确认以下文件可用。
 
@@ -53,7 +67,7 @@ $env:CIVAL_INTERRUPT_TEXT = "请只回复这一句话：好的，我们换个话
 
 实时模式默认使用 `--batch-size 4`。可选值为 1、2、4、8。每个语音段首批最多两帧，最后一批按实际帧数计算。Whisper 在一次窗口中最多处理 24 个输出帧及前后文，隐藏状态切片和 UNet 条件特征留在 GPU 上。相邻窗口仍需分别运行 Whisper 编码器。
 
-默认在服务启动时为首批和常规批次捕获 CUDA Graph。其他批次按正常 PyTorch 路径执行。显存紧张或需要对照时加 `--no-cuda-graph`。模型在同一进程的单个口型推理线程中使用，不能在多个推理线程之间并发复用图的输入输出。
+视频侧默认使用 PyTorch 常规推理。加 `--cuda-graph` 可在启动时为首批和常规批次捕获 MuseTalk CUDA Graph。本地曾在回放时遇到 CUDA illegal instruction。若日志出现 `MuseTalk inference failed`，应排除该轮测试，关闭视频图并重启服务。模型在同一进程的单个口型推理线程中使用，不能在多个推理线程之间并发复用图的输入输出。
 
 聊天线程在排队文本达到 2 段时等待，PCM 读取线程在积压达到 50 块时暂停读取。音视频配对队列容量是 10 帧。这些限制针对实时聊天路径，直接上传音频和手动发送朗读请求仍使用上游入口。CosyVoice2 在每次请求开始时恢复原始流式步长，避免预热和上一句的步长影响下一句。
 
