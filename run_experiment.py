@@ -142,10 +142,10 @@ class Controller:
         raise TimeoutError(f"{name} 启动超时")
 
     def launch_realtime(self, live_python, env, llm, preset, portrait=None, reference=None, transcript_file=None):
-        branch = Path(os.environ.get("LIVETALKING_REALTIME_WORKTREE") or
-                      Path.home() / ".codex/worktrees/realtime-avatar/digital-life")
+        branch = Path(os.environ.get("LIVETALKING_REALTIME_WORKTREE") or ROOT)
         if not (branch / "realtime_muse.py").is_file():
             raise ValueError("请配置 LIVETALKING_REALTIME_WORKTREE 指向实时优化工作区")
+        env = dict(env, CHAT_BUFFER_MS="900")
         voice_port, app_port = free_ports(2)
         voice_url = f"http://127.0.0.1:{voice_port}"
         origin = f"http://127.0.0.1:{app_port}"
@@ -161,7 +161,8 @@ class Controller:
         voice = ROOT / "LiveTalking/data/avatars" / avatar / "voice.wav"
         self.launch("cosyvoice_realtime", python_for("cosyvoice"),
                     [branch / "serve_cosyvoice.py", "--local-root", ROOT, "--port", voice_port,
-                     "--prompt-wav", voice, "--cache-voice", "--fp16", *reference_options],
+                     "--prompt-wav", voice, "--cache-voice", "--fp16", "--token-graph",
+                     "--chunk-policy", "steady", "--flow-steps", "6", *reference_options],
                     voice_url + "/health", env=env)
         self.launch("musetalk_realtime", live_python,
                     ["run_realtime_experiment.py", branch, "--port", app_port, "--tts-port", voice_port,
@@ -178,7 +179,8 @@ class Controller:
         tts = tts_override or tts
         try:
             live_python = python_for("livetalking")
-            config = dotenv_values(ROOT / "eval/.env")
+            config = {**dotenv_values(ROOT / "eval/e2e/.env", encoding="utf-8-sig"),
+                      **dotenv_values(ROOT / "eval/.env", encoding="utf-8-sig")}
             key = os.environ.get("E2E_API_KEY") or config.get("E2E_API_KEY")
             base = os.environ.get("E2E_BASE_URL") or config.get("E2E_BASE_URL")
             llm = os.environ.get("E2E_MODEL") or config.get("E2E_MODEL")
@@ -277,8 +279,9 @@ class Controller:
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=18014)
-    parser.add_argument("--ffmpeg", type=Path, default=Path(shutil.which("ffmpeg") or
-                        r"D:\HKUST\Fumage\ffmpeg-7.1-full_build\bin\ffmpeg.exe"))
+    local_ffmpeg = MODELS / "envs/ffmpeg/Library/bin/ffmpeg.exe"
+    parser.add_argument("--ffmpeg", type=Path, default=local_ffmpeg if local_ffmpeg.is_file() else
+                        Path(shutil.which("ffmpeg") or r"D:\HKUST\Fumage\ffmpeg-7.1-full_build\bin\ffmpeg.exe"))
     parser.add_argument("--musetalk-python", type=Path, default=Path(r"E:\conda_envs\musetalk\python.exe"))
     args = parser.parse_args()
     app = web.Application(client_max_size=24 * 1024 * 1024)

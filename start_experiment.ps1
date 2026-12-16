@@ -36,7 +36,7 @@ function Resolve-RequiredFile([string]$Path) {
 
 $null = Resolve-RequiredFile $python
 $null = Resolve-RequiredFile $entry
-$curl = (Get-Command curl.exe -CommandType Application -ErrorAction Stop).Source
+$curl = (Get-Command curl.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 if ($hasCustom) {
     if (-not ($Photo -and $Reference -and $TranscriptFile)) {
         throw '自定义人物需要同时提供 -Photo、-Reference 和 -TranscriptFile。'
@@ -63,7 +63,7 @@ if (-not $UiOnly -and $Preset -eq 'realtime') {
     $branchDir = if ($RealtimeWorktree) { $RealtimeWorktree } elseif ($env:LIVETALKING_REALTIME_WORKTREE) {
         $env:LIVETALKING_REALTIME_WORKTREE
     } else {
-        Join-Path ([Environment]::GetFolderPath('UserProfile')) '.codex\worktrees\realtime-avatar\digital-life'
+        $root
     }
     $null = Resolve-RequiredFile (Join-Path $branchDir 'realtime_muse.py')
 }

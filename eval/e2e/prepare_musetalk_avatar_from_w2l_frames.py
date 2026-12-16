@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--local-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--source-avatar", default="wav2lip256_avatar1")
     parser.add_argument("--avatar-id", default="musetalk_e2e")
+    parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
     for name in (args.source_avatar, args.avatar_id):
         if Path(name).name != name or name in (".", ".."):
@@ -24,7 +25,7 @@ def main():
     REPO = (args.local_root / "LiveTalking").resolve(strict=True)
     SOURCE = REPO / "data/avatars" / args.source_avatar
     AVATAR_ID = args.avatar_id
-    OUTPUT = REPO / "data/avatars" / AVATAR_ID
+    OUTPUT = args.output_dir.resolve() if args.output_dir else REPO / "data/avatars" / AVATAR_ID
     os.chdir(REPO)
     sys.path.insert(0, str(REPO))
     sys.path.insert(0, str(REPO / "avatars/musetalk/utils"))

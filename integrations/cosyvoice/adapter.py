@@ -66,8 +66,13 @@ class CosyVoiceTTS(BaseTTS):
     def __init__(self, opt, parent):
         super().__init__(opt, parent)
         self._cancel = Event()
+        self.interrupted_at = 0.0
+
+    def stale(self, metadata):
+        return (metadata or {}).get("_cival_request_started_perf", float("inf")) < self.interrupted_at
 
     def flush_talk(self):
+        self.interrupted_at = perf_counter()
         self._cancel.set()
         super().flush_talk()
 
@@ -76,10 +81,10 @@ class CosyVoiceTTS(BaseTTS):
 
     def txt_to_audio(self, msg):
         text, metadata = msg
-        if not text.strip() or self.state != State.RUNNING:
+        if not text.strip() or self.state != State.RUNNING or self.stale(metadata):
             return
         cancel = self._cancel = Event()
-        running = lambda: self.state == State.RUNNING and not cancel.is_set()
+        running = lambda: self.state == State.RUNNING and not cancel.is_set() and not self.stale(metadata)
         form = {"text": text}
         reference = getattr(self.parent, "experiment_reference", None)
         if reference:
@@ -98,6 +103,11 @@ class CosyVoiceTTS(BaseTTS):
                 return
             with response:
                 for frame in pcm_frames(response, self.chunk, running):
+                    if getattr(self.parent, "_realtime_pcm", False) is True:
+                        # 50 x 20 ms. Pause the HTTP reader while playback catches up.
+                        while running() and self.parent.asr.queue.qsize() >= 50:
+                            if self.parent.quit_event.is_set() or cancel.wait(0.02):
+                                return
                     if not running():
                         return
                     event = dict(metadata)

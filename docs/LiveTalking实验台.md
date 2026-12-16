@@ -18,7 +18,7 @@ PowerShell 中可以指定方案、人物和端口。
 
 ## 单独启动控制器
 
-在新检出的仓库中，按照根目录 README 准备 LiveTalking 的固定版本及依赖。运行 `eval/apply_patches.py --models LiveTalking --apply` 安装集成补丁，补丁包含实验页面。随后配置本机的 `eval/.env`。实时优化预设还需要单独检出 GitHub 的 `codex/realtime-avatar` 分支，并将该工作目录的绝对路径设置为 `LIVETALKING_REALTIME_WORKTREE`，或传给启动脚本的 `-RealtimeWorktree` 参数。
+在新检出的仓库中，按照根目录 README 准备 LiveTalking 的固定版本及依赖。运行 `eval/apply_patches.py --models LiveTalking --apply` 安装集成补丁，补丁包含实验页面。随后配置本机的 `eval/.env`。实时优化代码已合入当前分支，无需额外检出。演示时请勿将 LIVETALKING_REALTIME_WORKTREE 指向旧版本。
 
 从仓库根目录启动本地控制器，再打开页面。控制器通过项目的 `eval/.env` 读取 LLM 配置。
 
@@ -32,7 +32,7 @@ PowerShell 中可以指定方案、人物和端口。
 
 ### MuseTalk 实时优化
 
-在实验方案内选择「MuseTalk 实时优化」，再点击启动。该预设使用独立 worktree 中的流式调度、MuseTalk CUDA Graph 和 CosyVoice2 FP16 音色缓存。默认使用官方 `sun` 视频和参考音频，首次启动准备 550 帧的本地缓存。选择「自定义人物」后，可上传照片、录音和逐字稿。控制器先生成中性嘴形的头部动作底图，再缓存 MuseTalk 特征并启动流式回复。自定义底图会循环播放。若工作区路径不同，可设置 `LIVETALKING_REALTIME_WORKTREE`。
+在实验方案内选择「MuseTalk 实时优化」，再点击启动。该预设使用本分支的合并分句、50 token 分块、6 步采样、CosyVoice2 FP16 音色缓存及语音 CUDA Graph，预缓冲上限 900 ms，默认关闭视频 CUDA Graph。默认使用官方 `sun` 视频和参考音频，首次启动准备 550 帧的本地缓存。选择「自定义人物」后，可上传照片、录音和逐字稿。控制器先生成中性嘴形的头部动作底图，再缓存 MuseTalk 特征并启动流式回复。自定义底图会循环播放。若工作区路径不同，可设置 `LIVETALKING_REALTIME_WORKTREE`。
 
 对话结束并断开后，指标区会显示上一次会话的新口型帧数和错过播放的口型帧数。可在同一页面切回「融合方案」，继续用上传的肖像和参考录音运行 LivePortrait + MuseTalk 去重影融合。
 

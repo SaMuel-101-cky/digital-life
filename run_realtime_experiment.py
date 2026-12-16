@@ -1,4 +1,4 @@
-"""Integrate the isolated realtime branch with the experiment's LiveTalking UI."""
+"""Integrate the local realtime pipeline with the experiment's LiveTalking UI."""
 import argparse
 from contextlib import ExitStack
 from functools import partial
@@ -58,7 +58,7 @@ def main():
     source = replace_once(app.read_text(encoding="utf-8-sig"), "from llm import llm_response",
                           "from realtime_muse import prepare_model")
     warmup = "        warm_up(opt.batch_size,model)"
-    source = replace_once(source, warmup, warmup + "\n        prepare_model(model, opt.batch_size, True)")
+    source = replace_once(source, warmup, warmup + "\n        prepare_model(model, opt.batch_size, False)")
     sys.argv = [str(app), "--avatar_id", args.avatar, "--model", "musetalk", "--llm_model", args.model,
                 "--batch_size", "4", "--listenport", str(args.port), "--transport", "webrtc",
                 "--tts", "cosyvoice", "--TTS_SERVER", f"http://127.0.0.1:{args.tts_port}", "--max_session", "1"]
@@ -66,7 +66,7 @@ def main():
         client = stack.enter_context(_llm_client(SimpleNamespace()))
         exec(compile(source, str(app), "exec"),
              {"__name__": "__main__", "__file__": str(app),
-              "llm_response": partial(bridge["llm_response"], shared_client=client)})
+              "llm_response": partial(bridge["llm_response"], shared_client=client, merge=True)})
 
 
 if __name__ == "__main__":
