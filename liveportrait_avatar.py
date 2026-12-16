@@ -3,6 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 import os
+import json
 from pathlib import Path
 from queue import Empty, Full, Queue
 from tempfile import TemporaryDirectory
@@ -163,6 +164,7 @@ class BufferedVideoAvatar(BaseAvatar):
         prefetch = self.opt.model == "echomimic_v2"
         future = None
         clip_generation = None
+        render_started = None
         playback_generation = None
         playback = iter(())
         idle_frame = (None, (self.silence, self.silence))
@@ -181,6 +183,15 @@ class BufferedVideoAvatar(BaseAvatar):
                             try:
                                 frames = future.result()
                                 if clip_generation == self.generation:
+                                    request_id = next((str(data["request_id"]) for item in clip_audio
+                                                       if (data := getattr(item, "userdata", None))
+                                                       and data.get("request_id")), None)
+                                    if request_id:
+                                        self.send_msg(json.dumps({
+                                            "event": "stage_latency", "stage": "video_segment",
+                                            "seconds": perf_counter() - render_started,
+                                            "request_id": request_id,
+                                        }))
                                     playback_generation = clip_generation
                                     playback = iter(zip(frames, zip(clip_audio[::2], clip_audio[1::2])))
                                     frame, audio = next(playback, idle_frame)
@@ -193,6 +204,7 @@ class BufferedVideoAvatar(BaseAvatar):
                             except Empty:
                                 pass
                             else:
+                                render_started = perf_counter()
                                 future = executor.submit(
                                     render_clip, self.worker_url, clip_audio, self.size
                                 )

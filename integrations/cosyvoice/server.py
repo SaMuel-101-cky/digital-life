@@ -3,11 +3,16 @@
 POST /tts: form field text -> raw mono 16000 Hz signed little-endian PCM16.
 """
 import argparse
+import base64
+import binascii
+import io
 import logging
 import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from threading import Lock
+import wave
 
 import anyio
 from fastapi import FastAPI, Form, HTTPException
@@ -31,14 +36,27 @@ def create_app(engine):
                 "sample_rate": engine.output_rate, "channels": 1, "format": "s16le"}
 
     @app.post("/tts")
-    async def tts(text: str = Form(...)):
+    async def tts(text: str = Form(...), reference_wav: str = Form(""), reference_text: str = Form("")):
         if not text.strip():
             raise HTTPException(400, "text is required")
+        reference = None
+        if reference_wav or reference_text:
+            try:
+                if len(reference_wav) > 854000 or not 0 < len(reference_text.strip()) <= 4096:
+                    raise ValueError
+                reference = base64.b64decode(reference_wav, validate=True)
+                with wave.open(io.BytesIO(reference), "rb") as wav:
+                    if (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) != (16000, 1, 2):
+                        raise ValueError
+                    if not 1600 <= wav.getnframes() <= 320000:
+                        raise ValueError
+            except (ValueError, binascii.Error, wave.Error, EOFError):
+                raise HTTPException(400, "Invalid reference WAV or transcript") from None
         if not engine.lock.acquire(blocking=False):
             raise HTTPException(409, "model is busy; retry after the current request")
         iterator = None
         try:
-            iterator = engine.stream(text)
+            iterator = engine.stream_reference(text, reference, reference_text.strip()) if reference else engine.stream(text)
             first = await run_in_threadpool(_next, iterator)
             if not first:
                 raise RuntimeError("model returned no audio")
@@ -105,10 +123,18 @@ class Engine:
         self.instruct_text = instruct_text
         self.lock = Lock()
 
-    def stream(self, text):
+    def stream_reference(self, text, reference, transcript):
+        with TemporaryDirectory() as directory:
+            wav = Path(directory) / "reference.wav"
+            wav.write_bytes(reference)
+            yield from self.stream(text, prompt=(transcript, str(wav)))
+
+    def stream(self, text, prompt=None):
         import numpy as np
         import soxr
-        if self.mode == "zero-shot":
+        if prompt:
+            output = self.model.inference_zero_shot(text, *prompt, stream=True)
+        elif self.mode == "zero-shot":
             output = self.model.inference_zero_shot(text, self.prompt_text, self.prompt_wav, stream=True)
         else:
             output = self.model.inference_instruct2(text, self.instruct_text, self.prompt_wav, stream=True)

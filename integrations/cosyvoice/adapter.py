@@ -1,5 +1,6 @@
 """LiveTalking TTS plugin for the repository's mono 16 kHz PCM service."""
 import logging
+import json
 import os
 from http.client import HTTPException
 from threading import Event
@@ -79,9 +80,13 @@ class CosyVoiceTTS(BaseTTS):
             return
         cancel = self._cancel = Event()
         running = lambda: self.state == State.RUNNING and not cancel.is_set()
+        form = {"text": text}
+        reference = getattr(self.parent, "experiment_reference", None)
+        if reference:
+            form.update(reference_wav=reference[0], reference_text=reference[1])
         request = Request(
             self.opt.TTS_SERVER.rstrip("/") + "/tts",
-            data=urlencode({"text": text}).encode("ascii"),
+            data=urlencode(form).encode("ascii"),
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         started = perf_counter()
@@ -97,9 +102,17 @@ class CosyVoiceTTS(BaseTTS):
                         return
                     event = dict(metadata)
                     if not sent:
+                        observed = perf_counter()
+                        notify = getattr(self.parent, "send_msg", None)
+                        if notify and metadata.get("request_id"):
+                            notify(json.dumps({
+                                "event": "stage_latency", "stage": "tts_first_pcm",
+                                "seconds": observed - started,
+                                "request_id": metadata["request_id"],
+                            }))
                         if os.environ.get("CIVAL_E2E_RUN_DIR"):
                             from eval.cival_e2e_events import record_stage
-                            record_stage("tts_first_pcm", started, perf_counter(), metadata)
+                            record_stage("tts_first_pcm", started, observed, metadata)
                         event.update(status="start", text=text)
                         LOG.info("CosyVoice first PCM: %.1f ms", (perf_counter() - started) * 1000)
                     self.parent.put_audio_frame(frame, event)

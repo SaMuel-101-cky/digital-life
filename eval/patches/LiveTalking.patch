@@ -1,5 +1,18 @@
+diff --git a/.gitignore b/.gitignore
+index 2a83f0a..d9420e4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -19,3 +19,8 @@ workspace/log_ngp.txt
+ models/
+ *.log
+ dist
++
++# Local credentials
++.env
++.env.*
++!.env.example
 diff --git a/app.py b/app.py
-index 6c7a224..15d1a77 100644
+index 6c7a224..aecc3e6 100644
 --- a/app.py
 +++ b/app.py
 @@ -149,9 +149,15 @@ def main():
@@ -22,8 +35,9 @@ index 6c7a224..15d1a77 100644
          loop = asyncio.new_event_loop()
          asyncio.set_event_loop(loop)
          loop.run_until_complete(runner.setup())
+-        site = web.TCPSite(runner, '0.0.0.0', opt.listenport)
 +        print('[CIVAL_METRIC] runner_setup_done', flush=True)
-         site = web.TCPSite(runner, '0.0.0.0', opt.listenport)
++        site = web.TCPSite(runner, os.environ.get("LIVETALKING_BIND_HOST", "0.0.0.0"), opt.listenport)
 +        print('[CIVAL_METRIC] site_start_begin', flush=True)
          loop.run_until_complete(site.start())
 +        print('[CIVAL_METRIC] server_listening', opt.listenport, flush=True)
@@ -31,10 +45,10 @@ index 6c7a224..15d1a77 100644
              for k in range(opt.max_session):
                  push_url = opt.push_url
 diff --git a/avatars/base_avatar.py b/avatars/base_avatar.py
-index 28c826a..df15407 100644
+index 28c826a..99eb8a9 100644
 --- a/avatars/base_avatar.py
 +++ b/avatars/base_avatar.py
-@@ -129,6 +129,18 @@ class BaseAvatar:
+@@ -129,6 +129,22 @@ class BaseAvatar:
              self.tts.put_msg_txt(msg, datainfo)
      
      def put_audio_frame(self, audio_chunk:NDArray[np.float32], datainfo:dict={}): # 16khz 20ms pcm
@@ -48,12 +62,16 @@ index 28c826a..df15407 100644
 +                if started is not None:
 +                    from cival_e2e_events import record_stage
 +                    import time as _cival_time
-+                    record_stage('server_first_tts_audio_frame', started,
-+                                 _cival_time.perf_counter(), datainfo)
++                    observed = _cival_time.perf_counter()
++                    record_stage('server_first_tts_audio_frame', started, observed, datainfo)
++                    self.send_msg(json.dumps({
++                        "event": "stage_latency", "stage": "server_first_tts_audio_frame",
++                        "request_id": request_id, "seconds": observed - started,
++                    }))
          if hasattr(self, 'asr'):
              self.asr.put_audio_frame(audio_chunk, datainfo)
  
-@@ -449,7 +461,37 @@ class BaseAvatar:
+@@ -449,7 +465,41 @@ class BaseAvatar:
              cv2.putText(combine_frame, "LiveTalking", (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.3, (128,128,128), 1)
              
              # 使用统一输出接口推送视频帧
@@ -82,8 +100,12 @@ index 28c826a..df15407 100644
 +                        if started is not None:
 +                            from cival_e2e_events import record_stage
 +                            import time as _cival_time
-+                            record_stage('server_first_reply_video_frame_queued', started,
-+                                         _cival_time.perf_counter(), metadata)
++                            observed = _cival_time.perf_counter()
++                            record_stage('server_first_reply_video_frame_queued', started, observed, metadata)
++                            self.send_msg(json.dumps({
++                                "event": "stage_latency", "stage": "server_first_reply_video_frame_queued",
++                                "request_id": request_id, "seconds": observed - started,
++                            }))
 +                        break
 +            if self.opt.transport in ('webrtc', 'rtcpush'):
 +                self.output.push_video_frame(combine_frame, video_eventpoint)
@@ -92,6 +114,43 @@ index 28c826a..df15407 100644
              self.record_video_data(combine_frame)
  
              for audio_frame in audio_frames:
+diff --git a/avatars/musetalk/genavatar.py b/avatars/musetalk/genavatar.py
+index de10409..6e272ab 100644
+--- a/avatars/musetalk/genavatar.py
++++ b/avatars/musetalk/genavatar.py
+@@ -84,7 +84,11 @@ def generate_avatar(video_path, avatar_id, save_path='./data/avatars', bbox_shif
+         if is_video_file(video_path):
+             video2imgs(video_path, save_full_path, ext='png')
+         else:
+-            shutil.copyfile(video_path, f"{save_full_path}/{os.path.basename(video_path)}")
++            image = cv2.imread(video_path)
++            if image is None:
++                raise ValueError("Unable to decode avatar image")
++            if not cv2.imwrite(f"{save_full_path}/00000000.png", image):
++                raise OSError("Unable to save avatar image")
+     else:
+         files = os.listdir(video_path)
+         files.sort()
+diff --git a/avatars/wav2lip/genavatar.py b/avatars/wav2lip/genavatar.py
+index e978d2b..a32293b 100644
+--- a/avatars/wav2lip/genavatar.py
++++ b/avatars/wav2lip/genavatar.py
+@@ -71,7 +71,14 @@ def generate_avatar(video_path, avatar_id, save_path='./data/avatars', img_size=
+     if progress_callback: progress_callback(5)
+ 
+     print(f"正在处理视频: {video_path}")
+-    video2imgs(video_path, full_imgs_path, ext='png')
++    if path.splitext(video_path)[1].lower() in (".jpg", ".jpeg", ".png", ".webp"):
++        image = cv2.imread(video_path)
++        if image is None:
++            raise ValueError("Unable to decode avatar image")
++        if not cv2.imwrite(path.join(full_imgs_path, "00000000.png"), image):
++            raise OSError("Unable to save avatar image")
++    else:
++        video2imgs(video_path, full_imgs_path, ext='png')
+ 
+     if progress_callback: progress_callback(20)
+ 
 diff --git a/avatars/wav2lip_avatar.py b/avatars/wav2lip_avatar.py
 index e69c72e..0766bfb 100644
 --- a/avatars/wav2lip_avatar.py
@@ -112,10 +171,15 @@ index e69c72e..0766bfb 100644
  
      def paste_back_frame(self,pred_frame,idx:int):
 diff --git a/llm.py b/llm.py
-index b650cba..11da39d 100644
+index b650cba..ef8070a 100644
 --- a/llm.py
 +++ b/llm.py
-@@ -26,20 +26,38 @@ def _llm_provider(opt) -> str:
+@@ -1,3 +1,4 @@
++import json
+ import time
+ import os
+ from typing import TYPE_CHECKING
+@@ -26,23 +27,47 @@ def _llm_provider(opt) -> str:
      return getattr(opt, 'llm_provider', 'dashscope') or 'dashscope'
  
  
@@ -157,7 +221,16 @@ index b650cba..11da39d 100644
  
  
  def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
-@@ -50,6 +68,9 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
++    datainfo = dict(datainfo)
++    turn = datainfo.pop("_llm_turn", None)
++
++    def is_current():
++        return turn is None or getattr(avatar_session, "active_llm_turn", None) is turn
++
+     try:
+         opt = avatar_session.opt
+         start = time.perf_counter()
+@@ -50,6 +75,9 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
          model = _llm_model(opt)
          end = time.perf_counter()
          logger.info(f"llm Time init: {end-start}s,{message}")
@@ -167,32 +240,68 @@ index b650cba..11da39d 100644
          completion = client.chat.completions.create(
              model=model,
              messages=[{'role': 'system', 'content': '你是一个知识助手，尽量以简短、口语化的方式输出'},
-@@ -68,6 +89,9 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
+@@ -59,8 +87,12 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
+             stream_options={"include_usage": True}
+         )
+         result=""
++        reply = []
+         first = True
+         for chunk in completion:
++            if not is_current():
++                completion.close()
++                return
+             if len(chunk.choices)>0:
+                 #print(chunk.choices[0].delta.content)
+                 if first:
+@@ -68,8 +100,18 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
                      logger.info(f"llm Time to first chunk: {end-start}s")
                      first = False
                  msg = chunk.choices[0].delta.content
 +                if msg and msg.strip() and not _cival_text_seen:
-+                    record_stage("llm_first_text", _cival_llm_started, time.perf_counter(), datainfo)
++                    observed = time.perf_counter()
++                    record_stage("llm_first_text", _cival_llm_started, observed, datainfo)
++                    avatar_session.send_msg(json.dumps({
++                        "event": "stage_latency", "stage": "llm_first_text",
++                        "seconds": observed - _cival_llm_started,
++                        "request_id": datainfo.get("request_id", ""),
++                    }))
 +                    _cival_text_seen = True
                  if msg is None:
                      continue
++                reply.append(msg)
                  lastpos=0
-@@ -85,7 +109,13 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
+                 #msglist = re.split('[,.!;:，。！?]',msg)
+                 for i, char in enumerate(msg):
+@@ -83,9 +125,26 @@ def llm_response(message,avatar_session:'BaseAvatar',datainfo:dict={}):
+                 result = result+msg[lastpos:]
+         end = time.perf_counter()
          logger.info(f"llm Time to last chunk: {end-start}s")
++        if not is_current():
++            return
          if result:
              avatar_session.put_msg_txt(result,datainfo)
++        avatar_session.send_msg(json.dumps({
++            "event": "chat_reply", "request_id": datainfo.get("request_id", ""),
++            "text": "".join(reply),
++        }))
 +        record_stage("llm_response_complete", _cival_llm_started, time.perf_counter(), datainfo)
  
      except Exception as e:
+-        logger.exception('llm exceptiopn:')
++        if not is_current():
++            return
++        logger.exception("LLM request failed")
++        avatar_session.send_msg(json.dumps({
++            "event": "chat_error", "request_id": datainfo.get("request_id", ""),
++        }))
 +        if '_cival_llm_started' in locals():
 +            try:
 +                record_stage("llm_response_error", _cival_llm_started, time.perf_counter(), datainfo)
 +            except Exception:
 +                pass
-         logger.exception('llm exceptiopn:')
          return
 diff --git a/server/routes.py b/server/routes.py
-index b1af524..c7d1689 100644
+index b1af524..12a70b4 100644
 --- a/server/routes.py
 +++ b/server/routes.py
 @@ -5,6 +5,7 @@
@@ -203,8 +312,11 @@ index b1af524..c7d1689 100644
  from aiohttp import web
  
  from utils.logger import logger
-@@ -76,7 +77,16 @@ async def human(request):
+@@ -74,9 +75,19 @@ async def human(request):
+             return json_error("session not found")
+ 
          if params.get('interrupt'):
++            avatar_session.active_llm_turn = None
              avatar_session.flush_talk()
  
 -        datainfo = {}
@@ -221,6 +333,105 @@ index b1af524..c7d1689 100644
          if params.get('tts'):  # tts 参数透传（voice, emotion 等）
              datainfo['tts'] = params.get('tts')
  
+@@ -85,6 +96,9 @@ async def human(request):
+         elif params['type'] == 'chat':
+             llm_response = request.app.get("llm_response")
+             if llm_response:
++                turn = object()
++                avatar_session.active_llm_turn = turn
++                datainfo["_llm_turn"] = turn
+                 asyncio.get_event_loop().run_in_executor(
+                     None, llm_response, params['text'], avatar_session, datainfo
+                 )
+@@ -103,6 +117,7 @@ async def interrupt_talk(request):
+         avatar_session = get_session(request, sessionid)
+         if avatar_session is None:
+             return json_error("session not found")
++        avatar_session.active_llm_turn = None
+         avatar_session.flush_talk()
+         return json_ok()
+     except Exception as e:
+@@ -133,6 +148,43 @@ async def humanaudio(request):
+         return json_error(str(e))
+ 
+ 
++async def experiment_capabilities(request):
++    opt = request.app["opt"]
++    return json_ok(data={"model": opt.model, "tts": opt.tts,
++                         "avatar": opt.avatar_id, "llm": getattr(opt, "llm_model", "")})
++
++
++async def experiment_reference(request):
++    import base64
++    import io
++    import wave
++
++    try:
++        fields = await request.multipart()
++        values = {}
++        async for part in fields:
++            limit = 640000 if part.name == "file" else 4096
++            data = bytearray()
++            while chunk := await part.read_chunk():
++                data.extend(chunk)
++                if len(data) > limit:
++                    return json_error("Reference field too large")
++            values[part.name] = bytes(data)
++        session = get_session(request, values["sessionid"].decode())
++        transcript = values["transcript"].decode().strip()
++        if not session or session.opt.tts != "cosyvoice" or not transcript:
++            return json_error("A CosyVoice session and reference transcript are required")
++        with wave.open(io.BytesIO(values["file"]), "rb") as audio:
++            if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (16000, 1, 2):
++                return json_error("Use a mono 16 kHz PCM16 WAV reference")
++            if audio.getnframes() < 1600:
++                return json_error("Reference WAV is too short")
++        session.experiment_reference = (base64.b64encode(values["file"]).decode("ascii"), transcript)
++        return json_ok()
++    except (KeyError, ValueError, EOFError, wave.Error):
++        return json_error("Invalid WAV or reference form")
++
++
+ async def set_audiotype(request):
+     """设置自定义状态（动作编排）"""
+     try:
+@@ -189,7 +241,6 @@ async def sse_handler(request):
+             'Content-Type': 'text/event-stream',
+             'Cache-Control': 'no-cache',
+             'Connection': 'keep-alive',
+-            'Access-Control-Allow-Origin': '*',
+         }
+     )
+     await response.prepare(request)
+@@ -197,6 +248,7 @@ async def sse_handler(request):
+     import queue
+     msgqueue = queue.Queue()
+     avatar_session.add_msgqueue(msgqueue)
++    heartbeat = time.monotonic() + 10
+ 
+     try:
+         while True:
+@@ -204,7 +256,10 @@ async def sse_handler(request):
+                 msg = msgqueue.get_nowait()
+                 await response.write(f"data: {msg}\n\n".encode('utf-8'))
+             except queue.Empty:
+-                await asyncio.sleep(0.01)
++                if time.monotonic() >= heartbeat:
++                    await response.write(b": heartbeat\n\n")
++                    heartbeat = time.monotonic() + 10
++                await asyncio.sleep(0.02)
+     except (asyncio.CancelledError, ConnectionResetError):
+         logger.info('SSE connection closed for session: %s', sessionid)
+     finally:
+@@ -272,6 +327,8 @@ def setup_routes(app):
+     app.router.add_get("/", index)
+     app.router.add_post("/human", human)
+     app.router.add_post("/humanaudio", humanaudio)
++    app.router.add_post("/experiment/reference", experiment_reference)
++    app.router.add_get("/experiment/capabilities", experiment_capabilities)
+     app.router.add_post("/set_audiotype", set_audiotype)
+     app.router.add_post("/record", record)
+     app.router.add_post("/interrupt_talk", interrupt_talk)
 diff --git a/server/webrtc.py b/server/webrtc.py
 index 3382cc9..1fac0c8 100644
 --- a/server/webrtc.py
@@ -254,3 +465,483 @@ index 25f0651..ea36c7f 100644
  
      def push_audio_frame(self, frame, eventpoint=None) -> None:
          if self._player:
+diff --git a/web/experiment.html b/web/experiment.html
+new file mode 100644
+index 0000000..0aad2c9
+--- /dev/null
++++ b/web/experiment.html
+@@ -0,0 +1,21 @@
++<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
++<title>LiveTalking 实验台</title>
++<style>
++*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#172b28;font:15px system-ui}main{max-width:1120px;margin:auto;padding:28px}header{display:flex;align-items:center;justify-content:space-between}h1{margin:6px 0 22px;font-size:28px}h2{font-size:17px;margin:0 0 12px}a{color:#116650}section{border:1px solid #d7e3df;background:white;padding:18px;border-radius:12px;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}label{display:grid;gap:5px;margin:8px 0}input,select,textarea,button{font:inherit;padding:8px;border:1px solid #bacbc6;border-radius:6px}button{background:#116650;color:white;cursor:pointer}button:disabled{opacity:.45}video{width:100%;height:360px;background:#132522;border-radius:8px}textarea{width:100%;resize:vertical}output{white-space:pre-wrap;display:block;background:#ecf4f1;padding:12px;border-radius:6px;min-height:44px}small{color:#47645a}dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dd{margin:0;font-variant-numeric:tabular-nums}img{max-height:90px;max-width:100%}audio{max-width:100%}input,select{max-width:100%}[hidden]{display:none!important}@media(max-width:710px){.grid{grid-template-columns:1fr}main{padding:16px}}
++</style>
++<main><header><h1>LiveTalking 实验台</h1><a id="home" href="/">打开 LiveTalking 首页</a></header>
++<section><div class="row"><label>实验方案<select id="preset"></select></label><label id="endpointLabel">LiveTalking 服务<input id="endpoint" type="url" placeholder="http://127.0.0.1:18014"></label><button id="connect">连接</button><button id="disconnect" disabled>断开</button></div><div id="managed" hidden><div class="row"><label>语音服务<select id="ttsOverride"><option value="">按预设</option><option value="cosyvoice">CosyVoice2</option><option value="gpt-sovits">GPT-SoVITS</option><option value="openvoice">OpenVoice + MeloTTS</option><option value="edgetts">Edge TTS</option></select></label><label id="realtimeSourceLabel" hidden>实时优化素材<select id="realtimeSource"><option value="sun">官方 sun</option><option value="custom">自定义人物</option></select></label><button id="startChain">应用素材并启动链路</button><button id="stopChain">停止链路</button></div><label>融合区域手动调整（可选）<input id="geometry" placeholder="左 上 右 下 嘴中心X 嘴中心Y 水平半径 垂直半径"></label><small>在缩放后最长边不超过 512 像素的画面上填写坐标。留空自动定位。换方案或换素材后，点击应用并启动。</small></div><small id="description"></small><p id="status" role="status">尚未连接</p></section>
++<div class="grid"><div><section><h2>数字人输出</h2><video id="video" controls playsinline></video><div class="row" id="capture"><button id="record" disabled>开始录制</button><a id="download" hidden>下载视频</a></div></section>
++<section id="offline" hidden><h2>离线回放</h2><label>本地有声视频<input id="movie" type="file" accept="video/*"></label><label>评测记录 run.json<input id="report" type="file" accept=".json"></label></section>
++<section><h2>核心指标</h2><dl id="metrics"></dl><button id="exportMetrics">导出当前指标</button></section></div>
++<div id="interactive"><section><h2>人物素材</h2><label id="demoLabel" hidden>素材来源<select id="demo"><option value="">上传自定义素材</option><option value="P1">现有男性示例</option><option value="P2">现有女性示例</option></select></label><label>已准备的头像 ID<input id="avatar" placeholder="留空使用服务默认人物"></label><a href="/avatar.html" target="_blank" rel="noopener">LiveTalking 素材准备</a><label>人物照片预览<input id="portrait" type="file" accept="image/*"></label><img id="preview" alt="人物照片" hidden><button id="prepare">从照片准备头像</button><label>参考录音<input id="reference" type="file" accept="audio/*"></label><audio id="referencePlayer" controls hidden></audio><label>参考录音文本<textarea id="transcript" rows="2"></textarea></label><button id="applyReference" disabled>应用参考音色</button><small id="materialHelp">直接连接模式可用 MuseTalk / Wav2Lip 服务生成头像。CosyVoice2 会话音色更新需要 16 kHz 单声道 PCM WAV。</small></section>
++<section><h2>交互输入</h2><label>输入方式<select id="inputMode"><option value="chat">LLM 对话</option><option value="echo">原文朗读</option><option value="audio">音频驱动</option></select></label><textarea id="message" rows="3" placeholder="输入你要问数字人的问题"></textarea><label id="driveLabel" hidden>驱动音频<input id="drive" type="file" accept="audio/*"></label><div class="row"><button id="send" disabled>发送</button><button id="interrupt" disabled>打断</button></div><p id="sent"></p><output id="reply" aria-live="polite"></output></section></div></div></main>
++<script type="module" src="./experiment.js"></script></html>
++
++
++
++
++
++
++
++
+diff --git a/web/experiment.js b/web/experiment.js
+new file mode 100644
+index 0000000..d3ba900
+--- /dev/null
++++ b/web/experiment.js
+@@ -0,0 +1,435 @@
++const $ = id => document.getElementById(id);
++const presets = [
++  ["融合方案", "分段交互 · LivePortrait + MuseTalk · CosyVoice2 · Qwen"],
++  ["MuseTalk 实时优化", "流式交互 · MuseTalk CUDA Graph · CosyVoice2 音色缓存 · 官方 sun"],
++  ["E2E-01", "在线交互 · Wav2Lip · Edge TTS"],
++  ["E2E-02", "在线交互 · Wav2Lip · CosyVoice2"],
++  ["E2E-03", "在线交互 · MuseTalk · CosyVoice2"],
++  ["E2E-04", "在线交互 · MuseTalk · GPT-SoVITS"],
++  ["E2E-05", "分段交互 · LivePortrait · 所选 TTS"],
++  ["E2E-06", "分段交互 · EchoMimic V2 · 所选 TTS"],
++  ["E2E-07", "在线交互 · MuseTalk · OpenVoice"],
++  ["离线回放", "加载已生成的视频和评测记录"],
++];
++for (const [name] of presets) $("preset").add(new Option(name));
++let peer, events, session, base, pending, timer, recorder;
++let managed = false, starting = false, managedVoice;
++const urls = new Map();
++let metrics = {};
++const status = message => { $("status").textContent = message; };
++function measure(name, value) {
++  metrics[name] = value;
++  $("metrics").replaceChildren(...Object.entries(metrics).flatMap(([key, val]) => {
++    const label = document.createElement("dt"), data = document.createElement("dd");
++    label.textContent = key; data.textContent = val;
++    return [label, data];
++  }));
++}
++function fileURL(input, target, autoplay = false) {
++  const file = $(input).files[0];
++  if (!file) return;
++  if (urls.has(target)) URL.revokeObjectURL(urls.get(target));
++  const url = URL.createObjectURL(file);
++  urls.set(target, url);
++  $(target).src = url;
++  $(target).hidden = false;
++  if (autoplay) $(target).play().catch(() => {});
++}
++async function request(origin, route, payload) {
++  const body = payload instanceof FormData ? payload : JSON.stringify(payload);
++  const headers = payload instanceof FormData ? {} : {"Content-Type": "application/json"};
++  const res = await fetch(origin + route, {method:payload === undefined ? "GET" : "POST",
++    body, headers, signal:AbortSignal.timeout(30000)});
++  const result = await res.json();
++  if (!res.ok || (result.code !== undefined && result.code !== 0)) {
++    throw new Error(result.msg || "HTTP " + res.status);
++  }
++  return result;
++}
++const post = (route, payload) => request(base, route, payload);
++function disconnect() {
++  if (recorder?.state === "recording") recorder.stop();
++  $("record").disabled = true;
++  peer?.close(); events?.close(); clearInterval(timer);
++  peer = events = session = pending = null;
++  $("video").srcObject = null;
++  $("send").disabled = $("interrupt").disabled = $("disconnect").disabled = $("applyReference").disabled = true;
++  $("connect").disabled = false;
++}
++function changePreset() {
++  disconnect();
++  managedVoice = undefined;
++  const offline = $("preset").selectedIndex === presets.length - 1;
++  $("video").removeAttribute("src");
++  $("video").load();
++  for (const id of ["endpointLabel","connect","disconnect","interactive"]) $(id).hidden = offline;
++  $("offline").hidden = !offline;
++  $("capture").hidden = offline;
++  $("managed").hidden = !managed || offline;
++  $("demoLabel").hidden = !managed;
++  $("prepare").hidden = managed;
++  $("applyReference").hidden = managed;
++  const optimized = $("preset").value === "MuseTalk 实时优化";
++  $("realtimeSourceLabel").hidden = !optimized;
++  $("portrait").closest("section").hidden = optimized && $("realtimeSource").value === "sun";
++  $("geometry").closest("label").hidden = optimized;
++  $("ttsOverride").disabled = optimized;
++  if (optimized) $("ttsOverride").value = "";
++  if (managed) {
++    $("endpointLabel").hidden = $("connect").hidden = true;
++    $("home").hidden = true;
++    $("materialHelp").textContent = "上传照片、录音和对应逐字稿后启动链路。Edge TTS 使用固定音色，可切换到 CosyVoice2 使用参考录音。";
++  }
++  $("description").textContent = presets[$("preset").selectedIndex][1];
++  $("endpoint").value = localStorage.getItem("live-experiment:" + $("preset").value) || location.origin;
++  metrics = {}; $("metrics").replaceChildren();
++  status(offline ? "请选择本地视频" : "请选择对应预设的服务地址");
++}
++async function connect() {
++  disconnect();
++  $("connect").disabled = true;
++  $("disconnect").disabled = false;
++  status("正在连接");
++  const rtc = peer = new RTCPeerConnection();
++  let previousEnergy, previousVideo;
++  try {
++    base = new URL($("endpoint").value).origin;
++    const {data: config} = await request(base, "/experiment/capabilities");
++    if (rtc !== peer) return;
++    $("description").textContent = presets[$("preset").selectedIndex][1] +
++      " · 实际服务 " + [config.model, managedVoice || config.tts, config.llm].filter(Boolean).join(" / ");
++    const stream = new MediaStream();
++    $("video").srcObject = stream;
++    rtc.ontrack = ({track}) => {
++      stream.addTrack(track);
++      $("record").disabled = !window.MediaRecorder || !stream.getAudioTracks().length || !stream.getVideoTracks().length;
++      $("video").play().catch(() => {});
++    };
++    for (const kind of ["video","audio"]) rtc.addTransceiver(kind,{direction:"recvonly"});
++    await rtc.setLocalDescription(await rtc.createOffer());
++    const deadline = performance.now() + 10000;
++    while (rtc.iceGatheringState !== "complete" && performance.now() < deadline) {
++      if (rtc !== peer) return;
++      await new Promise(resolve => setTimeout(resolve, 100));
++    }
++    if (rtc.iceGatheringState !== "complete") throw new Error("ICE 收集超时");
++    if (rtc !== peer) return;
++    const offer = rtc.localDescription.toJSON();
++    if ($("avatar").value.trim()) offer.avatar = $("avatar").value.trim();
++    const answer = await post("/offer", offer);
++    if (rtc !== peer) return;
++    if (!answer.sessionid) throw new Error("服务未建立会话");
++    await rtc.setRemoteDescription(answer);
++    if (rtc !== peer) return;
++    session = String(answer.sessionid);
++    if (managed) {
++      $("home").href = base + "/";
++      $("home").hidden = false;
++    }
++    localStorage.setItem("live-experiment:" + $("preset").value, base);
++    events = new EventSource(base + "/sse?sessionid=" + encodeURIComponent(session));
++    events.onopen = () => {
++      status("已连接");
++      $("send").disabled = $("interrupt").disabled = false;
++      $("applyReference").disabled = config.tts !== "cosyvoice";
++    };
++    events.onerror = () => { if (rtc === peer) status("事件流中断，正在重连"); };
++    events.onmessage = ({data}) => {
++      let msg;
++      try { msg = JSON.parse(data); } catch { return; }
++      if ((msg.event === "chat_reply" || msg.event === "chat_error") &&
++          (!pending || msg.request_id !== pending.id)) return;
++      if (pending && msg.request_id && msg.request_id !== pending.id) return;
++      if (msg.event === "stage_latency" && pending && Number.isFinite(msg.seconds)) {
++        const label = {llm_first_text:"LLM 首字（服务端）", tts_first_pcm:"TTS 首包（合成请求）",
++          server_first_tts_audio_frame:"服务端首段音频（从提问）",
++          video_segment:"首段视频生成（含传输）"}[msg.stage];
++        if (label && !pending[msg.stage]) {
++          pending[msg.stage] = true;
++          measure(label, msg.seconds.toFixed(2) + " 秒");
++        }
++        if (msg.stage === "server_first_tts_audio_frame") pending.serverAudio = msg.seconds;
++        if (msg.stage === "server_first_reply_video_frame_queued") pending.serverVideo = msg.seconds;
++        if (Number.isFinite(pending.serverAudio) && Number.isFinite(pending.serverVideo))
++          measure("首音频到首视频就绪（服务端）", Math.max(0, pending.serverVideo - pending.serverAudio).toFixed(2) + " 秒");
++      }
++      if (msg.event === "chat_reply") $("reply").textContent = msg.text;
++      if (msg.event === "chat_error") status("LLM 请求失败，请查看 LiveTalking 日志");
++      if (msg.status === "cival_reply_video_frame" && pending && !pending.replyFrame) {
++        pending.replyFrame = true;
++        measure("首个回复视频帧事件", ((performance.now() - pending.time)/1000).toFixed(2) + " 秒");
++      }
++      if (msg.status === "start" && pending && !pending.started) {
++        pending.started = true;
++        measure("首播报事件", ((performance.now() - pending.time)/1000).toFixed(2) + " 秒");
++        status("正在播报");
++      }
++      if (msg.status === "end") status("当前语音段播完");
++    };
++    let sampling = false;
++    timer = setInterval(async () => {
++      if (sampling) return;
++      sampling = true;
++      try {
++        const stats = await rtc.getStats();
++        if (rtc !== peer) return;
++        for (const r of stats.values()) {
++          if (r.type === "inbound-rtp" && r.kind === "video") {
++            const elapsed = previousVideo ? (r.timestamp - previousVideo.timestamp) / 1000 : 0;
++            const fallback = elapsed > 0 ? (r.framesDecoded - previousVideo.framesDecoded) / elapsed : NaN;
++            const fps = Number.isFinite(r.framesPerSecond) ? r.framesPerSecond : fallback;
++            if (Number.isFinite(fps) && fps >= 0) measure("接收帧率", fps.toFixed(1) + " FPS");
++            previousVideo = r;
++          }
++          if (r.type === "inbound-rtp" && r.kind === "audio" && Number.isFinite(r.totalAudioEnergy)) {
++            if (pending && !pending.audio && previousEnergy !== undefined &&
++                r.totalAudioEnergy - previousEnergy > 0.00001) {
++              pending.audio = true;
++              measure("首非静音采样（约）", ((performance.now() - pending.time)/1000).toFixed(2) + " 秒");
++            }
++            previousEnergy = r.totalAudioEnergy;
++          }
++        }
++      } catch { /* The peer may close during sampling. */ }
++      finally { sampling = false; }
++    }, 1000);
++  } catch (error) {
++    if (peer === rtc) { disconnect(); status(error.message); }
++  }
++}
++$("connect").onclick = connect;
++$("record").onclick = () => {
++  if (recorder?.state === "recording") { recorder.stop(); return; }
++  try {
++    const stream = $("video").srcObject;
++    if (!stream) return;
++    const options = MediaRecorder.isTypeSupported("video/mp4") ? {mimeType:"video/mp4"} : undefined;
++    recorder = new MediaRecorder(stream, options);
++    const chunks = [], current = recorder;
++    current.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
++    current.onstop = () => {
++      $("record").textContent = "开始录制";
++      if (!chunks.length) return;
++      const mime = current.mimeType || chunks[0].type;
++      const link = $("download");
++      if (urls.has("download")) URL.revokeObjectURL(urls.get("download"));
++      const url = URL.createObjectURL(new Blob(chunks, {type:mime}));
++      urls.set("download", url);
++      link.href = url;
++      link.download = "livetalking-" + Date.now() + (mime.includes("mp4") ? ".mp4" : ".webm");
++      link.hidden = false;
++    };
++    current.onerror = () => status("浏览器录制失败");
++    current.start(1000);
++    $("record").textContent = "结束录制";
++  } catch (error) { status(error.message); }
++};
++$("disconnect").onclick = () => { disconnect(); status("已断开"); };
++$("preset").onchange = changePreset;
++$("realtimeSource").onchange = () => {
++  $("portrait").closest("section").hidden = $("realtimeSource").value === "sun";
++};
++$("inputMode").onchange = () => {
++  const audio = $("inputMode").value === "audio";
++  $("driveLabel").hidden = !audio; $("message").hidden = audio;
++};
++$("send").onclick = async () => {
++  const type = $("inputMode").value, text = $("message").value.trim();
++  const audio = $("drive").files[0];
++  if (type === "audio" ? !audio : !text) { status("请先输入文字或选择音频"); return; }
++  const active = peer;
++  const id = crypto.randomUUID();
++  pending = {id, time: performance.now(), started: false};
++  for (const name of ["LLM 首字（服务端）", "TTS 首包（合成请求）", "服务端首段音频（从提问）",
++    "首音频到首视频就绪（服务端）", "首段视频生成（含传输）", "首播报事件",
++    "首个回复视频帧事件", "首非静音采样（约）"])
++    measure(name, "—");
++  $("sent").textContent = type === "audio" ? audio.name : text;
++  $("reply").textContent = "";
++  status("请求已提交");
++  try {
++    if (type === "audio") {
++      const form = new FormData();
++      form.append("file", audio); form.append("sessionid", session);
++      await post("/humanaudio", form);
++    } else {
++      await post("/human", {type, text, sessionid:session, request_id:id, interrupt:true});
++    }
++  } catch (e) { if (active === peer) status(e.message); }
++};
++$("interrupt").onclick = async () => {
++  try { await post("/interrupt_talk",{sessionid:session}); pending = null; status("已请求打断"); }
++  catch (e) { status(e.message); }
++};
++$("portrait").onchange = () => fileURL("portrait","preview");
++$("reference").onchange = () => fileURL("reference","referencePlayer");
++$("applyReference").onclick = async () => {
++  const file = $("reference").files[0], transcript = $("transcript").value.trim();
++  if (!file || !transcript) { status("请选择参考 WAV 并填写对应文本"); return; }
++  const form = new FormData();
++  form.append("file", file); form.append("transcript", transcript); form.append("sessionid", session);
++  try { await post("/experiment/reference", form); status("参考音色已应用到当前会话"); }
++  catch (error) { status(error.message); }
++};
++$("prepare").onclick = async () => {
++  const file = $("portrait").files[0];
++  if (!file) { status("请先选择照片"); return; }
++  $("prepare").disabled = true;
++  try {
++    const origin = new URL($("endpoint").value).origin;
++    const {data: config} = await request(origin, "/experiment/capabilities");
++    if (!["musetalk","wav2lip"].includes(config.model))
++      throw new Error("此服务使用启动时配置的肖像，请选择 MuseTalk 或 Wav2Lip 服务");
++    const avatar = "experiment_" + crypto.randomUUID().replaceAll("-", "");
++    const form = new FormData();
++    form.append("video_file", file); form.append("model", config.model); form.append("avatar_id", avatar);
++    const {data} = await request(origin, "/api/avatar/task", form);
++    const route = "/api/avatar/task/" + encodeURIComponent(data.task_id);
++    status("头像准备中");
++    for (let i = 0; i < 150; i++) {
++      await new Promise(resolve => setTimeout(resolve, 2000));
++      const {data: task} = await request(origin, route);
++      if (task.status === "failed") throw new Error(task.error || "头像准备失败");
++      if (task.status === "completed") {
++        $("avatar").value = avatar;
++        status("头像已就绪，连接服务后使用新头像");
++        return;
++      }
++    }
++    status("任务仍在运行，可在素材准备页查看进度");
++  } catch (error) { status(error.message); }
++  finally { $("prepare").disabled = false; }
++};
++$("movie").onchange = () => fileURL("movie","video",true);
++$("report").onchange = async () => {
++  try {
++    const report = JSON.parse(await $("report").files[0].text());
++    if (report.experiment_metrics && typeof report.experiment_metrics === "object") {
++      metrics = {}; $("metrics").replaceChildren();
++      for (const [name,value] of Object.entries(report.experiment_metrics))
++        if (typeof value === "string") measure(name, value);
++      status("已加载实验台导出的指标");
++      return;
++    }
++    const cm = report.client_metrics || report;
++    const first = cm.metrics?.[0] || {};
++    const values = [
++      ["接收帧率",cm.session_received_video_fps," FPS"],
++      ["首音频等待",first.client_first_non_silent_audio_s," 秒"],
++      ["首回复视频帧",first.client_first_reply_video_frame_s," 秒"],
++      ["LLM 首字",first.llm_first_text_s," 秒"],
++      ["TTS 首包",first.tts_first_server_audio_s," 秒"],
++      ["视频生成",first.video_after_audio_s," 秒"],
++      ["GPU 峰值",report.gpu_sampling?.gpu_total_dedicated_peak_mib," MiB"],
++      ["打断恢复首音频",cm.interruptions?.[0]?.interrupt_to_first_audio_s," 秒"],
++    ];
++    metrics = {}; $("metrics").replaceChildren();
++    for (const [label,value,unit] of values) if (Number.isFinite(value)) measure(label,value.toFixed(2)+unit);
++    status(Object.keys(metrics).length ? "已加载历史指标" : "记录中没有可显示的指标");
++  } catch (e) { status("无法读取评测记录"); }
++};
++$("exportMetrics").onclick = () => {
++  if (!Object.keys(metrics).length) { status("当前还没有指标"); return; }
++  const payload = {preset:$("preset").value, captured_at:new Date().toISOString(),
++    experiment_metrics:metrics};
++  const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
++  const link = document.createElement("a");
++  link.href = url;
++  link.download = "livetalking-metrics.json";
++  link.click();
++  setTimeout(() => URL.revokeObjectURL(url), 3000);
++};
++window.addEventListener("pagehide",disconnect);
++changePreset();
++
++async function controllerState() {
++  const response = await fetch("/controller/state");
++  if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
++    throw new Error("实验控制器未运行");
++  return response.json();
++}
++
++async function controllerCommand(action, body) {
++  const reply = await fetch("/controller/" + action, {method:"POST", body});
++  const data = await reply.json();
++  if (!reply.ok) throw new Error(data.error || "控制器请求失败");
++  return data;
++}
++
++controllerState().then(state => {
++  managed = true;
++  changePreset();
++  if (state.phase === "ready" && state.preset) {
++    $("preset").value = state.preset;
++    changePreset();
++    $("endpoint").value = state.origin;
++    managedVoice = state.tts;
++    connect();
++  }
++  setInterval(async () => {
++    try {
++      const update = await controllerState();
++      if (update.phase === "ready" && !$("interactive").hidden) {
++        if (Number.isFinite(update.gpu_peak_mib))
++          measure("本轮 GPU 显存峰值", update.gpu_peak_mib + " MiB");
++        if (Number.isFinite(update.gpu_used_mib))
++          measure("GPU 当前显存", update.gpu_used_mib + " MiB");
++        if (Number.isFinite(update.gpu_utilization))
++          measure("GPU 利用率", update.gpu_utilization + "%");
++        const mouth = update.last_mouth_playback;
++        if (mouth && mouth.speech_frames > 0 && Number.isFinite(mouth.fresh_frames)) {
++          measure("上次会话新口型帧", mouth.fresh_frames + " / " + mouth.speech_frames);
++          measure("上次会话错过播放的口型帧", String(mouth.late_frames));
++        }
++      }
++    } catch { /* The controller may have been closed. */ }
++  }, 2000);
++}).catch(() => {});
++
++$("startChain").onclick = async () => {
++  const image = $("portrait").files[0], audio = $("reference").files[0], demo = $("demo").value;
++  const builtin = $("preset").value === "MuseTalk 实时优化" && $("realtimeSource").value === "sun";
++  if (!image && !demo && !builtin) {
++    status("请先上传人物照片或选择示例"); return;
++  }
++  const form = new FormData();
++  form.append("preset", $("preset").value);
++  form.append("realtime_source", $("realtimeSource").value);
++  form.append("tts", $("ttsOverride").value);
++  form.append("demo", demo);
++  if (image) form.append("photo", image);
++  if (audio) form.append("reference", audio);
++  form.append("transcript", $("transcript").value.trim());
++  form.append("geometry", $("geometry").value.trim());
++  disconnect();
++  starting = true;
++  $("startChain").disabled = $("stopChain").disabled = $("preset").disabled = true;
++  try {
++    await controllerCommand("start", form);
++    while (starting) {
++      const update = await controllerState();
++      if (update.phase === "error") throw new Error(update.error);
++      if (update.phase === "ready") {
++        $("avatar").value = "";
++        $("endpoint").value = update.origin;
++        managedVoice = update.tts;
++        await connect();
++        break;
++      }
++      status("正在启动 " + (update.stage || "链路"));
++      await new Promise(resolve => setTimeout(resolve, 1000));
++    }
++  } catch (error) { status(error.message); }
++  finally {
++    starting = false;
++    $("startChain").disabled = $("stopChain").disabled = $("preset").disabled = false;
++  }
++};
++
++$("stopChain").onclick = async () => {
++  try {
++    disconnect();
++    await controllerCommand("stop");
++    status("链路已停止");
++  } catch (error) { status(error.message); }
++};
+diff --git a/web/index.html b/web/index.html
+index afe73d3..c23e3a7 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -94,6 +94,7 @@
+ <nav class="navbar navbar-dark" style="background: linear-gradient(135deg, #4361ee, #3f37c9); box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+     <div class="container-fluid px-4">
+         <span class="navbar-brand"><i class="bi bi-camera-video-fill me-2"></i>LiveTalking</span>
++        <a class="btn btn-outline-light btn-sm" href="/experiment.html">实验台</a>
+         <a href="/index-en.html" class="text-white-50 small text-decoration-none me-2">English</a>
+         <div class="d-flex gap-2">
+             <span class="session-badge disconnected" id="statusBadge"><span class="status-dot off"></span>未连接</span>
