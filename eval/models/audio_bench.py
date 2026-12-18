@@ -17,8 +17,26 @@ else:
     from evidence import file_record, revision, write_csv, write_json
 
 
-CASES = ("05", "06", "07", "08", "10")
+LEGACY_TTS_CASES = ("05", "06", "07")
+NEW_TTS_CASES = ("11", "12", "13", "14", "15", "16", "17", "18", "19")
+TTS_CASES = LEGACY_TTS_CASES + NEW_TTS_CASES
+CPU_CASES = ("08", "16")
+TRANSCRIPT_TTS_CASES = ("05", "06", "11", "12", "13", "14", "15", "17")
+CASES = ("05", "06", "07", "08", "10") + NEW_TTS_CASES
 EMOTION_PROMPT = "请用一个词描述这段语音表达的主要情绪。"
+
+
+def percentile(values, q):
+    ordered = sorted(float(v) for v in values)
+    if not ordered:
+        raise ValueError("percentile requires at least one value")
+    if len(ordered) == 1:
+        return ordered[0]
+    pos = (len(ordered) - 1) * (float(q) / 100.0)
+    lo = int(math.floor(pos))
+    hi = min(lo + 1, len(ordered) - 1)
+    frac = pos - lo
+    return ordered[lo] * (1.0 - frac) + ordered[hi] * frac
 
 
 def load_cosyvoice(args):
@@ -29,7 +47,7 @@ def load_cosyvoice(args):
         model_dir=checkout / "pretrained_models/CosyVoice2-0.5B",
         wetext_dir=args.root / "local_models/models/wetext", cosyvoice_root=checkout,
         prompt_wav=args.reference, prompt_text_file=args.transcript, mode="zero-shot",
-        instruct_text="", fp16=True,
+        instruct_text="", fp16=True, cache_voice=False,
     ))
     # Keep the reference embedding in memory for measured requests.
     engine.model.add_zero_shot_spk(engine.prompt_text, str(args.reference), "module_benchmark")
@@ -209,9 +227,10 @@ def main():
     if not args.out.is_absolute():
         parser.error("--out must be an absolute run directory")
     args.out.mkdir(parents=True, exist_ok=True)
-    tts = args.case in ("05", "06", "07")
+    tts = args.case in TTS_CASES
+    is_cpu = args.case in CPU_CASES
     used_inputs = [args.reference, args.texts] if tts else [args.audio]
-    if args.case in ("05", "06"):
+    if args.case in TRANSCRIPT_TTS_CASES:
         used_inputs.append(args.transcript)
     plan = {"case": args.case, "inputs": [file_record(path) for path in used_inputs],
             "python": sys.version, "interpreter": sys.executable, "seed": args.seed,
@@ -220,15 +239,30 @@ def main():
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("HF_HOME", str(args.root / "local_models/cache/huggingface"))
     os.environ.setdefault("NLTK_DATA", str(args.root / "local_models/envs/gsv/nltk_data"))
+    if args.case == "19":
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     os.environ.update(OMP_NUM_THREADS=str(args.threads), MKL_NUM_THREADS=str(args.threads))
     import torch
     torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
-    if args.case != "08" and not torch.cuda.is_available():
+    if not is_cpu and not torch.cuda.is_available():
         raise RuntimeError("CUDA is unavailable in this model environment")
     plan.update(torch=torch.__version__, torch_cuda=torch.version.cuda)
-    loader = {"05": load_cosyvoice, "06": load_gpt_sovits, "07": load_openvoice,
-              "08": load_emotion2vec, "10": load_qwen_audio}[args.case]
+    if args.case in NEW_TTS_CASES:
+        from integrations.tts.engines import load_tts_engine
+
+        def loader(ns):
+            return load_tts_engine(
+                ns.case,
+                root=ns.root,
+                reference=ns.reference,
+                transcript=ns.transcript if ns.case in TRANSCRIPT_TTS_CASES else None,
+                threads=ns.threads,
+                seed=ns.seed,
+            )
+    else:
+        loader = {"05": load_cosyvoice, "06": load_gpt_sovits, "07": load_openvoice,
+                  "08": load_emotion2vec, "10": load_qwen_audio}[args.case]
     if tts:
         texts = short_texts(args.texts)
         requests = [(round_no, index, text) for round_no in range(1, args.tts_rounds + 1)
@@ -239,7 +273,7 @@ def main():
     write_json(args.out / "settings.json", plan)
     start = time.perf_counter()
     model, model_config = loader(args)
-    if args.case != "08":
+    if not is_cpu:
         torch.cuda.synchronize()
     load_seconds = time.perf_counter() - start
     plan.update(model_config=model_config, model_load_s=load_seconds)
@@ -251,7 +285,7 @@ def main():
         start = time.perf_counter()
         with torch.inference_mode():
             result = model()
-        if args.case != "08":
+        if not is_cpu:
             torch.cuda.synchronize()
         return {**result, "inference_ms": (time.perf_counter() - start) * 1000}
 
@@ -273,7 +307,12 @@ def main():
     for key in (("ttfa_ms", "rtf") if tts else ("inference_ms",)):
         values = [row[key] for row in valid]
         if values and all(math.isfinite(value) for value in values):
-            summary.update({key: mean(values), key + "_median": median(values), key + "_max": max(values)})
+            summary.update({
+                key: mean(values),
+                key + "_median": median(values),
+                key + "_p95": percentile(values, 95),
+                key + "_max": max(values),
+            })
     write_json(args.out / "summary.json", summary)
     return int(len(valid) != len(rows))
 

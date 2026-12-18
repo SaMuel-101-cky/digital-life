@@ -1,4 +1,4 @@
-"""Excel E2E-01..07 repeatable local experiments."""
+"""Excel E2E-01..18 repeatable local experiments."""
 import argparse
 import csv
 from statistics import mean
@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+E2E_CASES = tuple(f"E2E-{i:02d}" for i in range(1, 19))
 
 
 def workbook_tts(path):
@@ -42,7 +43,8 @@ def workbook_tts(path):
 def plan(case, config, mode, step, rounds):
     c = {**config["common"], **config[case]}
     c["stage"] = ("baseline" if case in ("E2E-01","E2E-02") else
-                  "video" if case in ("E2E-05","E2E-06") else "voice")
+                  "video" if case in ("E2E-05","E2E-06") else
+                  "tts_supplement" if case in E2E_CASES[7:] else "voice")
     if c["stage"] == "video":
         selected = config.get("selected_tts")
         source = {"cosyvoice":"E2E-03","gpt-sovits":"E2E-04","openvoice":"E2E-07"}.get(selected)
@@ -97,7 +99,7 @@ def report_row(job, record):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--case", required=True, choices=[f"E2E-0{i}" for i in range(1,8)])
+    p.add_argument("--case", required=True, choices=E2E_CASES)
     p.add_argument("--mode", choices=["chat","echo"], default="chat")
     p.add_argument("--step", choices=["long","interrupt","both"], default="both")
     p.add_argument("--rounds", type=int, default=0)

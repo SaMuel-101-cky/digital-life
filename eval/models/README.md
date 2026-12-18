@@ -14,6 +14,11 @@ $py = '.\local_models\envs\livetalking\python.exe'
 
 ~~~powershell
 & $py -B .\eval\models\run_avatar_suite.py --cases 05 06 07 08 --label M4090
+# 运行补测新增 TTS（11–19，可按需只传优先批次如 11 12 13）
+& $py -B .\eval\models\run_avatar_suite.py --cases tts-new --label M4090 --dry-run
+& $py -B .\eval\models\run_avatar_suite.py --cases 11 12 13 --label M4090
+# 离线计算 W 列 CER (%) 和 X 列音色 SIM (0–1)
+.\local_models\envs\cosyvoice3\python.exe -B .\eval\models\tts_quality.py .\local_models\results\modules\suite-<时间戳> --asr-backend whisper --asr-model medium
 ~~~
 
 4060 复测时使用同一套代码、参数和素材，把 `--label` 改为 `M4060`。标签用于匹配 Excel 编号，实际 GPU 由程序记录。需要在多卡机器上指定物理卡时传 `--gpu-index`。`--musetalk-fp16` 会切换 MuseTalk 精度，跨设备横评时应两边一同开启或关闭。
@@ -30,6 +35,13 @@ $py = '.\local_models\envs\livetalking\python.exe'
 | 08 emotion2vec | CPU，默认 8 线程。同一官方 WAV 预热一次后重复 10 次。计读盘、预处理和单条分类耗时。 |
 | 09 SadTalker | 同一张图和 WAV。生成吞吐取人脸渲染阶段。整次耗时另计，包括音频转运动系数和编码。 |
 | 10 Qwen2-Audio | 本地 7B-Instruct，FP16，batch 1，CUDA。默认把短样本补到 5 秒，预热一次后重复 10 次。延迟包括读取、预处理、生成和解码。该配置需要足够的显存。 |
+| 11–12 CosyVoice3 / RL | FP16，zero-shot 流式，缓存参考音色。记录首块 PCM（均值及 P95）与 RTF。 |
+| 13 / 17 Qwen3-TTS 0.6B / 1.7B | Base 语音克隆，缓存 `voice_clone_prompt`，SDPA/FA2 整句输出 PCM。 |
+| 14 dots.tts-mf-2steps | BF16，固定两步 sCM，`generate_stream` 流式输出，`normalize_text=False`。 |
+| 15 VoxCPM2 | 原生 PyTorch 流式，预构 `prompt_cache`，48 kHz 输出。 |
+| 16 MOSS-TTS-Nano ONNX | 纯 CPU ONNX Runtime 流式 codec 解码（无需 GPU），缓存参考音编码。 |
+| 18 MOSS-TTS-Realtime | 单轮流式 session + `MOSS-Audio-Tokenizer` 24 kHz 流式解码。 |
+| 19 ZONOS3-Mini | PyTorch 参考实现前缀流式解码（44.1 kHz），离线复用 `.hf-hub` 缓存。 |
 
 01–04、09 的 `--runs` 默认 3。每次离线视频运行会新起进程。05–07 默认用相同参考声音和五句短文本，每个模型加载一次、预热一条、测 3 轮。08、10 用 `--emotion-runs` 控制正式样本数。冷启动加载时间单独记录。若要统计多次启动，应重复启动独立批次并比较各批 `L` 列，避免把首个冷启动与后续启动混在一个平均值里。
 
@@ -49,4 +61,4 @@ $py = '.\local_models\envs\livetalking\python.exe'
 - 语音与情绪的 `settings.json`、`warmup.json`、`trials.csv`。TTS 保存实际合成的 WAV，情绪模型保存预测标签和延迟。预测标签可用于核对推理输出，准确率需配套标注样本。
 - GPU 项同时记录测试前的整卡占用、整卡峰值和利用率。做正式对照时确保 GPU 处于相同空闲状态。08 为 CPU 实验，GPU 字段留空。
 
-Excel 的 J/K/L 分别为整卡峰值 GiB、采样利用率和加载耗时，M 为生成吞吐，N 是 M 的倒数换算。O 为模型首块 PCM，P 为语音合成 RTF 或离线整次耗时除以成片时长，Q 为音频情绪推理延迟，T/U 为离线整次耗时与视频时长，V 为 Wav2Lip 上传到客户端首声。失败轮保留日志，空指标留空。合成、渲染和完整会话的计时应按各自口径引用。脚本生成 CSV 和 JSON 供回填。
+Excel 的 J/K/L 分别为整卡峰值 GiB、采样利用率和加载耗时，M 为生成吞吐，N 是 M 的倒数换算。O 为模型首块 PCM 均值，P 为语音合成 RTF 或离线整次耗时除以成片时长，Q 为音频情绪推理延迟，T/U 为离线整次耗时与视频时长，V 为 Wav2Lip 上传到客户端首声，Z 为预热首包 P95 (ms)。W (中文 CER %) 与 X (音色 SIM) 由 `eval/models/tts_quality.py` 统一离线计算输出。失败轮保留日志，空指标留空。合成、渲染和完整会话的计时应按各自口径引用。脚本生成 CSV 和 JSON 供回填。

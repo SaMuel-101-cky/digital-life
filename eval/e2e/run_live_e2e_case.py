@@ -13,7 +13,25 @@ import time
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+from eval.e2e.e2e_suite import E2E_CASES
+from integrations.tts.engines import NEW_TTS_SLUGS, TTS_BY_SLUG
+
 VIDEO_WORKERS = {"liveportrait": 9871, "echomimic_v2": 9872}
+SUPPORTED_TTS = ("cosyvoice", "edgetts", "gpt-sovits", "openvoice") + NEW_TTS_SLUGS
+HTTP_PCM_TTS_PORTS = {
+    "openvoice": 9883,
+    **{slug: spec.default_port for slug, spec in TTS_BY_SLUG.items()},
+}
+
+
+def resolve_tts_transport(tts: str, tts_server: str) -> tuple[str, str]:
+    """Map HTTP-PCM TTS backends onto LiveTalking's generic cosyvoice PCM adapter."""
+    if tts in HTTP_PCM_TTS_PORTS:
+        server = tts_server or f"http://127.0.0.1:{HTTP_PCM_TTS_PORTS[tts]}"
+        return "cosyvoice", server
+    return tts, tts_server
 
 def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model, *, portrait=None, worker_port=None):
     python = local_root / "local_models/envs/livetalking/python.exe"
@@ -69,10 +87,10 @@ def stop_process(process):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", required=True, choices=[f"E2E-0{i}" for i in range(1, 8)])
+    parser.add_argument("--case", required=True, choices=E2E_CASES)
     parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk", "liveportrait", "echomimic_v2"))
     parser.add_argument("--avatar", required=True)
-    parser.add_argument("--tts", required=True, choices=("cosyvoice", "edgetts", "gpt-sovits", "openvoice"))
+    parser.add_argument("--tts", required=True, choices=SUPPORTED_TTS)
     parser.add_argument("--local-root", type=Path, default=REPO)
     parser.add_argument("--output-root", type=Path)
     parser.add_argument("--tts-server", default="")
@@ -100,9 +118,7 @@ def main():
     if args.single_request and args.min_requests != 1:
         parser.error("single-request requires --min-requests 1")
     local = args.local_root.resolve()
-    transport_tts = "cosyvoice" if args.tts == "openvoice" else args.tts
-    if args.tts == "openvoice" and not args.tts_server:
-        args.tts_server = "http://127.0.0.1:9883"
+    transport_tts, args.tts_server = resolve_tts_transport(args.tts, args.tts_server)
     command, cwd = build_server_command(local, args.model, args.avatar, transport_tts,
                                         args.tts_server, args.port, args.llm_provider, args.llm_model,
                                         portrait=args.portrait.resolve() if args.portrait else None, worker_port=args.worker_port)

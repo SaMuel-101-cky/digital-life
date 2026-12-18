@@ -57,5 +57,82 @@
     "avatar": "musetalk_e2e",
     "tts": "openvoice",
     "tts_server": "http://127.0.0.1:9883"
+  },
+  "E2E-08": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "cosyvoice",
+    "tts_server": "http://127.0.0.1:9881",
+    "emotion": "off"
+  },
+  "E2E-09": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "openvoice",
+    "tts_server": "http://127.0.0.1:9883",
+    "emotion": "off"
+  },
+  "E2E-10": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "cosyvoice3",
+    "tts_server": "http://127.0.0.1:9891",
+    "emotion": "off"
+  },
+  "E2E-11": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "cosyvoice3-rl",
+    "tts_server": "http://127.0.0.1:9892",
+    "emotion": "off"
+  },
+  "E2E-12": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "qwen3-tts-0.6b",
+    "tts_server": "http://127.0.0.1:9893",
+    "emotion": "off"
+  },
+  "E2E-13": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "dots-tts",
+    "tts_server": "http://127.0.0.1:9894",
+    "emotion": "off"
+  },
+  "E2E-14": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "voxcpm2",
+    "tts_server": "http://127.0.0.1:9895",
+    "emotion": "off"
+  },
+  "E2E-15": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "moss-tts-nano",
+    "tts_server": "http://127.0.0.1:9896",
+    "emotion": "off"
+  },
+  "E2E-16": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "qwen3-tts-1.7b",
+    "tts_server": "http://127.0.0.1:9897",
+    "emotion": "off"
+  },
+  "E2E-17": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "moss-tts-realtime",
+    "tts_server": "http://127.0.0.1:9898",
+    "emotion": "off"
+  },
+  "E2E-18": {
+    "model": "musetalk",
+    "avatar": "musetalk_e2e",
+    "tts": "zonos3-mini",
+    "tts_server": "http://127.0.0.1:9899",
+    "emotion": "off"
   }
 }

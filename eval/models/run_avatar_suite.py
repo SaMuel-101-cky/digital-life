@@ -22,16 +22,32 @@ else:
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from integrations.tts.engines import NEW_TTS_CASES, TTS_SPECS
+
 AVATARS = {
     "02": ("MuseTalk", "musetalk", "speech.wav"),
     "03": ("LivePortrait", "liveportrait", "driving.mp4"),
     "04": ("echomimic_v2", "echomimicv2", None),
     "09": ("SadTalker", "sadtalker", "speech.wav"),
 }
-AUDIO_ENVS = {"05": "cosyvoice", "06": "gsv", "07": "openvoice/Scripts", "08": "emotion", "10": "livetalking"}
-MODELS = dict(zip((f"{i:02d}" for i in range(1, 11)),
-                  ("Wav2Lip", "MuseTalk", "LivePortrait", "EchoMimic V2", "CosyVoice 2",
-                   "GPT-SoVITS", "OpenVoice V2 + MeloTTS", "emotion2vec", "SadTalker", "Qwen2-Audio")))
+AUDIO_ENVS = {
+    "05": "cosyvoice",
+    "06": "gsv",
+    "07": "openvoice/Scripts",
+    "08": "emotion",
+    "10": "livetalking",
+    **{spec.case: spec.env for spec in TTS_SPECS},
+}
+MODELS = {
+    **dict(zip((f"{i:02d}" for i in range(1, 11)),
+               ("Wav2Lip", "MuseTalk", "LivePortrait", "EchoMimic V2", "CosyVoice 2",
+                "GPT-SoVITS", "OpenVoice V2 + MeloTTS", "emotion2vec", "SadTalker", "Qwen2-Audio"))),
+    **{spec.case: spec.name for spec in TTS_SPECS},
+}
+TTS_CASES = ("05", "06", "07") + NEW_TTS_CASES
+CPU_CASES = ("08", "16")
 
 
 def playback_error(row):
@@ -320,7 +336,7 @@ def offline_results(case_dir, count):
 
 
 def expected_trials(args, case):
-    if case in ("05", "06", "07"):
+    if case in TTS_CASES:
         if __package__:
             from .audio_bench import short_texts
         else:
@@ -348,12 +364,13 @@ def excel_values(metrics, samples, status):
             "M": fps, "N": 1000 / fps if fps else None,
             "O": metrics.get("ttfa_ms"), "P": metrics.get("rtf", metrics.get("wall_rtf")),
             "Q": metrics.get("inference_ms"), "R": {"ok": "已跑通", "failed": "失败", "blocked": "未测"}[status],
-            "T": metrics.get("wall_s"), "U": metrics.get("video_s"), "V": metrics.get("upload_to_first_audio_ms")}
+            "T": metrics.get("wall_s"), "U": metrics.get("video_s"), "V": metrics.get("upload_to_first_audio_ms"),
+            "Z": metrics.get("ttfa_ms_p95")}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cases", nargs="+", choices=[*MODELS, "all"], default=["01", "03", "09", "02"])
+    parser.add_argument("--cases", nargs="+", choices=[*MODELS, "all", "tts-new"], default=["01", "03", "09", "02"])
     parser.add_argument("--runs", type=int, default=3, help="Video process runs or Wav2Lip requests")
     parser.add_argument("--tts-rounds", type=int, default=3)
     parser.add_argument("--emotion-runs", type=int, default=10)
@@ -396,7 +413,15 @@ def main():
         if value:
             setattr(args, key, value.resolve())
 
-    cases = list(MODELS) if "all" in args.cases else list(dict.fromkeys(args.cases))
+    expanded = []
+    for item in args.cases:
+        if item == "all":
+            expanded.extend(MODELS)
+        elif item == "tts-new":
+            expanded.extend(NEW_TTS_CASES)
+        else:
+            expanded.append(item)
+    cases = list(dict.fromkeys(expanded))
     output = args.output_root / "suite-<timestamp>" if args.dry_run else stamped_dir(args.output_root)
     if args.dry_run:
         for case in cases:
@@ -426,7 +451,7 @@ def main():
             if not Path(command[0]).is_file() or not cwd.is_dir():
                 raise FileNotFoundError(f"Model interpreter or checkout is missing: {command[0]} / {cwd}")
             try:
-                gpu = gpu_identity(args.gpu_index) if case != "08" else None
+                gpu = gpu_identity(args.gpu_index) if case not in CPU_CASES else None
             except (OSError, subprocess.SubprocessError) as exc:
                 raise RuntimeError("nvidia-smi did not identify the selected GPU") from exc
             detail["gpu"] = gpu

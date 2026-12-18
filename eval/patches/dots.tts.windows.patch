@@ -1,0 +1,49 @@
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -52,7 +52,7 @@ dependencies = [
+     "torchdiffeq",
+     "tqdm",
+     "lingua-language-detector",
+-    "WeTextProcessing",
++    "WeTextProcessing; sys_platform != 'win32'",
+ ]
+ 
+ [project.optional-dependencies]
+diff --git a/src/dots_tts/utils/text.py b/src/dots_tts/utils/text.py
+--- a/src/dots_tts/utils/text.py
++++ b/src/dots_tts/utils/text.py
+@@ -2,12 +2,14 @@ from __future__ import annotations
+ 
+ import re
+ from functools import lru_cache
+-from typing import Literal
++from typing import TYPE_CHECKING, Literal
+ 
+ from langcodes import Language as LangcodesLanguage
+ from lingua import Language, LanguageDetectorBuilder
+-from tn.chinese.normalizer import Normalizer as ZhNormalizer
+-from tn.english.normalizer import Normalizer as EnNormalizer
++
++if TYPE_CHECKING:
++    from tn.chinese.normalizer import Normalizer as ZhNormalizer
++    from tn.english.normalizer import Normalizer as EnNormalizer
+ 
+ TextLanguage = Literal["zh", "en", "unknown"]
+ 
+@@ -16,11 +18,15 @@ _WHITESPACE_PATTERN = re.compile(r"\s+")
+ 
+ @lru_cache(maxsize=1)
+ def get_chinese_text_normalizer() -> ZhNormalizer:
++    from tn.chinese.normalizer import Normalizer as ZhNormalizer
++
+     return ZhNormalizer()
+ 
+ 
+ @lru_cache(maxsize=1)
+ def get_english_text_normalizer() -> EnNormalizer:
++    from tn.english.normalizer import Normalizer as EnNormalizer
++
+     return EnNormalizer()
+ 
+ 

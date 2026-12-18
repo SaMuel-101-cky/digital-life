@@ -239,11 +239,12 @@ def load_engine(args):
     if model.frontend.text_frontend != "wetext":
         raise RuntimeError("Local WeText frontend did not initialize; inspect its FST resources")
     engine = Engine(model, prompt_wav, args.mode, prompt_text, args.instruct_text)
-    if args.cache_voice:
+    cache_voice = bool(getattr(args, "cache_voice", False))
+    if cache_voice:
         engine.cache_voice()
     if getattr(args, "chunk_policy", None):
         engine.configure_stream(args.chunk_policy, args.flow_steps)
-    if args.cache_voice:
+    if cache_voice:
         LOG.info("Warming up cached voice")
         if not sum(len(chunk) for chunk in engine.stream("你好，很高兴见到你。")):
             raise RuntimeError("Voice warm-up returned no PCM")

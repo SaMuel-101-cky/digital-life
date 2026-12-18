@@ -9,6 +9,11 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from .e2e_suite import E2E_CASES
+else:
+    from e2e_suite import E2E_CASES
+
 def measurement_status(metrics, failures, observed, planned, minimum):
     return "completed" if metrics and len(metrics) >= minimum and not failures and observed >= planned - 0.1 else "failed"
 
@@ -530,7 +535,7 @@ class Capture:
 async def main():
     global PROMPT
     parser = argparse.ArgumentParser()
-    parser.add_argument("--case", required=True, choices=["E2E-01", "E2E-02", "E2E-03", "E2E-04", "E2E-05", "E2E-06", "E2E-07"])
+    parser.add_argument("--case", required=True, choices=E2E_CASES)
     parser.add_argument("--avatar", required=True)
     parser.add_argument("--tts", required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:8011")

@@ -18,6 +18,13 @@ __pycache__/
 /local_models/repos/tts/OpenVoice/
 /local_models/repos/tts/MeloTTS/
 /local_models/repos/tts/seed-tts-eval/
+/local_models/repos/tts/CosyVoice3/
+/local_models/repos/tts/Qwen3-TTS/
+/local_models/repos/tts/dots.tts/
+/local_models/repos/tts/VoxCPM/
+/local_models/repos/tts/MOSS-TTS-Nano/
+/local_models/repos/tts/MOSS-TTS/
+/local_models/repos/tts/ZONOS3-Mini/
 /local_models/repos/avatar_animation/MuseTalk/
 /local_models/repos/avatar_animation/LivePortrait/
 /local_models/repos/avatar_animation/FasterLivePortrait/
