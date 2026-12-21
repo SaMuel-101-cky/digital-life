@@ -1,21 +1,23 @@
-# Digital Life 数字人实验项目
+# Digital Life 数字人项目
 
-项目用 LiveTalking 把文本对话、语音合成和数字人视频驱动接到同一个 WebRTC 客户端。用 [E2E 配置](eval/e2e/e2e_cases.json) 切换七组方案，比较首响应、打断后恢复、接收帧率和显存占用。测试从客户端提交文本开始，到本机收到音视频为止，不含麦克风采集、语音识别和设备实际播放延迟。
+项目基于 LiveTalking 将文本对话、语音合成和数字人视频驱动接入同一 WebRTC 链路，包含**预生成动作 + 实时 MuseTalk 口型交互链路**（见[交付架构目标](docs/实时数字人交付架构与开发目标.md)）、**多方案本地实验台**以及**单模块与端到端（E2E）评测体系**。E2E 测试从客户端提交文本开始，到本机收到音视频为止，不含麦克风采集、语音识别和设备实际播放延迟。
 
-**第一次运行建议从 E2E-03 开始。** 先用 Echo 查看启动参数，再做单句连通性检查，最后运行 Chat。已部署的同事可直接跳到[运行 E2E-03](#运行-e2e-03)。
+- **快速体验实验台**：双击根目录 [start_experiment.cmd](start_experiment.cmd) 或运行 `.\start_experiment.ps1`，详见[实验台说明](docs/LiveTalking实验台.md)与[本地实时数字人](docs/realtime-chat.md)。
+- **首次运行 E2E 测评**：建议从 E2E-03 开始，先用 Echo 查看启动参数并做单句连通性检查，再运行 Chat。已部署的同事可直接跳到[运行 E2E-03](#运行-e2e-03)。
 
 ## 项目结构
 
 | 路径 | 用途 |
 | --- | --- |
-| [realtime/](realtime/) | 实时交互交付链路：流式分句、MuseTalk GPU 批推理、音画调度与动作资产准备（见[架构目标](docs/实时数字人交付架构与开发目标.md)） |
-| [workbench/](workbench/) · [start_experiment.ps1](start_experiment.ps1) | LiveTalking 多方案本地实验台控制器与一键启动入口（见[实验台说明](docs/LiveTalking实验台.md)） |
+| [realtime/](realtime/) | 实时交互交付链路：流式分句、MuseTalk GPU 批推理、音画调度与动作资产准备 |
+| [workbench/](workbench/) · [start_experiment.ps1](start_experiment.ps1) | LiveTalking 多方案本地实验台控制器与一键启动入口 |
 | [integrations/](integrations/) | 模型适配器与独立本机服务：`cosyvoice`、`openvoice`、`tts`、`musetalk`、`liveportrait`、`echomimic`、`avatar` |
 | [eval/](eval/README.md) | 统一实验入口、计时、WebRTC 客户端、GPU 采样、单模块测评及 `eval/tools/` 辅助分析工具 |
-| [eval/models/](eval/models/README.md) | Excel 01–19 单模块复测和数据归档 |
+| [eval/models/](eval/models/README.md) | 单模块复测、离线音质/相似度评估（CER/SIM）与证据归档 |
 | [eval/e2e/e2e_suite.py](eval/e2e/e2e_suite.py) | 合并公共参数和方案配置，安排长测、打断轮次并汇总结果 |
 | [eval/e2e/run_live_e2e_case.py](eval/e2e/run_live_e2e_case.py) | 管理每轮的 LiveTalking 进程、客户端和显存采样 |
 | [eval/e2e/run_live_e2e_client.py](eval/e2e/run_live_e2e_client.py) | 发送请求、关联回复事件、录制音视频并计算延迟 |
+| [experiments_results/](experiments_results/) | 阶段测评报告、TTS 初筛结论、汇总工作簿与历史归档（`archive/`） |
 | [tests/](tests/) · [docs/](docs/) | 自动化测试、环境部署、实时方案说明及历史归档（`docs/archive/`） |
 | `LiveTalking/` · `local_models/` · `test_assets/` | 本地上游源码、环境、权重和输入文件，克隆后需单独准备 |
 | [local_models/setup_tts_envs.ps1](local_models/setup_tts_envs.ps1) | 为补测 TTS 创建独立的 Conda 前缀并安装推理依赖 |
@@ -48,7 +50,9 @@ if (-not (Test-Path .\eval\e2e\.env) -and -not (Test-Path .\eval\.env)) {
 }
 ```
 
-### 新增 TTS 补测环境
+### 新增 TTS 补测环境（初筛入围 4 模型）
+
+经 4 组参考音色零样本克隆初筛（详见[初筛实验结论](experiments_results/TTS补测初筛实验结论.md)），以下 **4 个新增 TTS 模型**进入后续正式性能与 E2E 评测（`CosyVoice 2` 保留作基线对照，继续使用原有 `CosyVoice/` 与 `envs/cosyvoice/`；其余初筛淘汰模型不再作为默认部署项）。
 
 ```text
 local_models/
@@ -57,42 +61,32 @@ local_models/
     avatar_animation/    # MuseTalk、LivePortrait 等上游检出
     emotion/             # 情绪识别上游检出
   envs/                  # 每个推理环境独立的 Conda 前缀
-  models/tts/            # 建议存放新 TTS 权重、tokenizer 和 codec
+  models/tts/            # 存放新 TTS 权重、tokenizer 和 codec
   cache/                 # 依赖及模型缓存
   results/               # 本地实验和环境安装日志
 ```
 
-补测源码放在 `local_models/repos/tts/`。下表记录本次准备的上游提交，便于复现。标准版和 RL 版 CosyVoice3 共用一个代码检出，Qwen3-TTS 两种尺寸也共用一个检出。CosyVoice2 继续使用原来的 `CosyVoice/` 和 `envs/cosyvoice/`。
+补测源码放在 `local_models/repos/tts/`。标准版和 RL 版 CosyVoice3 共用一个上游检出与 Conda 环境：
 
-| 单模块编号 | 上游检出目录 | Conda 环境 / Python | 固定的上游提交 |
-| --- | --- | --- | --- |
-| M4090-11、12 | `CosyVoice3/` | `cosyvoice3` / 3.10 | [06becc8476ae](https://github.com/QwenAudio/CosyVoice/tree/06becc8476ae40d1cb9afe8143e7311e650a301c) |
-| M4090-13、17 | `Qwen3-TTS/` | `qwen3-tts` / 3.12 | [022e286b98fb](https://github.com/QwenLM/Qwen3-TTS/tree/022e286b98fbec7e1e916cb940cdf532cd9f488e) |
-| M4090-14 | `dots.tts/` | `dots-tts` / 3.12 | [4cf7d6b13f42](https://github.com/studio-dots-ai/dots.tts/tree/4cf7d6b13f42066f97784e7d7cf2a9ed5f956997) |
-| M4090-15 | `VoxCPM/` | `voxcpm` / 3.12 | [300e4260b509](https://github.com/OpenBMB/VoxCPM/tree/300e4260b509066151d623dc9c0aa922cf82232b) |
-| M4090-16 | `MOSS-TTS-Nano/` | `moss-tts-nano` / 3.12 | [dc75ef906201](https://github.com/OpenMOSS/MOSS-TTS-Nano/tree/dc75ef90620157bc73cd2950614c79b4eba3ee01) |
-| M4090-18 | `MOSS-TTS/` | `moss-tts-realtime` / 3.12 | [6d24d68d3cb7](https://github.com/OpenMOSS/MOSS-TTS/tree/6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0) |
-| M4090-19 | `ZONOS3-Mini/` | `zonos3-mini` / 3.12 | [77a3bafdeb2e](https://github.com/Zyphra/ZONOS3-Mini/tree/77a3bafdeb2eb2b99d1c15d2bf3339b6062bfc74) |
+| 单模块编号 | 模型名称 | 对应 E2E / 端口 | 上游检出目录 | Conda 环境 / Python | 固定的上游提交 |
+| --- | --- | --- | --- | --- | --- |
+| M4090-11 | Fun-CosyVoice3-0.5B-2512 | E2E-10 / 9891 | `CosyVoice3/` | `cosyvoice3` / 3.10 | [06becc8476ae](https://github.com/QwenAudio/CosyVoice/tree/06becc8476ae40d1cb9afe8143e7311e650a301c) |
+| M4090-12 | Fun-CosyVoice3-0.5B-2512_RL | E2E-11 / 9892 | `CosyVoice3/` | `cosyvoice3` / 3.10 | [06becc8476ae](https://github.com/QwenAudio/CosyVoice/tree/06becc8476ae40d1cb9afe8143e7311e650a301c) |
+| M4090-14 | dots.tts-mf-2steps | E2E-13 / 9894 | `dots.tts/` | `dots-tts` / 3.12 | [4cf7d6b13f42](https://github.com/studio-dots-ai/dots.tts/tree/4cf7d6b13f42066f97784e7d7cf2a9ed5f956997) |
+| M4090-15 | VoxCPM2 | E2E-14 / 9895 | `VoxCPM/` | `voxcpm` / 3.12 | [300e4260b509](https://github.com/OpenBMB/VoxCPM/tree/300e4260b509066151d623dc9c0aa922cf82232b) |
 
-在新机器上按表克隆所需上游，检出表中提交。CosyVoice3 与 ZONOS3-Mini 还需在各自仓库执行 `git submodule update --init --recursive`。上游工作树、Conda 环境和权重均由本机管理。数字人适配器放在 [integrations/](integrations/)，实验入口放在 [eval/](eval/README.md)。
+在新机器上按表克隆上述上游仓库并检出固定提交。`CosyVoice3` 还需在仓库内执行 `git submodule update --init --recursive`。上游工作树、Conda 环境和权重均由本机管理，适配器位于 [integrations/tts/](integrations/tts/)。
 
 ```powershell
-# 创建七个独立的 Python + pip 环境
-.\local_models\setup_tts_envs.ps1 -BaseOnly
-
-# 安装指定环境的依赖，可按需用 -Model 指定一个或多个环境
-.\local_models\setup_tts_envs.ps1 -Model qwen3-tts,moss-tts-nano
+# 创建基础 Python + pip 环境并安装入围模型依赖
+.\local_models\setup_tts_envs.ps1 -Model cosyvoice3,dots-tts,voxcpm
 ```
 
 如果本机的 Conda 启动器不可用，用 `-CondaPython <Anaconda 基础环境的 python.exe>` 调用 `python -m conda`。有本地缓存时可加 `-OfflineConda`，需要指定软件源时用 `-CondaChannel` 或 `-CondaForgeChannel`。脚本使用项目目录下的 pip 缓存，并优先复用 `cache/pytorch/` 中对应的 wheel。
 
-- **GPU 路线**使用各环境配置的 PyTorch CUDA wheel。VoxCPM2 先用原生 PyTorch。dots.tts 使用项目共用的 PyTorch 2.9.1 / CUDA 12.8，沿用上游推荐的 Transformers 和 NumPy 版本。MOSS-TTS-Realtime 使用上游的 `torch-runtime` 依赖。可选的 vLLM、FlashAttention 和 TensorRT 后端需单独配置。
-- **VoxCPM2 和 MOSS-TTS-Realtime** 的 TorchCodec 在 Windows 使用共享版 FFmpeg 6.1.2。运行前用 `conda activate .\local_models\envs\voxcpm` 或对应的 `moss-tts-realtime` 前缀加载本环境的 DLL 路径。
-- **CosyVoice3** 沿用原有 Windows 环境的做法，从 Conda Forge 安装 PyWorld，并用兼容的 setuptools 构建上游固定的 Whisper 包。**dots.tts** 的 [Windows 补丁](eval/patches/dots.tts.windows.patch) 延后加载可选的 WeTextProcessing，补测时保持 `--normalize-text` 关闭。如果实验要求预先规范化文本，所有参测模型共用同一份处理结果。
-- **MOSS-TTS-Nano** 使用 ONNX Runtime CPU。当前固定的上游 CLI 还引入了 PyTorch 和 torchaudio 做本地音频处理，因此此环境安装 CPU wheel。手动准备 ONNX 主权重和 Nano ONNX codec 后，给 `infer_onnx.py` 传本地 `--model-dir`。
-- **ZONOS3-Mini** 的 Conda 环境用于 PyTorch 参考实现。上游固定的 PyICU 2.14 没有匹配的 Windows wheel，脚本通过 [Windows 补丁](eval/patches/ZONOS3-Mini.windows.patch) 仅在 Windows 使用 2.15.2。原生 GGUF 路线按 [ggml 构建说明](https://github.com/Zyphra/ZONOS3-Mini/tree/77a3baf/servers/ggml) 单独准备 CMake、C++ 和 Rust 工具链。
-
-如果 Windows 无法运行 `conda.exe`，可在 PowerShell 通过基础环境的 Python 激活前缀，再验证 TorchCodec：
+- **CosyVoice3**：沿用原有 Windows 环境的做法，从 Conda Forge 安装 PyWorld，并用兼容的 setuptools 构建上游固定的 Whisper 包。
+- **dots.tts**：使用项目共用的 PyTorch 2.9.1 / CUDA 12.8，沿用上游推荐的 Transformers 和 NumPy 版本。[Windows 补丁](eval/patches/dots.tts.windows.patch) 延后加载可选的 WeTextProcessing，补测时保持 `--normalize-text` 关闭；如实验要求预先规范化文本，所有参测模型共用同一份处理结果。
+- **VoxCPM2**：使用原生 PyTorch CUDA wheel，其 TorchCodec 在 Windows 依赖共享版 FFmpeg 6.1.2。运行前用 `conda activate .\local_models\envs\voxcpm` 加载环境 DLL 路径；若 Windows 无法直接运行 `conda.exe`，可在 PowerShell 通过基础 Python 激活前缀并验证 TorchCodec：
 
 ```powershell
 $condaPython = "$env:USERPROFILE/anaconda3/python.exe"
@@ -103,7 +97,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Conda activation failed' }
 & (Join-Path $prefix 'python.exe') -c "import torchcodec; print(torchcodec.__version__)"
 ```
 
-权重按上表链接中的上游说明手动准备，模型从显式指定的本地目录加载。补测表里的单模块 `11`–`19` 已接入 [eval/models/run_avatar_suite.py](eval/models/run_avatar_suite.py)（支持 `--cases tts-new` 与 [eval/models/tts_quality.py](eval/models/tts_quality.py) 离线 CER/SIM 计算）；E2E-08 至 18 使用 MuseTalk FP16、关闭情绪识别，可通过 `python -B -m integrations.tts.server` 在对应 TTS 环境中启动本地 16 kHz PCM 服务后，使用 `.\eval\e2e\run_e2e.ps1 -CaseId E2E-10 ...` 运行。
+权重按上表链接中的上游说明手动准备并显式指定本地目录。单模块复测已接入 [eval/models/run_avatar_suite.py](eval/models/run_avatar_suite.py)（支持 `--cases 11 12 14 15` 及 [eval/models/tts_quality.py](eval/models/tts_quality.py) 离线 CER/SIM 计算）；E2E 补测（E2E-10/11/13/14，均使用 MuseTalk FP16 且关闭情绪识别，基线对照为 E2E-08）可在对应 TTS 环境中启动本地 16 kHz PCM 服务后运行：
+
+```powershell
+# 示例：启动 CosyVoice3 服务并运行 E2E-10（其余模型分别传入 cosyvoice3-rl / dots-tts / voxcpm2）
+.\local_models\envs\cosyvoice3\python.exe -B -m integrations.tts.server --tts cosyvoice3
+.\eval\e2e\run_e2e.ps1 -CaseId E2E-10 -Mode chat -Step both
+```
 
 ## 运行 E2E-03
 
