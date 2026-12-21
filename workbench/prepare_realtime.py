@@ -5,7 +5,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
@@ -32,9 +32,9 @@ def main():
             if a.portrait:
                 video = stage / "neutral.mp4"
                 subprocess.run([str(ROOT/"local_models/envs/liveportrait/python.exe"), "-B",
-                                str(a.worktree/"liveportrait_worker.py"), "--local-root", str(ROOT),
+                                "-m", "integrations.liveportrait.worker", "--local-root", str(ROOT),
                                 "--portrait", str(a.portrait), "--renderer", "torch", "--eye-lock",
-                                "--pose-weight", ".35", "--prepare-motion", str(a.voice), str(video)], check=True)
+                                "--pose-weight", ".35", "--prepare-motion", str(a.voice), str(video)], cwd=a.worktree, check=True)
             subprocess.run([str(a.ffmpeg), "-v", "error", "-i", str(video),
                             "-an", "-vf", "fps=25", "-start_number", "0", str(frames/"%08d.png")], check=True)
             subprocess.run([sys.executable, "-B", str(a.worktree/"eval/e2e/prepare_musetalk_avatar_from_w2l_frames.py"),

@@ -5,14 +5,14 @@ import os
 from pathlib import Path
 import sys
 
-REPO = Path(__file__).resolve().parent
+REPO = Path(__file__).resolve().parents[2]
 
 def add_backend(source, model="liveportrait"):
     module_anchor = "    _avatar_modules = {\n"
     startup_anchor = "    if opt.model == 'musetalk':\n"
     if source.count(module_anchor) != 1 or source.count(startup_anchor) != 1:
         raise RuntimeError("Unsupported LiveTalking app.py layout; see docs/liveportrait.md")
-    source = source.replace(module_anchor, module_anchor + f"        {model!r}: 'liveportrait_avatar',\n")
+    source = source.replace(module_anchor, module_anchor + f"        {model!r}: 'integrations.liveportrait.avatar',\n")
     return source.replace(
         startup_anchor,
         f"    if opt.model == {model!r}:\n"
@@ -45,6 +45,8 @@ def main():
     os.environ["AVATAR_WORKER_PORTRAIT"] = str(portrait)
     os.environ["AVATAR_WORKER_MODEL"] = args.model
     os.environ["AVATAR_WORKER_PORT"] = str(args.worker_port or (9872 if args.model == "echomimic_v2" else 9871))
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
     os.chdir(root)
     sys.path.insert(0, str(root))
     if args.tts == "cosyvoice":
@@ -55,7 +57,7 @@ def main():
             from integrations.cosyvoice.adapter import CosyVoiceTTS
             import registry
             assert "cosyvoice" in registry.list_plugins("tts")["tts"]
-        import liveportrait_avatar
+        import integrations.liveportrait.avatar
         import registry
         assert args.model in registry.list_plugins("avatar")["avatar"]
         print(json.dumps({"model": args.model, "tts": args.tts, "source_check": "ok", "weights_loaded": False}))

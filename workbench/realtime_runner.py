@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def replace_once(source, old, new):
@@ -27,13 +27,13 @@ def main():
     args = parser.parse_args()
     live = ROOT / "LiveTalking"
     os.chdir(live)
-    sys.path[:0] = [str(args.worktree), str(live)]
+    sys.path[:0] = [str(args.worktree), str(ROOT), str(live)]
     from integrations.cosyvoice.launcher import install_plugin
     install_plugin(live, realtime=True)
 
     # Retain the branch's streaming generation and add the experiment SSE
     # events used by the shared chat panel.
-    import realtime_chat
+    from realtime import chat as realtime_chat
     from llm import _llm_client
     source = Path(realtime_chat.__file__).read_text(encoding="utf-8-sig")
     source = replace_once(source, '    info = dict(datainfo or {})',
@@ -56,7 +56,7 @@ def main():
 
     app = live / "app.py"
     source = replace_once(app.read_text(encoding="utf-8-sig"), "from llm import llm_response",
-                          "from realtime_muse import prepare_model")
+                          "from realtime.muse import prepare_model")
     warmup = "        warm_up(opt.batch_size,model)"
     source = replace_once(source, warmup, warmup + "\n        prepare_model(model, opt.batch_size, False)")
     sys.argv = [str(app), "--avatar_id", args.avatar, "--model", "musetalk", "--llm_model", args.model,

@@ -18,7 +18,7 @@ def stride_for(seconds, batch, fps):
 def infer(avatar, window, index, packets, stop):
     import numpy as np
     import torch
-    from realtime_muse import MuseBatches
+    from realtime.muse import MuseBatches
     asr = avatar.asr
     batch = avatar.batch_size
     with torch.inference_mode():

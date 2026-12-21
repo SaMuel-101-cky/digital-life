@@ -17,10 +17,10 @@ import cv2
 import numpy as np
 
 from avatars.base_avatar import AudioFrameData, BaseAvatar
-from avatar_render_service import wait_for_idle_renderer
+from integrations.avatar.render_service import wait_for_idle_renderer
 from registry import register
 from utils.logger import logger
-from liveportrait_timing import frame_indices
+from integrations.liveportrait.timing import frame_indices
 
 def load_model(opt):
     port = int(os.environ["AVATAR_WORKER_PORT"])

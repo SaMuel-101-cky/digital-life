@@ -20,7 +20,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $python = Join-Path $root 'local_models\envs\livetalking\python.exe'
-$entry = Join-Path $root 'run_experiment.py'
+$entry = Join-Path $root 'workbench\app.py'
 $origin = "http://127.0.0.1:$Port"
 $page = "$origin/experiment.html"
 $logFolder = Join-Path $root 'outputs\experiment_launcher'
@@ -65,7 +65,7 @@ if (-not $UiOnly -and $Preset -eq 'realtime') {
     } else {
         $root
     }
-    $null = Resolve-RequiredFile (Join-Path $branchDir 'realtime_muse.py')
+    $null = Resolve-RequiredFile (Join-Path $branchDir 'realtime\muse.py')
 }
 if ($Ffmpeg) { $Ffmpeg = Resolve-RequiredFile $Ffmpeg }
 if ($MuseTalkPython) { $MuseTalkPython = Resolve-RequiredFile $MuseTalkPython }
@@ -87,7 +87,7 @@ if ($CheckOnly) {
 
 if (-not $state) {
     New-Item -ItemType Directory -Force -Path $logFolder | Out-Null
-    $argsList = @('-u','-B',('"{0}"' -f $entry),'--port',"$Port")
+    $argsList = @('-u','-B','-m','workbench.app','--port',"$Port")
     if ($Ffmpeg) { $argsList += @('--ffmpeg',('"{0}"' -f $Ffmpeg)) }
     if ($MuseTalkPython) { $argsList += @('--musetalk-python',('"{0}"' -f $MuseTalkPython)) }
     $oldWorktree = $env:LIVETALKING_REALTIME_WORKTREE

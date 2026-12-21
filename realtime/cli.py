@@ -11,9 +11,9 @@ import time
 from urllib.request import urlopen
 
 from dotenv import load_dotenv
-import prepare_musetalk
+from realtime import prepare_musetalk
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 LIVE = ROOT / "LiveTalking"
 PACK = ROOT / "test_assets/video/素材包"
 
@@ -66,22 +66,22 @@ def stop(process):
             process.wait()
 
 
-def start(stack, env, script, port, *args):
+def start(stack, env, module, port, *args):
     python = ROOT / "local_models/envs" / env / "python.exe"
     child_env = {k: v for k, v in os.environ.items() if "API_KEY" not in k and k != "aliyun-apikey"}
-    proc = subprocess.Popen([python, "-B", script, "--port", str(port), *args],
+    proc = subprocess.Popen([python, "-B", "-m", module, "--port", str(port), *args],
                             cwd=ROOT, env=child_env)
     stack.callback(stop, proc)
     deadline = time.monotonic() + 600
     while time.monotonic() < deadline:
         if proc.poll() is not None:
-            raise RuntimeError(f"{script} exited with {proc.returncode}")
+            raise RuntimeError(f"{module} exited with {proc.returncode}")
         try:
             with urlopen(f"http://127.0.0.1:{port}/health", timeout=2):
                 return
         except OSError:
             time.sleep(1)
-    raise TimeoutError(script)
+    raise TimeoutError(module)
 
 
 def main():
@@ -138,25 +138,25 @@ def main():
         raise RuntimeError("Unexpected LiveTalking listener")
     source = source.replace(bind, bind.replace("0.0.0.0", "127.0.0.1"))
     if args.model == "realtime":
-        from prepare_realtime import AVATARS, cache_id, prepare
+        from realtime.prepare import AVATARS, cache_id, prepare
         avatar = cache_id(args.person, portrait, voice)
         if not args.check:
             prepare(args.person, portrait, voice)
         for name in ("latents.pt", "coords.pkl", "mask_coords.pkl", "mask/00000000.png", "full_imgs/00000000.png"):
             (AVATARS / avatar / name).resolve(strict=True)
     if realtime:
-        from realtime_chat import guard_playback
+        from realtime.chat import guard_playback
         guard_playback((LIVE / "avatars/base_avatar.py").read_text(encoding="utf-8-sig"))
         if source.count("from llm import llm_response") != 1:
             raise RuntimeError("Unexpected LiveTalking LLM import")
-        source = source.replace("from llm import llm_response", "from realtime_muse import prepare_model")
+        source = source.replace("from llm import llm_response", "from realtime.muse import prepare_model")
         warmup = "        warm_up(opt.batch_size,model)"
         if source.count(warmup) != 1:
             raise RuntimeError("Unexpected LiveTalking MuseTalk startup")
         source = source.replace(warmup, warmup + f"\n        prepare_model(model, opt.batch_size, {args.cuda_graph})")
     if lp:
         from eval.e2e.run_hybrid_e2e import GEOMETRY
-        from run_liveportrait import add_backend
+        from integrations.liveportrait.launcher import add_backend
         ffmpeg = (ROOT / "local_models/envs/ffmpeg/Library/bin/ffmpeg.exe").resolve(strict=True)
         repo = (ROOT / "local_models/repos/avatar_animation/MuseTalk").resolve(strict=True)
         box, mouth = GEOMETRY[args.person.upper()]
@@ -164,7 +164,7 @@ def main():
                        "--pose-weight", "0.35", "--fusion-url", "http://127.0.0.1:9873"]
         if args.check:
             subprocess.run([ROOT / "local_models/envs/fasterliveportrait/python.exe", "-B",
-                            "liveportrait_worker.py", "--check", *worker_args], cwd=ROOT, check=True)
+                            "-m", "integrations.liveportrait.worker", "--check", *worker_args], cwd=ROOT, check=True)
         source = add_backend(source)
         os.environ.update(AVATAR_WORKER_PORT="9871", AVATAR_WORKER_MODEL=args.model,
                           AVATAR_WORKER_PORTRAIT=str(portrait))
@@ -178,13 +178,15 @@ def main():
             extra += ["--chunk-policy", policy, "--flow-steps", str(steps)]
         if args.token_graph or (args.token_graph is None and realtime and policy != "legacy"):
             extra += ["--token-graph"]
-        start(stack, "cosyvoice", "serve_cosyvoice.py", 9881, "--prompt-wav", voice, *extra)
+        start(stack, "cosyvoice", "integrations.cosyvoice.server", 9881, "--prompt-wav", voice, *extra)
         if lp:
-            start(stack, "musetalk", "serve_musetalk_fusion.py", 9873, "--repo", repo,
+            start(stack, "musetalk", "integrations.musetalk.server", 9873, "--repo", repo,
                   "--box", *map(str, box), "--mouth", *map(str, mouth),
                   "--feather", "0.2", "--ffmpeg", ffmpeg)
-            start(stack, "fasterliveportrait", "liveportrait_worker.py", 9871, *worker_args, "--warmup")
+            start(stack, "fasterliveportrait", "integrations.liveportrait.worker", 9871, *worker_args, "--warmup")
         from integrations.cosyvoice.launcher import install_plugin
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
         os.chdir(LIVE)
         install_plugin(LIVE, realtime=realtime)
         options = ["--avatar_id", avatar, "--llm_model", model, "--batch_size", str(args.batch_size),
@@ -196,7 +198,7 @@ def main():
             from functools import partial
             from types import SimpleNamespace
             from llm import _llm_client
-            from realtime_chat import llm_response
+            from realtime.chat import llm_response
             client = stack.enter_context(_llm_client(SimpleNamespace()))
             namespace["llm_response"] = partial(llm_response, shared_client=client, merge=merge)
         exec(code, namespace)

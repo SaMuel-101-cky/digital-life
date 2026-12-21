@@ -9,10 +9,10 @@ import pickle
 from tempfile import TemporaryDirectory
 import wave
 
-from avatar_render_service import serve_renderer
+from integrations.avatar.render_service import serve_renderer
 
 
-REPO = Path(__file__).resolve().parent
+REPO = Path(__file__).resolve().parents[2]
 
 def resolve_paths(local_root, faster_root, portrait, config):
     local_root = local_root.resolve()

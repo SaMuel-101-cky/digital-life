@@ -72,7 +72,7 @@ class RunnerTests(unittest.TestCase):
     def test_cosyvoice_command_uses_repository_entry_and_local_paths(self):
         from eval.e2e.run_live_e2e_case import build_server_command
         command, cwd = build_server_command(Path("resources"), "wav2lip", "avatar", "cosyvoice", "http://127.0.0.1:9881", 8014, "", "")
-        self.assertTrue(command[2].endswith("run_cosyvoice.py"))
+        self.assertEqual(command[2:4], ["-m", "integrations.cosyvoice.launcher"])
         self.assertIn("--local-root", command)
         self.assertIn("resources", command)
         self.assertNotIn("app.py", command)

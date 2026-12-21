@@ -89,7 +89,7 @@ def load_gpt_sovits(args):
 
 def load_openvoice(args):
     import numpy as np
-    from serve_openvoice import check_resources, load_voice
+    from integrations.openvoice.server import check_resources, load_voice
 
     missing = check_resources(args.reference)
     if missing:

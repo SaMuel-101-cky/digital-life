@@ -1,6 +1,6 @@
 import unittest
 
-from liveportrait_timing import frame_indices
+from integrations.liveportrait.timing import frame_indices
 
 
 class TimingTest(unittest.TestCase):

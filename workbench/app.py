@@ -18,7 +18,7 @@ import cv2
 from dotenv import dotenv_values
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
 DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
@@ -73,7 +73,7 @@ def geometry(image, manual, portrait, muse_python):
             raise ValueError("手动定位需要 8 个整数")
         box, mouth = values[:4], values[4:]
     else:
-        detection = subprocess.run([str(muse_python), "-B", str(ROOT / "detect_experiment_face.py"),
+        detection = subprocess.run([str(muse_python), "-B", str(ROOT / "workbench/detect_face.py"),
                                     str(portrait)], capture_output=True, text=True, timeout=20,
                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if detection.returncode:
@@ -143,14 +143,14 @@ class Controller:
 
     def launch_realtime(self, live_python, env, llm, preset, portrait=None, reference=None, transcript_file=None):
         branch = Path(os.environ.get("LIVETALKING_REALTIME_WORKTREE") or ROOT)
-        if not (branch / "realtime_muse.py").is_file():
+        if not (branch / "realtime/muse.py").is_file():
             raise ValueError("请配置 LIVETALKING_REALTIME_WORKTREE 指向实时优化工作区")
         env = dict(env, CHAT_BUFFER_MS="900")
         voice_port, app_port = free_ports(2)
         voice_url = f"http://127.0.0.1:{voice_port}"
         origin = f"http://127.0.0.1:{app_port}"
         avatar = "musetalk_sun_v1"
-        prepare = ["prepare_realtime_experiment.py", branch, self.ffmpeg]
+        prepare = ["-m", "workbench.prepare_realtime", branch, self.ffmpeg]
         reference_options = []
         if portrait:
             digest = sha256(portrait.read_bytes() + reference.read_bytes()).hexdigest()[:16]
@@ -160,12 +160,12 @@ class Controller:
         self.launch("sun_cache", live_python, prepare, env=env)
         voice = ROOT / "LiveTalking/data/avatars" / avatar / "voice.wav"
         self.launch("cosyvoice_realtime", python_for("cosyvoice"),
-                    [branch / "serve_cosyvoice.py", "--local-root", ROOT, "--port", voice_port,
+                    ["-m", "integrations.cosyvoice.server", "--local-root", ROOT, "--port", voice_port,
                      "--prompt-wav", voice, "--cache-voice", "--fp16", "--token-graph",
                      "--chunk-policy", "steady", "--flow-steps", "6", *reference_options],
-                    voice_url + "/health", env=env)
+                    voice_url + "/health", cwd=branch, env=env)
         self.launch("musetalk_realtime", live_python,
-                    ["run_realtime_experiment.py", branch, "--port", app_port, "--tts-port", voice_port,
+                    ["-m", "workbench.realtime_runner", branch, "--port", app_port, "--tts-port", voice_port,
                      "--avatar", avatar, "--model", llm], origin + "/experiment/capabilities", env=env)
         self.state = {"phase": "ready", "origin": origin, "preset": preset, "tts": "cosyvoice",
                       "motion_source": "自定义人像动作底图" if portrait else "官方 sun"}
@@ -221,11 +221,11 @@ class Controller:
             voice_url = f"http://127.0.0.1:{voice_port}"
             if tts == "cosyvoice":
                 self.launch("cosyvoice", python_for("cosyvoice"),
-                            ["serve_cosyvoice.py", "--port", voice_port, "--mode", "zero-shot",
+                            ["-m", "integrations.cosyvoice.server", "--port", voice_port, "--mode", "zero-shot",
                              "--prompt-wav", wav, "--prompt-text-file", transcript_file], voice_url + "/health", env=env)
             elif tts == "openvoice":
                 self.launch("openvoice", python_for("openvoice"),
-                            ["serve_openvoice.py", "--port", voice_port, "--reference", wav], voice_url + "/health", env=env)
+                            ["-m", "integrations.openvoice.server", "--port", voice_port, "--reference", wav], voice_url + "/health", env=env)
             elif tts == "gpt-sovits":
                 repo = MODELS / "repos/tts/GPT-SoVITS"
                 self.launch("gpt-sovits", python_for("gsv"),
@@ -236,28 +236,28 @@ class Controller:
                 if model == "fusion":
                     box, mouth = geometry(image, manual, portrait, self.muse_python)
                     self.launch("fusion", self.muse_python,
-                                ["serve_musetalk_fusion.py", "--repo", MODELS / "repos/avatar_animation/MuseTalk",
+                                ["-m", "integrations.musetalk.server", "--repo", MODELS / "repos/avatar_animation/MuseTalk",
                                  "--port", fusion_port, "--box", *box, "--mouth", *mouth, "--feather", ".2",
                                  "--ffmpeg", self.ffmpeg], f"http://127.0.0.1:{fusion_port}/health", env=env)
                 if model == "echomimic_v2":
                     self.launch("video", python_for("echomimicv2"),
-                                ["echomimic_worker.py", "--portrait", portrait, "--port", worker_port],
+                                ["-m", "integrations.echomimic.worker", "--portrait", portrait, "--port", worker_port],
                                 f"http://127.0.0.1:{worker_port}/health", env=env)
                 else:
-                    args = ["liveportrait_worker.py", "--portrait", portrait, "--port", worker_port,
+                    args = ["-m", "integrations.liveportrait.worker", "--portrait", portrait, "--port", worker_port,
                             "--renderer", "torch", "--eye-lock", "--pose-weight", ".35"]
                     if model == "fusion":
                         args += ["--fusion-url", f"http://127.0.0.1:{fusion_port}"]
                     self.launch("video", python_for("liveportrait"), args,
                                 f"http://127.0.0.1:{worker_port}/health", env=env)
-                launch = ["run_liveportrait.py", "--portrait", portrait, "--worker-port", worker_port,
+                launch = ["-m", "integrations.liveportrait.launcher", "--portrait", portrait, "--worker-port", worker_port,
                           "--tts", transport_tts, "--tts-server", voice_url]
                 model = "liveportrait" if model == "fusion" else model
             else:
-                self.launch("avatar", live_python, [ROOT / "prepare_experiment_avatar.py", model, portrait, avatar],
+                self.launch("avatar", live_python, [ROOT / "workbench/prepare_avatar.py", model, portrait, avatar],
                             cwd=ROOT / "LiveTalking", env=env)
                 if transport_tts == "cosyvoice":
-                    launch = ["run_cosyvoice.py", "--tts-server", voice_url]
+                    launch = ["-m", "integrations.cosyvoice.launcher", "--tts-server", voice_url]
                 else:
                     launch = ["eval/e2e/launch_livetalking.py", "--livetalking", ROOT / "LiveTalking",
                               "--tts", tts, "--TTS_SERVER", voice_url]

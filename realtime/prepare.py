@@ -5,7 +5,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 AVATARS = ROOT / "LiveTalking/data/avatars"
 
 
@@ -24,7 +24,7 @@ def prepare(person, portrait, voice):
         source = Path(folder)
         video = source / "neutral.mp4"
         subprocess.run([ROOT / "local_models/envs/fasterliveportrait/python.exe", "-B",
-                        ROOT / "liveportrait_worker.py", "--portrait", portrait,
+                        "-m", "integrations.liveportrait.worker", "--portrait", portrait,
                         "--renderer", "torch", "--pose-weight", "0.35",
                         "--prepare-motion", voice, video], cwd=ROOT, check=True)
         frames = source / "full_imgs"
@@ -56,7 +56,7 @@ def prepare(person, portrait, voice):
 
 if __name__ == "__main__":
     import argparse
-    from try_chat import assets
+    from realtime.cli import assets
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("person", choices=["p1", "p2"])
     args = parser.parse_args()

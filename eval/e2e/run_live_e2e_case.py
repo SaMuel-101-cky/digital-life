@@ -36,12 +36,12 @@ def resolve_tts_transport(tts: str, tts_server: str) -> tuple[str, str]:
 def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_provider, llm_model, *, portrait=None, worker_port=None):
     python = local_root / "local_models/envs/livetalking/python.exe"
     if model in VIDEO_WORKERS:
-        command = [str(python), "-u", str(REPO / "run_liveportrait.py"), "--local-root", str(local_root),
+        command = [str(python), "-u", "-m", "integrations.liveportrait.launcher", "--local-root", str(local_root),
                    "--portrait", str(portrait or local_root / "test_assets/video/portrait.png"),
                    "--worker-port", str(worker_port or VIDEO_WORKERS[model]), "--tts", tts,
                    "--tts-server", tts_server or "http://127.0.0.1:9881"]
     elif tts == "cosyvoice":
-        command = [str(python), "-u", str(REPO / "run_cosyvoice.py"),
+        command = [str(python), "-u", "-m", "integrations.cosyvoice.launcher",
                    "--local-root", str(local_root), "--tts-server", tts_server or "http://127.0.0.1:9881"]
     else:
         command = [str(python), "-u", str(HERE / "launch_livetalking.py"),
@@ -140,7 +140,7 @@ def main():
             with urlopen(args.tts_server.rstrip("/") + "/health",timeout=5) as response:
                 health = json.load(response)
         except (OSError,ValueError) as exc:
-            parser.error(f"Start serve_openvoice.py first: {exc}")
+            parser.error(f"Start integrations.openvoice.server first: {exc}")
         if health.get("mode") != "openvoice-v2-melo" or not health.get("ready"):
             parser.error("Expected OpenVoice V2 + MeloTTS service")
     if port_open(args.port):
@@ -159,8 +159,10 @@ def main():
     server_env = {}
     if args.mode == "chat" and key and endpoint:
         server_env = {"aliyun-apikey":key, "base-url":endpoint}
+    existing_pythonpath = env.get("PYTHONPATH", "")
     env.update(CIVAL_E2E_RUN_DIR=str(out), CIVAL_E2E_CASE=args.case,
-               CIVAL_E2E_REQUEST_ID="supervisor", PYTHONUNBUFFERED="1")
+               CIVAL_E2E_REQUEST_ID="supervisor", PYTHONUNBUFFERED="1",
+               PYTHONPATH=str(REPO) + (os.pathsep + existing_pythonpath if existing_pythonpath else ""))
     stop = out / "sampling.stop"
     server = sampler = None
     record = {"case_id": args.case, "mode": args.mode, "avatar_model": args.model, "tts": args.tts,
@@ -187,7 +189,7 @@ def main():
             # Wait before starting the next GPU sampling window.
             if str(REPO) not in sys.path:
                 sys.path.insert(0, str(REPO))
-            from avatar_render_service import wait_for_idle_renderer
+            from integrations.avatar.render_service import wait_for_idle_renderer
             url = f"http://127.0.0.1:{record['worker_port']}"
             print(f"Waiting for {args.model} worker to be idle at {url}", flush=True)
             record["video_worker"] = wait_for_idle_renderer(url, args.model, Path(record["portrait"]).resolve())

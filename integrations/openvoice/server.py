@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Lock
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / "local_models"
 MODELS = LOCAL / "models"
 TTS = LOCAL / "repos/tts"

@@ -24,7 +24,7 @@ def main():
     import numpy as np
     import registry  # Resolve LiveTalking utils before MuseTalk adds its own utils.py.
     from avatars import musetalk_avatar as muse
-    from realtime_muse import MuseBatches, prepare_model
+    from realtime.muse import MuseBatches, prepare_model
     vae, unet, pe, steps, processor = muse.load_model()
     if args.channels_last:
         unet.model.to(memory_format=torch.channels_last)

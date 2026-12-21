@@ -4,7 +4,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "local_models/repos/avatar_animation/MuseTalk/data"
 AVATARS = ROOT / "LiveTalking/data/avatars"
 CLIPS = ("yongen", "sun")

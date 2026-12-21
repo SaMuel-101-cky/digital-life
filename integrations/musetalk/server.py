@@ -22,7 +22,7 @@ def main():
     if not 0 < args.feather <= 1 or min(args.mouth[2:]) <= 0 or args.batch < 1:
         parser.error("Invalid fusion settings")
     repo = args.repo.resolve()
-    sys.path[:0] = [str(Path(__file__).resolve().parent), str(repo)]
+    sys.path[:0] = [str(Path(__file__).resolve().parents[2]), str(repo)]
     os.chdir(repo)
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"

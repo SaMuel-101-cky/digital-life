@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import prepare_musetalk
+from realtime import prepare_musetalk
 
 
 class OfficialAssets(unittest.TestCase):
@@ -19,7 +19,7 @@ class OfficialAssets(unittest.TestCase):
                 path.parent.mkdir()
                 path.touch()
             with patch.object(prepare_musetalk, "DATA", root), patch.object(
-                    prepare_musetalk, "AVATARS", root), patch("prepare_musetalk.subprocess.run") as run:
+                    prepare_musetalk, "AVATARS", root), patch("realtime.prepare_musetalk.subprocess.run") as run:
                 with self.assertRaises(FileNotFoundError):
                     prepare_musetalk.assets("yongen", check=True)
                 cache = root / "musetalk_yongen_v1"

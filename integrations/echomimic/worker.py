@@ -6,9 +6,9 @@ from pathlib import Path
 import sys
 import wave
 
-from avatar_render_service import serve_renderer
+from integrations.avatar.render_service import serve_renderer
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 FPS = 25
 SAMPLES_PER_FRAME = 16000 // FPS
 MAX_SECONDS = 4
