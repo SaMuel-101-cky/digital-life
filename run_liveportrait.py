@@ -11,7 +11,7 @@ def add_backend(source, model="liveportrait"):
     module_anchor = "    _avatar_modules = {\n"
     startup_anchor = "    if opt.model == 'musetalk':\n"
     if source.count(module_anchor) != 1 or source.count(startup_anchor) != 1:
-        raise RuntimeError("Unsupported LiveTalking app.py layout; see README-liveportrait.md")
+        raise RuntimeError("Unsupported LiveTalking app.py layout; see docs/liveportrait.md")
     source = source.replace(module_anchor, module_anchor + f"        {model!r}: 'liveportrait_avatar',\n")
     return source.replace(
         startup_anchor,

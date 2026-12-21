@@ -44,7 +44,7 @@ $localRoot = 'D:\staff_cky\digital-life'
 
 打开 `http://127.0.0.1:8013/index.html`，连接后先发 Echo 文本。Chat 另外依赖本机 LLM 配置。直接运行上游 `app.py --tts cosyvoice` 不会加载此插件，需使用本仓库入口。
 
-启动器在内存中修改并加载 BaseAvatar 的 TTS 注册映射，不落盘修改上游。遇到不匹配的源码布局会拒绝启动。以后升级上游时先跑注册检查。LivePortrait 启动器现可注册同一 CosyVoice 插件，组合方式见仓库根目录 README-liveportrait.md；实际模型联调仍需单独执行。
+启动器在内存中修改并加载 BaseAvatar 的 TTS 注册映射，不落盘修改上游。遇到不匹配的源码布局会拒绝启动。以后升级上游时先跑注册检查。LivePortrait 启动器现可注册同一 CosyVoice 插件，组合方式见 [LivePortrait 调试说明](liveportrait.md)；实际模型联调仍需单独执行。
 
 ## 协议与边界
 
@@ -73,4 +73,4 @@ $env:DIGITAL_LIFE_LOCAL_ROOT = $localRoot
 
 ## 后续事项
 
-当前验收范围是正常启动、合成与播放。独立审查发现的异常恢复问题及其他扩展记录在 [CosyVoice 待办](CosyVoice待办.md)，按用户要求留待后续实现。
+当前验收范围是正常启动、合成与播放。独立审查发现的异常恢复问题及其他扩展记录在 [CosyVoice 待办](archive/CosyVoice待办.md)，按用户要求留待后续实现。

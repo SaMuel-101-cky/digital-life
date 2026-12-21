@@ -132,7 +132,7 @@ def main():
             long = next((j for j in summary["jobs"] if j["job"] == "long" and j.get("path")), None)
             if long:
                 review = subprocess.run([str(envs / "livetalking/python.exe"), "-B",
-                    str(ROOT / "experiments_results/review02.py"), long["path"]],
+                    str(ROOT / "eval/tools/make_review_video.py"), long["path"]],
                     cwd=ROOT, env=env, capture_output=True, text=True)
                 (folder / "review.log").write_text(review.stdout + review.stderr, encoding="utf-8")
                 review_file = Path(long["path"]) / "review.mp4"

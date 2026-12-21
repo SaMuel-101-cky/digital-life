@@ -1,5 +1,0 @@
-load unet model from models\musetalkV15\unet.pth
-warmup model...
-[CIVAL_METRIC] runner_setup_done
-[CIVAL_METRIC] site_start_begin
-[CIVAL_METRIC] server_listening 18014

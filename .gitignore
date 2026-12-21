@@ -39,8 +39,6 @@ __pycache__/
 /local_models/cache/*
 /local_models/tmp/*
 /local_models/results/*
-/datasets/*
-/results3080ti/*
 # Local experiment recordings, reports and runtime data
 /outputs/
 !/local_models/models/**/

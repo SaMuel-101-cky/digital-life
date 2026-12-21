@@ -156,7 +156,7 @@ Invoke-RestMethod http://127.0.0.1:9872/health
 .\eval\e2e\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step long
 ```
 
-更多选项见 [E2E 操作指南](eval/e2e/E2E操作指南.md)和 [LivePortrait 调试说明](README-liveportrait.md)。
+更多选项见 [E2E 操作指南](eval/e2e/E2E操作指南.md)和 [LivePortrait 调试说明](docs/liveportrait.md)。
 
 ## 查看结果与排查问题
 
