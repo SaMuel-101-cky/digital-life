@@ -278,3 +278,7 @@ def main():
     engine = load_engine(args)
     import uvicorn
     uvicorn.run(create_app(engine), host=args.host, port=args.port, log_level="info")
+
+
+if __name__ == "__main__":
+    main()

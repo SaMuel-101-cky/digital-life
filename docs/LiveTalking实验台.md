@@ -23,7 +23,7 @@ PowerShell 中可以指定方案、人物和端口。
 从仓库根目录启动本地控制器，再打开页面。控制器通过项目的 `eval/.env` 读取 LLM 配置。
 
 ~~~powershell
-& .\local_models\envs\livetalking\python.exe -B .\run_experiment.py
+& .\local_models\envs\livetalking\python.exe -B -m workbench.app
 ~~~
 
 打开 `http://127.0.0.1:18014/experiment.html`。默认是 LivePortrait + MuseTalk 融合。上传人物照片、参考录音和对应逐字稿，或者选择本机已有的男女示例，再点击「应用素材并启动链路」。使用 Wav2Lip 或 MuseTalk 时，控制器先生成头像。融合方案会检测正脸，失败时可填写手动裁剪和嘴周区域。切换方案或语音后重新点击启动，控制器会结束上一套服务并加载新组合。

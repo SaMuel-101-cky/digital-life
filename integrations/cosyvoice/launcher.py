@@ -22,7 +22,7 @@ def install_plugin(root, *, realtime=False):
     path = root / "avatars" / "base_avatar.py"
     source = enable_cosyvoice(path.read_text(encoding="utf-8-sig"))
     if realtime:
-        from realtime_chat import guard_playback
+        from realtime.chat import guard_playback
         source = guard_playback(source)
     sys.path.insert(0, str(root))
     import avatars
@@ -39,7 +39,7 @@ def install_plugin(root, *, realtime=False):
         raise
     avatars.base_avatar = module
     if realtime:
-        from realtime_playback import render
+        from realtime.playback import render
         module.BaseAvatar.render = render
     return module
 
@@ -52,6 +52,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="Check registration without loading avatar weights")
     args, options = parser.parse_known_args()
     root = (args.livetalking or args.local_root / "LiveTalking").resolve(strict=True)
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
     os.chdir(root)
     install_plugin(root)
     if args.check:
@@ -76,3 +78,7 @@ def main():
     # Run the upstream __main__ path, including dotenv and multiprocessing setup.
     exec(compile(app.read_text(encoding="utf-8-sig"), str(app), "exec"),
          {"__name__": "__main__", "__file__": str(app)})
+
+
+if __name__ == "__main__":
+    main()

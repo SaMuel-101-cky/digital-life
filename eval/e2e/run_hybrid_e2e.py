@@ -94,10 +94,10 @@ def main():
             return health
 
         try:
-            launch("musetalk", [args.musetalk_python.resolve(), "-B", ROOT / "serve_musetalk_fusion.py",
+            launch("musetalk", [args.musetalk_python.resolve(), "-B", "-m", "integrations.musetalk.server",
                     "--repo", ROOT / "local_models/repos/avatar_animation/MuseTalk", "--port", "9873",
                     "--box", *box, "--mouth", *mouth, "--feather", "0.2", "--ffmpeg", ffmpeg], 9873)
-            launch("liveportrait", [envs / "liveportrait/python.exe", "-B", ROOT / "liveportrait_worker.py",
+            launch("liveportrait", [envs / "liveportrait/python.exe", "-B", "-m", "integrations.liveportrait.worker",
                     "--portrait", portrait, "--port", "9871", "--renderer", "torch", "--eye-lock",
                     "--pose-weight", "0.35", "--fusion-url", "http://127.0.0.1:9873"], 9871)
             wav = args.smoke_audio_dir.resolve() / person / "speech.wav"
@@ -112,7 +112,7 @@ def main():
             if args.smoke_only:
                 results[person] = {"smoke": "passed"}
                 continue
-            launch("cosyvoice", [envs / "cosyvoice/python.exe", "-B", ROOT / "serve_cosyvoice.py",
+            launch("cosyvoice", [envs / "cosyvoice/python.exe", "-B", "-m", "integrations.cosyvoice.server",
                     "--mode", "zero-shot", "--prompt-wav", reference, "--prompt-text-file", transcript], 9881)
             with (folder / "suite.log").open("wb") as log:
                 suite = subprocess.run([str(envs / "livetalking/python.exe"), "-B",
@@ -132,7 +132,7 @@ def main():
             long = next((j for j in summary["jobs"] if j["job"] == "long" and j.get("path")), None)
             if long:
                 review = subprocess.run([str(envs / "livetalking/python.exe"), "-B",
-                    str(ROOT / "experiments_results/review02.py"), long["path"]],
+                    str(ROOT / "eval/tools/make_review_video.py"), long["path"]],
                     cwd=ROOT, env=env, capture_output=True, text=True)
                 (folder / "review.log").write_text(review.stdout + review.stderr, encoding="utf-8")
                 review_file = Path(long["path"]) / "review.mp4"

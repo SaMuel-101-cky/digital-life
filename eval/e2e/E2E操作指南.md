@@ -1,6 +1,6 @@
 # 两阶段选型与七组端到端实验
 
-在项目根目录打开 PowerShell。端到端评估入口是 `eval/e2e/run_e2e.ps1`。原 `eval/run_e2e.ps1` 和 `eval/run_live_e2e_case.ps1` 仍可转发。已有的 `eval/.env` 仍可使用。
+在项目根目录打开 PowerShell。端到端评估入口是 `eval/e2e/run_e2e.ps1`（单轮调试入口是 `eval/e2e/run_live_e2e_case.ps1`）。已有的 `eval/.env` 仍可使用。
 
 ## 汇报与选型
 
@@ -25,10 +25,10 @@
 
     $env:OMP_NUM_THREADS = '4'
     $env:MKL_NUM_THREADS = '4'
-    .\local_models\envs\openvoice\Scripts\python.exe -s .\serve_openvoice.py --check
-    .\local_models\envs\openvoice\Scripts\python.exe -s .\serve_openvoice.py --reference test_assets/tts/reference_seed/reference.wav
+    .\local_models\envs\openvoice\Scripts\python.exe -s -m integrations.openvoice.server --check
+    .\local_models\envs\openvoice\Scripts\python.exe -s -m integrations.openvoice.server --reference test_assets/tts/reference_seed/reference.wav
 
-`--check` 检查文件与模块。启动后在另一个 PowerShell 窗口核对 `Invoke-RestMethod http://127.0.0.1:9883/health` 返回 `ready: true` 和 `mode: openvoice-v2-melo`，再运行 E2E-07。MeloTTS 先合成中文语音，OpenVoice 完成整段音色转换后返回 PCM。LiveTalking 复用 `run_cosyvoice.py` 的 PCM 传输插件，实际模型按 `/health` 和 `suite.json` 识别。
+`--check` 检查文件与模块。启动后在另一个 PowerShell 窗口核对 `Invoke-RestMethod http://127.0.0.1:9883/health` 返回 `ready: true` 和 `mode: openvoice-v2-melo`，再运行 E2E-07。MeloTTS 先合成中文语音，OpenVoice 完成整段音色转换后返回 PCM。LiveTalking 复用 `integrations.cosyvoice.launcher` 的 PCM 传输插件，实际模型按 `/health` 和 `suite.json` 识别。
 
 服务启动后可在第二个窗口预热一次语音合成，再运行 45 秒 Echo 短测。短测使用 batch 4、短句和本机 WebRTC 端口。
 
@@ -55,7 +55,7 @@
 
 CosyVoice 若已运行且空闲，不要重复启动。否则另开终端运行并保持窗口。
 
-    .\local_models\envs\cosyvoice\python.exe .\serve_cosyvoice.py --local-root $PWD
+    .\local_models\envs\cosyvoice\python.exe -B -m integrations.cosyvoice.server --local-root $PWD
 
 在 eval/e2e/e2e_cases.json 修改 common 公共参数或单个编号的同名覆盖项。路径相对项目根目录。改视频模型时同步改 model、avatar 和相关资源。改 TTS 时同步改 tts、tts_server 和参考素材。改实验组合后保留原编号对应关系和实际配置快照。外部视频后端仍可用 launcher 指向兼容的 LiveTalking Python 入口，沿用 WebRTC 路由、事件通道和 CIVAL 请求计时。
 
@@ -63,12 +63,12 @@ CosyVoice 若已运行且空闲，不要重复启动。否则另开终端运行�
 
 三个 PowerShell 窗口都从项目根目录启动。第一窗口保持同一个 CosyVoice 服务运行，使用与 E2E-03 相同的语音服务模式和参考素材。
 
-    .\local_models\envs\cosyvoice\python.exe -B .\serve_cosyvoice.py
+    .\local_models\envs\cosyvoice\python.exe -B -m integrations.cosyvoice.server
 
 第二窗口为本轮选择一个视频 worker。两者使用 `test_assets/video/portrait.png`。EchoMimic V2 默认使用 Acc 权重、512 方形画布、6 步、25 FPS 和仓库内的 01 号预计算半身姿态。更换图像或姿态时在 worker 显式传 `--portrait` 或 `--pose`，并同步改 E2E 配置里的 `portrait`。
 
-    .\local_models\envs\liveportrait\python.exe -B .\liveportrait_worker.py --port 9871 --renderer torch --warmup
-    .\local_models\envs\echomimicv2\python.exe -B .\echomimic_worker.py --port 9872
+    .\local_models\envs\liveportrait\python.exe -B -m integrations.liveportrait.worker --port 9871 --renderer torch --warmup
+    .\local_models\envs\echomimicv2\python.exe -B -m integrations.echomimic.worker --port 9872
 
 第三窗口确认对应服务的 `/health`，再启动 Chat 长测和打断。逐组测试，测完一组后退出对应的视频 worker，再启动下一组。同一套 CosyVoice 可以继续使用。
 
@@ -88,7 +88,7 @@ LivePortrait 和 EchoMimic V2 长测会等一条回复的所有语音段播完�
 
 EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的配置时，退出旧的 9872 worker，再用显式参数启动。`/health` 和 E2E 每轮 `run.json` 的 `video_worker.settings` 会记录分辨率和步数。更换配置后的延迟和盲评应与默认配置分别归档。
 
-    .\local_models\envs\echomimicv2\python.exe -B .\echomimic_worker.py --port 9872 --size 384 --steps 4
+    .\local_models\envs\echomimicv2\python.exe -B -m integrations.echomimic.worker --port 9872 --size 384 --steps 4
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step long
 
 统一脚本保留 60 秒首回复超时。若需要单独确认慢速模型能够完整返回一段视频，使用下面的本地 Echo 联调命令，联调结果记录实际窗口与首回复超时。

@@ -2,12 +2,12 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from realtime_chat import llm_response, segments
+from realtime.chat import llm_response, segments
 
 
 class StreamingTests(unittest.TestCase):
     def test_merged_phrases_keep_lists_and_tail(self):
-        from realtime_chat import phrases
+        from realtime.chat import phrases
         text = "这是一个简短的自我介绍。" + "写故事、写邮件、写剧本、" * 5 + "还能编程！"
         parts = list(phrases(iter(text)))
         self.assertEqual(parts, list(phrases([text])))
@@ -17,7 +17,7 @@ class StreamingTests(unittest.TestCase):
         self.assertEqual(list(phrases(["好的。"])), ["好的。"])
 
     def test_adaptive_playout(self):
-        from realtime_playback import Playout
+        from realtime.playback import Playout
         gate = Playout(900, 25)
         gate.begin(0, 0.16, "one")
         self.assertTrue(gate.waiting(0.33, True, 21, False))
@@ -58,7 +58,7 @@ class StreamingTests(unittest.TestCase):
 
     def test_short_opening_batch_and_unpadded_tail(self):
         from threading import Event
-        from realtime_playback import Packet, infer
+        from realtime.playback import Packet, infer
         import numpy as np
         model = MagicMock()
         model.predict.side_effect = lambda chunks, positions, index: positions
@@ -73,7 +73,7 @@ class StreamingTests(unittest.TestCase):
 
     def test_whisper_windows_match_livetalking(self):
         import torch
-        from realtime_muse import windows
+        from realtime.muse import windows
         states = torch.arange(30 * 5 * 3).reshape(30, 5, 3)
         result = windows(states, 9, 10)
         for i, frame in enumerate(result):
@@ -97,12 +97,12 @@ class StreamingTests(unittest.TestCase):
         self.assertEqual(observed, [25, 25, 25])
 
     def test_gpu_stride_respects_frame_budget(self):
-        from realtime_playback import stride_for
+        from realtime.playback import stride_for
         self.assertEqual([stride_for(t, 4, 25) for t in (0.1, 0.24, 0.4, 2)], [1, 2, 3, 6])
 
     def test_stale_audio_discards_matching_video(self):
         from queue import Queue
-        from realtime_playback import take_current
+        from realtime.playback import take_current
         output = Queue()
         old = SimpleNamespace(userdata=1)
         new = SimpleNamespace(userdata=2)
@@ -115,7 +115,7 @@ class StreamingTests(unittest.TestCase):
         from queue import Queue
         from threading import Event
         import numpy as np
-        from realtime_playback import schedule
+        from realtime.playback import schedule
         stop = Event()
         asr = SimpleNamespace(queue=Queue(), stride_left_size=10, stride_right_size=10)
         avatar = SimpleNamespace(asr=asr, chunk=320, batch_size=4,

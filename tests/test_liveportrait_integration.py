@@ -16,14 +16,14 @@ import wave
 
 class LaunchTests(unittest.TestCase):
     def test_combined_launcher_selects_current_cosyvoice(self):
-        from run_liveportrait import launch_arguments
+        from integrations.liveportrait.launcher import launch_arguments
         argv = launch_arguments(Path("local/LiveTalking"), "cosyvoice", "http://127.0.0.1:9881", ["--listenport", "8012"])
         self.assertIn("cosyvoice", argv)
         self.assertIn("http://127.0.0.1:9881", argv)
         self.assertEqual(argv[-6:], ["--model", "liveportrait", "--fps", "25", "--max_session", "1"])
 
     def test_backend_runs_the_local_avatar_load_path(self):
-        from run_liveportrait import add_backend
+        from integrations.liveportrait.launcher import add_backend
         source = """def main():
     _avatar_modules = {
         'musetalk': 'avatars.musetalk_avatar',
@@ -39,10 +39,10 @@ class LaunchTests(unittest.TestCase):
                      "global_avatars": {}, "load_model": lambda opt: "worker",
                      "load_avatar": lambda name: "portrait"}
         exec(compile(add_backend(source), "fixture", "exec"), namespace)
-        self.assertEqual(namespace["main"](), ("worker", "portrait", "liveportrait_avatar"))
+        self.assertEqual(namespace["main"](), ("worker", "portrait", "integrations.liveportrait.avatar"))
 
     def test_unknown_upstream_layout_is_rejected(self):
-        from run_liveportrait import add_backend
+        from integrations.liveportrait.launcher import add_backend
         with self.assertRaises(RuntimeError):
             add_backend("def main(): pass")
 
@@ -51,7 +51,7 @@ class LaunchTests(unittest.TestCase):
         command, _ = build_server_command(Path("resources"), "liveportrait", "person",
             "cosyvoice", "http://127.0.0.1:9881", 8014, "", "",
             portrait=Path("portrait.png"), worker_port=9873)
-        self.assertTrue(command[2].endswith("run_liveportrait.py"))
+        self.assertEqual(command[2:4], ["-m", "integrations.liveportrait.launcher"])
         self.assertIn("--portrait", command)
         self.assertIn("portrait.png", command)
         self.assertIn("9873", command)
@@ -61,12 +61,12 @@ class LaunchTests(unittest.TestCase):
         from eval.e2e.run_live_e2e_case import build_server_command
         command, _ = build_server_command(Path("resources"), "echomimic_v2", "person",
             "cosyvoice", "http://127.0.0.1:9881", 8014, "", "")
-        self.assertTrue(command[2].endswith("run_liveportrait.py"))
+        self.assertEqual(command[2:4], ["-m", "integrations.liveportrait.launcher"])
         self.assertEqual(command[command.index("--model") + 1], "echomimic_v2")
         self.assertEqual(command[command.index("--worker-port") + 1], "9872")
 
     def test_worker_defaults_keep_resources_in_selected_local_root(self):
-        from liveportrait_worker import resolve_paths
+        from integrations.liveportrait.worker import resolve_paths
         root, portrait, config = resolve_paths(Path("resources"), None, None, None)
         self.assertTrue(root.as_posix().endswith("resources/local_models/repos/avatar_animation/FasterLivePortrait"))
         self.assertTrue(portrait.as_posix().endswith("resources/test_assets/video/portrait.png"))
@@ -74,7 +74,7 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(config.name, "onnx_infer_opset20.yaml")
 
     def test_worker_health_stays_available_while_rendering(self):
-        from avatar_render_service import create_renderer_server, wait_for_idle_renderer
+        from integrations.avatar.render_service import create_renderer_server, wait_for_idle_renderer
 
         audio = BytesIO()
         with wave.open(audio, "wb") as wav:
@@ -132,7 +132,7 @@ class LaunchTests(unittest.TestCase):
 class BufferedPlaybackTests(unittest.TestCase):
     def test_echomimic_prefetches_and_discards_prefetched_video_after_interrupt(self):
         from tests import test_cosyvoice  # Sets the local LiveTalking import path.
-        from liveportrait_avatar import BufferedVideoAvatar
+        from integrations.liveportrait.avatar import BufferedVideoAvatar
         from threading import Lock
 
         avatar = object.__new__(BufferedVideoAvatar)
@@ -162,7 +162,7 @@ class BufferedPlaybackTests(unittest.TestCase):
                 release.wait(5)
             return audio[::2]
 
-        with patch("liveportrait_avatar.render_clip", render):
+        with patch("integrations.liveportrait.avatar.render_clip", render):
             loop = Thread(target=avatar.render, args=(stop,), daemon=True)
             loop.start()
             try:
