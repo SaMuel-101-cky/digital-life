@@ -8,15 +8,15 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [eval/](eval/README.md) | 统一实验入口、计时、WebRTC 客户端、GPU 采样及单模块测评 |
-| [eval/models/](eval/models/README.md) | Excel 01–10 单模块复测和数据归档 |
+| [realtime/](realtime/) | 实时交互交付链路：流式分句、MuseTalk GPU 批推理、音画调度与动作资产准备（见[架构目标](docs/实时数字人交付架构与开发目标.md)） |
+| [workbench/](workbench/) · [start_experiment.ps1](start_experiment.ps1) | LiveTalking 多方案本地实验台控制器与一键启动入口（见[实验台说明](docs/LiveTalking实验台.md)） |
+| [integrations/](integrations/) | 模型适配器与独立本机服务：`cosyvoice`、`openvoice`、`tts`、`musetalk`、`liveportrait`、`echomimic`、`avatar` |
+| [eval/](eval/README.md) | 统一实验入口、计时、WebRTC 客户端、GPU 采样、单模块测评及 `eval/tools/` 辅助分析工具 |
+| [eval/models/](eval/models/README.md) | Excel 01–19 单模块复测和数据归档 |
 | [eval/e2e/e2e_suite.py](eval/e2e/e2e_suite.py) | 合并公共参数和方案配置，安排长测、打断轮次并汇总结果 |
 | [eval/e2e/run_live_e2e_case.py](eval/e2e/run_live_e2e_case.py) | 管理每轮的 LiveTalking 进程、客户端和显存采样 |
 | [eval/e2e/run_live_e2e_client.py](eval/e2e/run_live_e2e_client.py) | 发送请求、关联回复事件、录制音视频并计算延迟 |
-| [integrations/](integrations/) | CosyVoice 适配器、LivePortrait 渲染后端及配置 |
-| [serve_cosyvoice.py](serve_cosyvoice.py) · [serve_openvoice.py](serve_openvoice.py) | 独立语音服务，按方案启动其中之一 |
-| [liveportrait_worker.py](liveportrait_worker.py) · [echomimic_worker.py](echomimic_worker.py) | 为 05、06 分段生成视频，共用 [渲染服务](avatar_render_service.py) |
-| [tests/](tests/) · [docs/](docs/) | 自动化测试、环境部署和集成说明 |
+| [tests/](tests/) · [docs/](docs/) | 自动化测试、环境部署、实时方案说明及历史归档（`docs/archive/`） |
 | `LiveTalking/` · `local_models/` · `test_assets/` | 本地上游源码、环境、权重和输入文件，克隆后需单独准备 |
 | [local_models/setup_tts_envs.ps1](local_models/setup_tts_envs.ps1) | 为补测 TTS 创建独立的 Conda 前缀并安装推理依赖 |
 
@@ -103,7 +103,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Conda activation failed' }
 & (Join-Path $prefix 'python.exe') -c "import torchcodec; print(torchcodec.__version__)"
 ```
 
-权重按上表链接中的上游说明手动准备，模型从显式指定的本地目录加载。补测表里的单模块 `11`–`19` 已接入 [eval/models/run_avatar_suite.py](eval/models/run_avatar_suite.py)（支持 `--cases tts-new` 与 [eval/models/tts_quality.py](eval/models/tts_quality.py) 离线 CER/SIM 计算）；E2E-08 至 18 使用 MuseTalk FP16、关闭情绪识别，可通过 [serve_tts.py](serve_tts.py) 在对应 TTS 环境中启动本地 16 kHz PCM 服务后，使用 `.\eval\e2e\run_e2e.ps1 -CaseId E2E-10 ...` 运行。
+权重按上表链接中的上游说明手动准备，模型从显式指定的本地目录加载。补测表里的单模块 `11`–`19` 已接入 [eval/models/run_avatar_suite.py](eval/models/run_avatar_suite.py)（支持 `--cases tts-new` 与 [eval/models/tts_quality.py](eval/models/tts_quality.py) 离线 CER/SIM 计算）；E2E-08 至 18 使用 MuseTalk FP16、关闭情绪识别，可通过 `python -B -m integrations.tts.server` 在对应 TTS 环境中启动本地 16 kHz PCM 服务后，使用 `.\eval\e2e\run_e2e.ps1 -CaseId E2E-10 ...` 运行。
 
 ## 运行 E2E-03
 
@@ -116,7 +116,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Conda activation failed' }
 **第二步，在窗口 A 启动语音服务并保持运行。** 如果服务已就绪，可跳过启动。
 
 ```powershell
-.\local_models\envs\cosyvoice\python.exe -B .\serve_cosyvoice.py --local-root $PWD
+.\local_models\envs\cosyvoice\python.exe -B -m integrations.cosyvoice.server --local-root $PWD
 ```
 
 **第三步，在窗口 B 确认服务就绪，再发送一句话。** 检查健康状态中 `ready` 为真且 `busy` 为假。脚本会自行启动 LiveTalking 和本机客户端，保持 18014 端口空闲，无需另外打开网页。
@@ -142,7 +142,7 @@ Invoke-RestMethod http://127.0.0.1:9881/health
 
 ```powershell
 # 05 · 窗口 C
-.\local_models\envs\liveportrait\python.exe -B .\liveportrait_worker.py --port 9871 --renderer torch --warmup
+.\local_models\envs\liveportrait\python.exe -B -m integrations.liveportrait.worker --port 9871 --renderer torch --warmup
 # 05 · 窗口 B
 Invoke-RestMethod http://127.0.0.1:9871/health
 .\eval\e2e\run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step long
@@ -150,7 +150,7 @@ Invoke-RestMethod http://127.0.0.1:9871/health
 
 ```powershell
 # 06 · 窗口 C
-.\local_models\envs\echomimicv2\python.exe -B .\echomimic_worker.py --port 9872
+.\local_models\envs\echomimicv2\python.exe -B -m integrations.echomimic.worker --port 9872
 # 06 · 窗口 B
 Invoke-RestMethod http://127.0.0.1:9872/health
 .\eval\e2e\run_e2e.ps1 -CaseId E2E-06 -SelectedTts cosyvoice -Step long
@@ -171,6 +171,6 @@ Invoke-RestMethod http://127.0.0.1:9872/health
 按环境分别运行。第一组依赖本机 LiveTalking，第二组使用包含 FastAPI 的 CosyVoice 环境。单元测试不能代替真实 GPU 和 WebRTC 联调。
 
 ```powershell
-.\local_models\envs\livetalking\python.exe -B -m unittest tests.test_e2e_suite tests.test_e2e_recovery tests.test_avatar_eval tests.test_module_results tests.test_liveportrait_integration tests.test_cosyvoice
-.\local_models\envs\cosyvoice\python.exe -B -m unittest tests.test_cosyvoice_service
+.\local_models\envs\livetalking\python.exe -B -m unittest tests.test_e2e_suite tests.test_e2e_recovery tests.test_avatar_eval tests.test_module_results tests.test_liveportrait_integration tests.test_liveportrait_adapter tests.test_cosyvoice tests.test_musetalk_official tests.test_tts_supplement
+.\local_models\envs\cosyvoice\python.exe -B -m unittest tests.test_cosyvoice_service tests.test_realtime_chat
 ```

@@ -9,7 +9,8 @@
 | apply_patches.py | 五个上游仓库的固定提交检查、补丁预检和安装 |
 | patches/ | LiveTalking/Wav2Lip、LivePortrait、MuseTalk、SadTalker、EchoMimic V2 计时补丁 |
 | [e2e/](e2e/E2E操作指南.md) | 七组长测、打断测评、WebRTC 客户端、情绪分类和 GPU 采样 |
-| [models/](models/README.md) | Excel 01–10 的单模块性能测评和证据归档 |
+| [models/](models/README.md) | Excel 01–19 的单模块性能测评和证据归档 |
+| tools/ | 微基准、口型融合校验、动作对比和回看视频生成等辅助脚本 |
 | e2e/prepare_musetalk_avatar_from_w2l_frames.py | 将已有 Wav2Lip 帧制备成 MuseTalk Avatar |
 | cival_e2e_events.py | 由补丁使用的请求/阶段计时 helper |
 | install_e2e_service_timing.py | 补丁工具的 LiveTalking 单模型兼容入口，不再安装旧 CosyVoice 文件 |
@@ -88,11 +89,11 @@ E2E 输出含 run.json、client_metrics.json、service_events.jsonl、client_eve
 
 显存采样是整张 GPU 的占用，包含其他进程，不是单模型显存；Windows shared 计数器不可用时会注明，不伪造数字。measure_e2e 的 E2E-05/06 只包装用户提供并阻塞至测量完成的请求脚本，不把离线生成后播放算作实时。
 
-之前延期的 CosyVoice 服务异常恢复仍见 [待办](../docs/CosyVoice待办.md)。
+之前延期的 CosyVoice 服务异常恢复仍见 [待办](../docs/archive/CosyVoice待办.md)。
 
 ## 历史迁移记录
 
-[对接记录](../docs/数字人测评对接记录.md) 保留了早期联调问题。复测请以当前配置、启动命令和该批次日志为准。
+[对接记录](../docs/archive/数字人测评对接记录.md) 保留了早期联调问题。复测请以当前配置、启动命令和该批次日志为准。
 
 ## LivePortrait 分段后端
 

@@ -2,7 +2,7 @@
 
 ## 连续播放与 CosyVoice2 调优
 
-`try_chat.py musetalk sun --optimized` 默认合并短句，优先在自然停顿处切分，采用固定 50 个语音 token 的流式分块、6 步 Flow 采样和语音解码 CUDA Graph。首块通常约 1.84 秒，实际长度取决于参考音频和句长。较大分块可能推迟首声。减少采样步数可能影响音色和咬字，请用同一段文本加 `--flow-steps 10` 对照试听。
+`python -B -m realtime.cli musetalk sun --optimized` 默认合并短句，优先在自然停顿处切分，采用固定 50 个语音 token 的流式分块、6 步 Flow 采样和语音解码 CUDA Graph。首块通常约 1.84 秒，实际长度取决于参考音频和句长。较大分块可能推迟首声。减少采样步数可能影响音色和咬字，请用同一段文本加 `--flow-steps 10` 对照试听。
 
 - `--chunk-policy legacy` 复测旧的 25 → 50 → 100 策略，默认恢复 10 步、旧分句和原播放队列，关闭语音图。也可选 `fixed`（25）、`balanced`（25 → 50）或 `steady`（50）。单独比较分块时请显式固定其余参数。
 - `--buffer-ms 900` 限制额外预缓冲。大块默认预留约 320 ms，小块可等至 900 ms，收到句尾可提前释放。设为 0 仅保留原有口型等待。播放中口型迟到时优先保证声音连续。会话结束后检查 `mouth_playback.jsonl` 中同一回答内的 `audio_gaps_s`、`audio_gap_total_s`。它们统计服务端缺少音频的时间，不包含语音本身的停顿和网络抖动。
@@ -11,7 +11,7 @@
 关闭数字人服务后可独立测 TTS。输出目录须为新目录，每组保存 WAV 和逐块到达时间。`reserve` 表示从首块到达起，为避免本次断供需要额外等待的秒数。去掉 `--token-graph` 并更换输出目录可做对照。
 
 ```powershell
-& .\local_models\envs\cosyvoice\python.exe -B eval/e2e/bench_cosy_chunks.py --token-graph --out local_models/tmp/chat/sun-tts-01
+& .\local_models\envs\cosyvoice\python.exe -B eval/tools/bench_cosy_chunks.py --token-graph --out local_models/tmp/chat/sun-tts-01
 ```
 
 ## RTX 4090 首轮复测 · MuseTalk 官方 sun
@@ -31,11 +31,11 @@
 
 ```powershell
 $py = ".\local_models\envs\livetalking\python.exe"
-& $py -B prepare_musetalk.py sun
-& $py -B try_chat.py musetalk sun --optimized --check
+& $py -B -m realtime.prepare_musetalk sun
+& $py -B -m realtime.cli musetalk sun --optimized --check
 $d = "local_models/tmp/chat/sun4090-opt-b4"
 New-Item -ItemType Directory -Force -Path $d | Out-Null
-& $py -B -u try_chat.py musetalk sun --optimized --batch-size 4 --events $d 2>&1 | Tee-Object "$d/server.log"
+& $py -B -u -m realtime.cli musetalk sun --optimized --batch-size 4 --events $d 2>&1 | Tee-Object "$d/server.log"
 ```
 
 首次启动从本地 MuseTalk 的 data/video 和 data/audio 读取同名 MP4 和 WAV。按 25 FPS 提取视频帧，使用 LiveTalking 的 S3FD 检测、Face Parsing 和 VAE 缓存人物。采用官方视频原有动作，使用参考 WAV 前 8 秒生成 16 kHz 单声道音色提示。合成回复时不播放原始音轨。此预处理沿用项目裁剪规则，未套用官方脚本的 bbox_shift。备选素材为 `yongen`，切换时也要将客户端人物 ID 改为 `musetalk_yongen_v1`。
@@ -54,7 +54,7 @@ New-Item -ItemType Directory -Path $out | Out-Null
 Set-Content "$out/prompt.txt" "请只回复这一句话：欢迎你来体验数字人对话测试。" -Encoding utf8
 $env:CIVAL_INTERRUPT_TEXT = "请只回复这一句话：好的，我们换个话题聊聊吧。"
 & $py -B eval/e2e/run_live_e2e_client.py --case E2E-03 --avatar musetalk_sun_v1 --tts cosyvoice --base-url http://127.0.0.1:8010 --duration 40 --min-requests 2 --prompt-file "$out/prompt.txt" --out $out --service-events "$d/service_events.jsonl" --track-tts-segments
-& $py -B eval/e2e/chat_fluency.py $out | Tee-Object "$out/fluency.json"
+& $py -B eval/tools/chat_fluency.py $out | Tee-Object "$out/fluency.json"
 ```
 
 原生对照时先在窗口 A 按 Ctrl+C，两个窗口的 `$d` 均改为 `local_models/tmp/chat/sun4090-base-b4`，启动命令去掉 `--optimized`。完成后可单独尝试优化版 Batch Size 8。开放问答另测，避免把固定短句的结果当成长期对话表现。
@@ -76,9 +76,9 @@ $env:CIVAL_INTERRUPT_TEXT = "请只回复这一句话：好的，我们换个话
 ```powershell
 $py = ".\local_models\envs\livetalking\python.exe"
 $avatar = "musetalk_sun_v1"
-& $py -B eval/e2e/bench_realtime_muse.py $avatar
-& $py -B eval/e2e/bench_realtime_muse.py $avatar --graph
-& $py -B eval/e2e/bench_realtime_muse.py $avatar --channels-last
+& $py -B eval/tools/bench_realtime_muse.py $avatar
+& $py -B eval/tools/bench_realtime_muse.py $avatar --graph
+& $py -B eval/tools/bench_realtime_muse.py $avatar --channels-last
 ```
 
 会话结束后，`mouth_playback.jsonl` 的 `inferred_frames` 统计实际网络输出数量，包含算完时已错过播放时间的帧。`unet_vae_seconds` 统计口型批次总耗时，含设备同步和返回 CPU 的时间。评估用户实际看到的效果时，同时检查 `fresh_frames`、`late_frames` 和录制的视频。
@@ -89,9 +89,9 @@ $avatar = "musetalk_sun_v1"
 
 ```powershell
 $py = ".\local_models\envs\livetalking\python.exe"
-& $py -B prepare_realtime.py p1
-& $py -B try_chat.py realtime p1 --check
-& $py -B try_chat.py realtime p1 --events local_models/tmp/chat/run01
+& $py -B -m realtime.prepare p1
+& $py -B -m realtime.cli realtime p1 --check
+& $py -B -m realtime.cli realtime p1 --events local_models/tmp/chat/run01
 ```
 
 可将 p1 替换成 p2。直接启动时也会自动准备缺少的缓存。单独的 --check 只检查已生成的缓存、素材及应用入口。原有 liveportrait 和 musetalk 模式保留。
@@ -106,7 +106,7 @@ $py = ".\local_models\envs\livetalking\python.exe"
 $py = ".\local_models\envs\livetalking\python.exe"
 $d = "local_models/tmp/chat/run01"
 Set-Content "$d/prompt.txt" "请只说一句约十五个汉字的中文问候，句中不要使用标点。" -Encoding utf8
-$avatar = & $py -B -c "from try_chat import assets; from prepare_realtime import cache_id; print(cache_id('p1', *assets('p1', 'liveportrait')[:2]))" | Select-Object -Last 1
+$avatar = & $py -B -c "from realtime.cli import assets; from realtime.prepare import cache_id; print(cache_id('p1', *assets('p1', 'liveportrait')[:2]))" | Select-Object -Last 1
 & $py -B eval/e2e/run_live_e2e_client.py --case E2E-03 --avatar $avatar --tts cosyvoice --base-url http://127.0.0.1:8010 --min-requests 2 --duration 28 --prompt-file "$d/prompt.txt" --out $d
 ```
 

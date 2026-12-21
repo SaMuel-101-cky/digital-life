@@ -23,7 +23,7 @@
 
 ~~~powershell
 $localRoot = 'D:\staff_cky\digital-life'
-& "$localRoot/local_models/envs/cosyvoice/python.exe" -B ./serve_cosyvoice.py --local-root $localRoot
+& "$localRoot/local_models/envs/cosyvoice/python.exe" -B -m integrations.cosyvoice.server --local-root $localRoot
 ~~~
 
 服务监听 `127.0.0.1:9881`。`GET /health` 返回模型就绪、忙闲状态及音频格式。CLI 可覆盖 `--cosyvoice-root`、`--model-dir`、`--wetext-dir`、`--prompt-wav`、`--host`、`--port`。默认 FP32，可用 `--fp16` 另做验证。
@@ -31,15 +31,15 @@ $localRoot = 'D:\staff_cky\digital-life'
 默认 instruct2 复用同事的中文表达指令；可用 `--instruct-text` 覆盖，指令保留模型要求的 `<|endofprompt|>` 分隔符。零样本模式使用参考声音与准确逐字稿：
 
 ~~~powershell
-& "$localRoot/local_models/envs/cosyvoice/python.exe" -B ./serve_cosyvoice.py --local-root $localRoot --mode zero-shot --prompt-wav "$localRoot/test_assets/tts/reference_seed/reference.wav" --prompt-text-file "$localRoot/test_assets/tts/reference_seed/transcript.txt"
+& "$localRoot/local_models/envs/cosyvoice/python.exe" -B -m integrations.cosyvoice.server --local-root $localRoot --mode zero-shot --prompt-wav "$localRoot/test_assets/tts/reference_seed/reference.wav" --prompt-text-file "$localRoot/test_assets/tts/reference_seed/transcript.txt"
 ~~~
 
 第二个窗口先检查注册，再启动 LiveTalking：
 
 ~~~powershell
 $localRoot = 'D:\staff_cky\digital-life'
-& "$localRoot/local_models/envs/livetalking/python.exe" -B ./run_cosyvoice.py --local-root $localRoot --check
-& "$localRoot/local_models/envs/livetalking/python.exe" -B ./run_cosyvoice.py --local-root $localRoot --tts-server http://127.0.0.1:9881 --transport webrtc --model wav2lip --avatar_id wav2lip256_avatar1 --max_session 1 --listenport 8013
+& "$localRoot/local_models/envs/livetalking/python.exe" -B -m integrations.cosyvoice.launcher --local-root $localRoot --check
+& "$localRoot/local_models/envs/livetalking/python.exe" -B -m integrations.cosyvoice.launcher --local-root $localRoot --tts-server http://127.0.0.1:9881 --transport webrtc --model wav2lip --avatar_id wav2lip256_avatar1 --max_session 1 --listenport 8013
 ~~~
 
 打开 `http://127.0.0.1:8013/index.html`，连接后先发 Echo 文本。Chat 另外依赖本机 LLM 配置。直接运行上游 `app.py --tts cosyvoice` 不会加载此插件，需使用本仓库入口。

@@ -12,13 +12,13 @@ LivePortrait 使用 JoyVASA 生成姿态和眉眼动作，嘴部表情点固定�
 $root = (Get-Location).Path
 $musePython = 'E:\conda_envs\musetalk\python.exe'
 $ffmpeg = (Get-Command ffmpeg.exe).Source
-& $musePython -B .\serve_musetalk_fusion.py --repo "$root\local_models\repos\avatar_animation\MuseTalk" --port 9873 --box 94 83 220 215 --mouth 157 174 43 29 --feather 0.2 --ffmpeg $ffmpeg
+& $musePython -B -m integrations.musetalk.server --repo "$root\local_models\repos\avatar_animation\MuseTalk" --port 9873 --box 94 83 220 215 --mouth 157 174 43 29 --feather 0.2 --ffmpeg $ffmpeg
 ~~~
 
 另开终端启动 LivePortrait。将肖像路径替换为实际文件。
 
 ~~~powershell
-& .\local_models\envs\liveportrait\python.exe -B .\liveportrait_worker.py --portrait $portrait --port 9871 --renderer torch --eye-lock --pose-weight 0.35 --fusion-url http://127.0.0.1:9873
+& .\local_models\envs\liveportrait\python.exe -B -m integrations.liveportrait.worker --portrait $portrait --port 9871 --renderer torch --eye-lock --pose-weight 0.35 --fusion-url http://127.0.0.1:9873
 ~~~
 
 坐标 `--box` 为初始脸部裁剪框的左、上、右、下。 `--mouth` 为嘴周椭圆的中心坐标和水平、垂直半径，单位为输入视频像素。当前使用上半脸光流估计逐帧变换。眼部锁定会抑制自然眨眼。
@@ -33,4 +33,4 @@ $ffmpeg = (Get-Command ffmpeg.exe).Source
 
 配置文件名为 `P1_e2e05_config.json` 和 `P2_e2e05_config.json`。冒烟音频目录下需有 `P1/speech.wav` 和 `P2/speech.wav`。脚本内的几何坐标针对本次两份素材，使用其他人物时需调整。默认执行长测和五轮打断测试，`--smoke-only` 仅验证本地渲染服务。
 
-短片验证工具位于 `eval/e2e/validate_liveportrait_musetalk.py` 和 `eval/e2e/render_neutral_lips.py`。测试记录、肖像、参考录音及模型权重保留在本地。
+短片验证工具位于 `eval/tools/validate_liveportrait_musetalk.py` 和 `eval/tools/render_neutral_lips.py`。测试记录、肖像、参考录音及模型权重保留在本地。

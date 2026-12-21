@@ -1,6 +1,6 @@
 # LiveTalking + CosyVoice + FasterLivePortrait/JoyVASA
 
-本地 LivePortrait-adapter 的提交已合并到总整合分支，保留原适配器、worker 和时间轴逻辑。run_liveportrait.py 现在可以注册本仓库的 CosyVoice 插件，并与 eval 的 E2E-05 入口共用。
+本地 LivePortrait-adapter 的提交已合并到总整合分支，保留原适配器、worker 和时间轴逻辑。`integrations.liveportrait.launcher` 现在可以注册本仓库的 CosyVoice 插件，并与 eval 的 E2E-05 入口共用。
 
 这是单会话、单张人像的分段生成后端：收集 16kHz PCM，JoyVASA 生成运动，FasterLivePortrait 渲染，LiveTalking 按 25 FPS 播放原音频与对应视频。每段最长 12 秒；生成期间显示静态人像。首帧等待包含整段推理和编码。它不保证实时逐帧生成，性能由实际测评确认。打断会清理待播段，已交给 WebRTC 的帧可能短暂播放，worker 当前任务自然结束。
 
@@ -21,18 +21,18 @@
 
 在总整合仓库目录打开 PowerShell。
 
-窗口一启动 CosyVoice，详见 [CosyVoice 说明](docs/CosyVoice整合.md)：
+窗口一启动 CosyVoice，详见 [CosyVoice 说明](CosyVoice整合.md)：
 
 ~~~powershell
 $localRoot = (Get-Location).Path
-& "$localRoot/local_models/envs/cosyvoice/python.exe" -B ./serve_cosyvoice.py --local-root $localRoot
+& "$localRoot/local_models/envs/cosyvoice/python.exe" -B -m integrations.cosyvoice.server --local-root $localRoot
 ~~~
 
 窗口二用 FasterLivePortrait 的独立 Python 环境启动 worker。本机使用 `local_models/envs/liveportrait`。
 
 ~~~powershell
 $localRoot = (Get-Location).Path
-& "$localRoot/local_models/envs/liveportrait/python.exe" -B ./liveportrait_worker.py --local-root $localRoot --port 9871 --renderer torch --warmup
+& "$localRoot/local_models/envs/liveportrait/python.exe" -B -m integrations.liveportrait.worker --local-root $localRoot --port 9871 --renderer torch --warmup
 ~~~
 
 `--renderer torch` 用 LivePortrait 原生 PyTorch CUDA 模型生成图像，沿用 FasterLivePortrait 的人像预处理、JoyVASA 音频驱动和贴回流程。省略参数或指定 `--renderer config` 即采用当前 YAML 配置的渲染后端。`/health` 与 E2E 每轮 `run.json` 的 `video_worker.renderer` 会记录实际后端。
@@ -41,7 +41,7 @@ $localRoot = (Get-Location).Path
 
 ~~~powershell
 $localRoot = (Get-Location).Path
-& "$localRoot/local_models/envs/livetalking/python.exe" -B ./run_liveportrait.py --local-root $localRoot --tts cosyvoice --tts-server http://127.0.0.1:9881 --worker-port 9871 --transport webrtc --avatar_id liveportrait --listenport 8012
+& "$localRoot/local_models/envs/livetalking/python.exe" -B -m integrations.liveportrait.launcher --local-root $localRoot --tts cosyvoice --tts-server http://127.0.0.1:9881 --worker-port 9871 --transport webrtc --avatar_id liveportrait --listenport 8012
 ~~~
 
 打开 http://127.0.0.1:8012/index.html 后连接，可用 Echo 文字或上传 WAV。选择其他 TTS 时仍可传 --tts edgetts 或 --tts gpt-sovits，TTS 参数沿用 LiveTalking 配置。启动器固定模型 liveportrait、25 FPS、单会话，不接受其他值覆盖这一原型约定。Chat 另外依赖本机 LLM 设置。
@@ -66,4 +66,4 @@ python -c "import onnx; from onnx import version_converter; model=version_conver
 ./eval/e2e/run_e2e.ps1 -CaseId E2E-05 -SelectedTts cosyvoice -Step both
 ~~~
 
-使用评测脚本时，由脚本启动 LiveTalking，CosyVoice 和 worker 在各自窗口保持运行。客户端单次等待首回复上限 60 秒，同时受整场时长限制。视频结果和 EchoMimic V2 启动方式见 [E2E 操作指南](eval/e2e/E2E操作指南.md)。
+使用评测脚本时，由脚本启动 LiveTalking，CosyVoice 和 worker 在各自窗口保持运行。客户端单次等待首回复上限 60 秒，同时受整场时长限制。视频结果和 EchoMimic V2 启动方式见 [E2E 操作指南](../eval/e2e/E2E操作指南.md)。
