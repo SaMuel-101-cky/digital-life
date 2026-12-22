@@ -98,6 +98,7 @@ def main():
     parser.add_argument("--ref-text-file", type=Path)
     parser.add_argument("--ref-file", default="")
     parser.add_argument("--prompt-file", type=Path)
+    parser.add_argument("--dataset", type=Path, help="Run the performance dataset protocol")
     parser.add_argument("--portrait", type=Path)
     parser.add_argument("--worker-port", type=int)
     parser.add_argument("--mode", choices=("chat", "echo"), default="chat")
@@ -213,7 +214,8 @@ def main():
                 if server.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError("LiveTalking not ready; see server logs")
                 time.sleep(0.5)
-            client = [command[0], "-u", str(HERE / "run_live_e2e_client.py"), "--case", args.case,
+            client_script = "run_dataset_e2e_client.py" if args.dataset else "run_live_e2e_client.py"
+            client = [command[0], "-u", str(HERE / client_script), "--case", args.case,
                       "--avatar", args.avatar, "--tts", args.tts, "--base-url", f"http://127.0.0.1:{args.port}",
                       "--duration", str(args.duration), "--mode", args.mode, "--min-requests", str(args.min_requests),
                       "--reply-timeout", str(args.reply_timeout),
@@ -222,6 +224,8 @@ def main():
                 client.append("--track-tts-segments")
             if args.prompt_file:
                 client += ["--prompt-file", str(args.prompt_file.resolve())]
+            if args.dataset:
+                client += ["--dataset", str(args.dataset.resolve())]
             if args.skip_interruption:
                 client.append("--skip-interruption")
             if args.single_request:

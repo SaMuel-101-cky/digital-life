@@ -230,8 +230,8 @@ class Capture:
         if ready.strip() != b"ready":
             raise RuntimeError("Emotion worker startup failed, see client.log")
 
-    async def post_chat(self, base_url, session, rid, interrupt=False):
-        text = (os.getenv("CIVAL_INTERRUPT_TEXT") or PROMPT) if interrupt else PROMPT
+    async def post_chat(self, base_url, session, rid, interrupt=False, text_override=None):
+        text = text_override if text_override is not None else ((os.getenv("CIVAL_INTERRUPT_TEXT") or PROMPT) if interrupt else PROMPT)
         if self.emotion:
             if interrupt:
                 async with session.post(base_url + "/interrupt_talk", json={"sessionid":self.session_id}) as res:

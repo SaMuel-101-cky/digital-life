@@ -1,5 +1,16 @@
 # 两阶段选型与七组端到端实验
 
+## 男女素材性能测试
+
+E2E-08、10、11、13、14 共用 `test_assets/e2e_testset/performance_testset.json`。默认每个短问题运行 2 次，长问题运行 3 次，打断运行 3 次。每组模型、音色和模式共 12 次正式测试，另有 1 次预热。全部组合共 240 次正式测试。
+
+在项目根目录运行以下命令。Chat 使用本机 LLM 配置，Echo 直接播报固定正文。P1 为男性素材，P2 为女性素材。
+
+    python -B eval/e2e/run_supplement_dataset.py
+    python -B eval/e2e/run_supplement_dataset.py --case E2E-08 --voice p1 --mode echo
+
+可用 `--dataset-case PERF-SHORT-01` 选择问题，或用 `--repeats 1` 覆盖重复次数。结果保存在 `local_models/results/e2e-man-woman-dataset`。
+
 在项目根目录打开 PowerShell。端到端评估入口是 `eval/e2e/run_e2e.ps1`（单轮调试入口是 `eval/e2e/run_live_e2e_case.ps1`）。已有的 `eval/.env` 仍可使用。
 
 ## 汇报与选型

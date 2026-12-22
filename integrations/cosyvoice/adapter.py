@@ -5,6 +5,7 @@ import os
 from http.client import HTTPException
 from threading import Event
 from time import perf_counter
+from uuid import uuid4
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -68,6 +69,17 @@ class CosyVoiceTTS(BaseTTS):
         self._cancel = Event()
         self.interrupted_at = 0.0
 
+    def put_msg_txt(self, msg, datainfo=None):
+        info = datainfo or {}
+        if not msg.strip() or not info.get("request_id") or not os.environ.get("CIVAL_E2E_RUN_DIR"):
+            return super().put_msg_txt(msg, info)
+        from eval.cival_e2e_events import record_stage
+
+        segment = dict(info, tts_segment_id=uuid4().hex)
+        now = perf_counter()
+        record_stage("tts_segment_queued", segment.get("_cival_request_started_perf", now), now, segment)
+        return super().put_msg_txt(msg, segment)
+
     def stale(self, metadata):
         return (metadata or {}).get("_cival_request_started_perf", float("inf")) < self.interrupted_at
 
@@ -98,7 +110,7 @@ class CosyVoiceTTS(BaseTTS):
         sent = False
         failed = False
         try:
-            response = open_when_available(request, cancel)
+            response = open_when_available(request, cancel, budget=float(os.getenv("CIVAL_TTS_BUSY_RETRY_S", "10")))
             if response is None:
                 return
             with response:
