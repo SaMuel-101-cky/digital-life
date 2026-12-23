@@ -130,7 +130,7 @@ def main(argv=None) -> int:
     parser.add_argument("--portrait", type=Path)
     parser.add_argument("--data-root", type=Path)
     parser.add_argument("--cfg-pkl", type=Path)
-    parser.add_argument("--port", type=int, default=9874)
+    parser.add_argument("--port", type=int, default=9875)
     parser.add_argument("--max-seconds", type=int, default=12)
     parser.add_argument("--sampling-timesteps", type=int)
     parser.add_argument("--online-mode", action="store_true")

@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)][string]$CaseId,
-    [Parameter(Mandatory)][ValidateSet('wav2lip','musetalk','liveportrait','echomimic_v2','flashhead_lite','ditto')][string]$Model,
+    [Parameter(Mandatory)][ValidateSet('wav2lip','musetalk','liveportrait','echomimic_v2','flashhead_lite','flashhead_pro','ditto')][string]$Model,
     [Parameter(Mandatory)][string]$Avatar,
     [Parameter(Mandatory)][ValidateSet('cosyvoice','edgetts','gpt-sovits','openvoice','cosyvoice3','cosyvoice3-rl','qwen3-tts-0.6b','dots-tts','voxcpm2','moss-tts-nano','qwen3-tts-1.7b','moss-tts-realtime','zonos3-mini')][string]$Tts,
     [string]$LocalRoot = (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent),

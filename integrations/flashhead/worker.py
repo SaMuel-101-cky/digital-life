@@ -161,7 +161,7 @@ def main(argv=None) -> int:
     parser.add_argument("--ckpt-dir", type=Path)
     parser.add_argument("--wav2vec-dir", type=Path)
     parser.add_argument("--model-type", choices=("lite", "pro"), default="lite")
-    parser.add_argument("--port", type=int, default=9873)
+    parser.add_argument("--port", type=int, default=None, help="Port to bind (default: 9873 for lite, 9874 for pro)")
     parser.add_argument("--max-seconds", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--use-face-crop", action="store_true")
@@ -176,6 +176,7 @@ def main(argv=None) -> int:
         args.local_root, args.portrait, args.ckpt_dir, args.wav2vec_dir
     )
     model_name = "flashhead_lite" if args.model_type == "lite" else "flashhead_pro"
+    port = args.port if args.port is not None else (9873 if args.model_type == "lite" else 9874)
     if not checkout.is_dir():
         parser.error(f"Missing checkout: {checkout}")
     if not portrait.is_file():
@@ -195,7 +196,7 @@ def main(argv=None) -> int:
                     "ckpt_dir": str(ckpt_dir),
                     "wav2vec_dir": str(wav2vec_dir),
                     "model_type": args.model_type,
-                    "port": args.port,
+                    "port": port,
                     "weights_loaded": False,
                 },
                 ensure_ascii=False,
@@ -220,7 +221,7 @@ def main(argv=None) -> int:
                 raise RuntimeError("SoulX-FlashHead warm-up returned an empty clip")
 
     serve_renderer(
-        args.port,
+        port,
         model_name,
         portrait,
         args.max_seconds,

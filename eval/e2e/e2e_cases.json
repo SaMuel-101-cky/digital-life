@@ -145,10 +145,19 @@
     "emotion": "off"
   },
   "E2E-20": {
+    "model": "flashhead_pro",
+    "avatar": "flashhead_pro",
+    "portrait": "test_assets/video/portrait.png",
+    "worker_port": 9874,
+    "tts": "cosyvoice3",
+    "tts_server": "http://127.0.0.1:9891",
+    "emotion": "off"
+  },
+  "E2E-21": {
     "model": "ditto",
     "avatar": "ditto",
     "portrait": "test_assets/video/portrait.png",
-    "worker_port": 9874,
+    "worker_port": 9875,
     "tts": "cosyvoice3",
     "tts_server": "http://127.0.0.1:9891",
     "emotion": "off"

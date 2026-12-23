@@ -38,7 +38,7 @@ def load_avatar(avatar_id):
         raise ValueError(f"Could not decode portrait: {path}")
     height, width = image.shape[:2]
     model = os.environ["AVATAR_WORKER_MODEL"]
-    if model == "flashhead_lite":
+    if model in ("flashhead_lite", "flashhead_pro"):
         side = min(height, width)
         top = (height - side) // 2
         left = (width - side) // 2
@@ -90,6 +90,7 @@ def render_clip(url, chunks, size):
 @register("avatar", "liveportrait")
 @register("avatar", "echomimic_v2")
 @register("avatar", "flashhead_lite")
+@register("avatar", "flashhead_pro")
 @register("avatar", "ditto")
 class BufferedVideoAvatar(BaseAvatar):
     def __init__(self, opt, model, avatar):
@@ -170,7 +171,7 @@ class BufferedVideoAvatar(BaseAvatar):
         processor = Thread(target=self.process_frames, args=(quit_event,))
         processor.start()
         executor = ThreadPoolExecutor(max_workers=1)
-        prefetch = self.opt.model in ("echomimic_v2", "flashhead_lite", "ditto")
+        prefetch = self.opt.model in ("echomimic_v2", "flashhead_lite", "flashhead_pro", "ditto")
         future = None
         clip_generation = None
         render_started = None

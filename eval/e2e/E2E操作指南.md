@@ -64,7 +64,8 @@ E2E-08、10、11、13、14 共用 `test_assets/e2e_testset/performance_testset.j
 | E2E-05 | FasterLivePortrait / JoyVASA + 优选 TTS | 优选语音服务和 9871 视频 worker |
 | E2E-06 | EchoMimic V2 Acc + 优选 TTS | 优选语音服务和 9872 视频 worker |
 | E2E-19 | SoulX-FlashHead Lite + CosyVoice3 常规版 | 9891 语音服务和 9873 视频 worker（无情绪） |
-| E2E-20 | Ditto-TalkingHead + CosyVoice3 常规版 | 9891 语音服务和 9874 视频 worker（无情绪） |
+| E2E-20 | SoulX-FlashHead Pro + CosyVoice3 常规版 | 9891 语音服务和 9874 视频 worker（无情绪） |
+| E2E-21 | Ditto-TalkingHead + CosyVoice3 常规版 | 9891 语音服务和 9875 视频 worker（无情绪） |
 
 CosyVoice 若已运行且空闲，不要重复启动。否则另开终端运行并保持窗口。
 
@@ -108,7 +109,7 @@ EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的
 
     .\eval\e2e\run_live_e2e_case.ps1 -CaseId E2E-05 -Model liveportrait -Avatar liveportrait -Tts cosyvoice -TtsServer http://127.0.0.1:9881 -Mode echo -DurationSeconds 95 -ReplyTimeoutSeconds 90 -MinRequests 1 -SingleRequest -PromptFile .\eval\e2e\prompts\echo_smoke.txt
 
-## 用 CosyVoice3 常规版测 SoulX-FlashHead Lite（E2E-19）与 Ditto（E2E-20）
+## 用 CosyVoice3 常规版测 SoulX-FlashHead（E2E-19/20）与 Ditto（E2E-21）
 
 三个 PowerShell 窗口均从项目根目录启动。窗口 A 启动 Fun-CosyVoice3-0.5B-2512 常规版语音服务（默认端口 9891）：
 
@@ -116,10 +117,12 @@ EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的
 
 窗口 B 按本轮测试模型启动对应视频 worker（逐组运行，测完退出后再启下一组，避免显存叠加）：
 
-    # E2E-19 · SoulX-FlashHead Lite（端口 9873）
-    .\local_models\envs\flashhead\python.exe -B -m integrations.flashhead.worker --port 9873 --model-type lite --warmup
-    # E2E-20 · Ditto-TalkingHead（端口 9874，默认自动使用本机 ditto_trt_4090 或回退 ditto_pytorch）
-    .\local_models\envs\ditto\python.exe -B -m integrations.ditto.worker --port 9874 --warmup
+    # E2E-19 · SoulX-FlashHead Lite（默认端口 9873）
+    .\local_models\envs\flashhead\python.exe -B -m integrations.flashhead.worker --model-type lite --warmup
+    # E2E-20 · SoulX-FlashHead Pro（默认端口 9874）
+    .\local_models\envs\flashhead\python.exe -B -m integrations.flashhead.worker --model-type pro --warmup
+    # E2E-21 · Ditto-TalkingHead（默认端口 9875，默认自动使用本机 ditto_trt_4090 或回退 ditto_pytorch）
+    .\local_models\envs\ditto\python.exe -B -m integrations.ditto.worker --warmup
 
 窗口 C 检查 `/health` 后运行预览或正式测评（可先用 `-Mode echo -Step long` 做连通性验证，再跑 `-Mode chat -Step both`）：
 
@@ -127,9 +130,11 @@ EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的
     Invoke-RestMethod http://127.0.0.1:9873/health
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode chat -Step both -DryRun
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode chat -Step both
-    # 切换至 E2E-20 时，先停掉 9873 再启动 9874：
+    # 切换至 E2E-20（Pro）或 E2E-21（Ditto）时，先停掉前一个视频 worker 再启对应端口：
     Invoke-RestMethod http://127.0.0.1:9874/health
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-20 -Mode chat -Step both
+    Invoke-RestMethod http://127.0.0.1:9875/health
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-21 -Mode chat -Step both
 
 ## 每次实验
 

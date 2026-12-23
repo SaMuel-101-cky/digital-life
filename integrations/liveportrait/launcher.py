@@ -10,7 +10,8 @@ DEFAULT_WORKER_PORTS = {
     "liveportrait": 9871,
     "echomimic_v2": 9872,
     "flashhead_lite": 9873,
-    "ditto": 9874,
+    "flashhead_pro": 9874,
+    "ditto": 9875,
 }
 
 def add_backend(source, model="liveportrait"):

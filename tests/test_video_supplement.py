@@ -1,4 +1,4 @@
-"""Unit tests for new video single-module benchmarks (20..23) and E2E-19/E2E-20."""
+"""Unit tests for new video single-module benchmarks (20..23) and E2E-19..21."""
 from __future__ import annotations
 
 import json
@@ -86,9 +86,11 @@ class NewVideoSingleModuleTests(unittest.TestCase):
 class NewVideoWorkerAndE2ETests(unittest.TestCase):
     def test_worker_default_paths_and_ports(self):
         self.assertEqual(DEFAULT_WORKER_PORTS["flashhead_lite"], 9873)
-        self.assertEqual(DEFAULT_WORKER_PORTS["ditto"], 9874)
+        self.assertEqual(DEFAULT_WORKER_PORTS["flashhead_pro"], 9874)
+        self.assertEqual(DEFAULT_WORKER_PORTS["ditto"], 9875)
         self.assertEqual(VIDEO_WORKERS["flashhead_lite"], 9873)
-        self.assertEqual(VIDEO_WORKERS["ditto"], 9874)
+        self.assertEqual(VIDEO_WORKERS["flashhead_pro"], 9874)
+        self.assertEqual(VIDEO_WORKERS["ditto"], 9875)
 
         checkout, portrait, ckpt, w2v = flashhead_resolve_paths(Path("resources"), None, None, None)
         self.assertTrue(checkout.as_posix().endswith("resources/local_models/repos/avatar_animation/SoulX-FlashHead"))
@@ -104,14 +106,16 @@ class NewVideoWorkerAndE2ETests(unittest.TestCase):
         self.assertTrue(d_root.as_posix().endswith("checkpoints/ditto_pytorch"))
         self.assertTrue(d_cfg.as_posix().endswith("v0.4_hubert_cfg_pytorch.pkl"))
 
-    def test_e2e_19_and_20_plan_and_routing(self):
+    def test_e2e_19_to_21_plan_and_routing(self):
         self.assertIn("E2E-19", E2E_CASES)
         self.assertIn("E2E-20", E2E_CASES)
+        self.assertIn("E2E-21", E2E_CASES)
         config = json.loads((E2E_HERE / "e2e_cases.json").read_text(encoding="utf-8-sig"))
 
         expected = {
             "E2E-19": ("flashhead_lite", 9873),
-            "E2E-20": ("ditto", 9874),
+            "E2E-20": ("flashhead_pro", 9874),
+            "E2E-21": ("ditto", 9875),
         }
         for case, (model, worker_port) in expected.items():
             c, jobs = plan(case, config, "chat", "both", 2)
@@ -145,6 +149,7 @@ class NewVideoWorkerAndE2ETests(unittest.TestCase):
 
         registered = registry.list_plugins("avatar")["avatar"]
         self.assertIn("flashhead_lite", registered)
+        self.assertIn("flashhead_pro", registered)
         self.assertIn("ditto", registered)
 
         source = """def main():
@@ -157,7 +162,7 @@ class NewVideoWorkerAndE2ETests(unittest.TestCase):
         model = 'other'
     return model, _avatar_modules
 """
-        for model in ("flashhead_lite", "ditto"):
+        for model in ("flashhead_lite", "flashhead_pro", "ditto"):
             patched = add_backend(source, model)
             self.assertIn(f"{model!r}: 'integrations.liveportrait.avatar'", patched)
             self.assertIn(f"if opt.model == {model!r}:", patched)
@@ -169,9 +174,10 @@ class NewVideoWorkerAndE2ETests(unittest.TestCase):
             prev = {k: os.environ.get(k) for k in ("AVATAR_WORKER_PORTRAIT", "AVATAR_WORKER_MODEL")}
             try:
                 os.environ["AVATAR_WORKER_PORTRAIT"] = str(img_path)
-                os.environ["AVATAR_WORKER_MODEL"] = "flashhead_lite"
-                loaded_fh = avatar_mod.load_avatar("flashhead_lite")
-                self.assertEqual(loaded_fh.shape[:2], (512, 512))
+                for fh_model in ("flashhead_lite", "flashhead_pro"):
+                    os.environ["AVATAR_WORKER_MODEL"] = fh_model
+                    loaded_fh = avatar_mod.load_avatar(fh_model)
+                    self.assertEqual(loaded_fh.shape[:2], (512, 512))
 
                 os.environ["AVATAR_WORKER_MODEL"] = "ditto"
                 loaded_ditto = avatar_mod.load_avatar("ditto")
@@ -182,6 +188,29 @@ class NewVideoWorkerAndE2ETests(unittest.TestCase):
                         os.environ.pop(k, None)
                     else:
                         os.environ[k] = v
+
+
+class WorkbenchIntegrationTests(unittest.TestCase):
+    def test_workbench_registers_e2e_19_to_21_and_matches_frontend(self):
+        from workbench import app as wb
+
+        self.assertEqual(wb.CONTROLLER_VERSION, 6)
+        self.assertEqual(wb.PRESETS["E2E-19"], ("flashhead_lite", "cosyvoice3"))
+        self.assertEqual(wb.PRESETS["E2E-20"], ("flashhead_pro", "cosyvoice3"))
+        self.assertEqual(wb.PRESETS["E2E-21"], ("ditto", "cosyvoice3"))
+        for model in ("flashhead_lite", "flashhead_pro", "ditto"):
+            self.assertIn(model, wb.VIDEO_MODELS)
+        self.assertIn("cosyvoice3", wb.TTS_MODELS)
+        self.assertIn("cosyvoice3", wb.STAGE_LABELS)
+
+        html = (wb.WEB / "experiment.html").read_text(encoding="utf-8")
+        js = (wb.WEB / "experiment.js").read_text(encoding="utf-8")
+        self.assertIn("experiment.js?v=6", html)
+        self.assertIn("EXPECTED_CONTROLLER_VERSION = 6", js)
+        for token in ('value="flashhead_lite"', 'value="flashhead_pro"', 'value="ditto"', 'value="cosyvoice3"'):
+            self.assertIn(token, html)
+        for token in ('id: "E2E-19"', 'id: "E2E-20"', 'id: "E2E-21"', "cosyvoice3:"):
+            self.assertIn(token, js)
 
 
 if __name__ == "__main__":

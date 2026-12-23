@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [ValidateSet('realtime','fusion','E2E-01','E2E-02','E2E-03','E2E-04','E2E-05','E2E-06','E2E-07')]
+    [ValidateSet('realtime','fusion','E2E-01','E2E-02','E2E-03','E2E-04','E2E-05','E2E-06','E2E-07','E2E-19','E2E-20','E2E-21')]
     [string]$Preset = 'realtime',
     [ValidateSet('P1','P2')][string]$Demo = 'P1',
     [ValidateRange(1024,65535)][int]$Port = 18014,
@@ -8,7 +8,7 @@ param(
     [string]$Reference,
     [string]$TranscriptFile,
     [string]$Geometry,
-    [ValidateSet('cosyvoice','gpt-sovits','openvoice','edgetts')][string]$Tts,
+    [ValidateSet('cosyvoice','cosyvoice3','gpt-sovits','openvoice','edgetts')][string]$Tts,
     [string]$Ffmpeg,
     [string]$MuseTalkPython,
     [string]$RealtimeWorktree,
@@ -23,7 +23,7 @@ $root = $PSScriptRoot
 $python = Join-Path $root 'local_models\envs\livetalking\python.exe'
 $entry = Join-Path $root 'workbench\app.py'
 $origin = "http://127.0.0.1:$Port"
-$page = "$origin/experiment.html?v=5"
+$page = "$origin/experiment.html?v=6"
 $logFolder = Join-Path $root 'outputs\experiment_launcher'
 $hasCustom = [bool]($Photo -or $Reference -or $TranscriptFile)
 $explicitLaunch = $AutoStart -or $PSBoundParameters.ContainsKey('Preset') -or $hasCustom -or
@@ -102,7 +102,7 @@ if ($CheckOnly) {
     return
 }
 
-if ($state -and $state.controller_version -ne 5) {
+if ($state -and $state.controller_version -ne 6) {
     Write-Host "检测到端口 $Port 正在运行旧版控制器，正在重启为新版控制器..."
     try {
         if ($state.phase -eq 'ready') {

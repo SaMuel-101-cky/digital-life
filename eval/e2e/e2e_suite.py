@@ -1,4 +1,4 @@
-"""Excel E2E-01..20 repeatable local experiments."""
+"""Excel E2E-01..21 repeatable local experiments."""
 import argparse
 import csv
 from statistics import mean
@@ -12,8 +12,8 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-E2E_CASES = tuple(f"E2E-{i:02d}" for i in range(1, 21))
-VIDEO_SUPPLEMENT_CASES = ("E2E-19", "E2E-20")
+E2E_CASES = tuple(f"E2E-{i:02d}" for i in range(1, 22))
+VIDEO_SUPPLEMENT_CASES = ("E2E-19", "E2E-20", "E2E-21")
 
 
 def workbook_tts(path):

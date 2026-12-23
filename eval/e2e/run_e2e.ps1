@@ -1,5 +1,5 @@
 param(
- [Parameter(Mandatory)][ValidatePattern('^E2E-(0[1-9]|1[0-9]|20)$')][string]$CaseId,
+ [Parameter(Mandatory)][ValidatePattern('^E2E-(0[1-9]|1[0-9]|2[01])$')][string]$CaseId,
  [ValidateSet('long','interrupt','both')][string]$Step='both',
  [ValidateSet('echo','chat')][string]$Mode='chat',
  [ValidateRange(0,100)][int]$Rounds=0,

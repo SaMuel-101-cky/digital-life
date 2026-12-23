@@ -467,10 +467,10 @@ index 25f0651..ea36c7f 100644
          if self._player:
 diff --git a/web/experiment.html b/web/experiment.html
 new file mode 100644
-index 0000000..319ce01
+index 0000000..c0950fb
 --- /dev/null
 +++ b/web/experiment.html
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,238 @@
 +<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 +<title>LiveTalking 实验台</title>
 +<style>
@@ -567,6 +567,9 @@ index 0000000..319ce01
 +        <option value="musetalk">MuseTalk</option>
 +        <option value="liveportrait">LivePortrait</option>
 +        <option value="echomimic_v2">EchoMimic V2</option>
++        <option value="flashhead_lite">SoulX-FlashHead Lite</option>
++        <option value="flashhead_pro">SoulX-FlashHead Pro</option>
++        <option value="ditto">Ditto-TalkingHead</option>
 +      </select>
 +      <small id="videoDesc"></small>
 +    </div>
@@ -575,6 +578,7 @@ index 0000000..319ce01
 +      <div class="module-head"><span>TTS 与声音克隆</span><span class="tag" id="ttsTag">声音克隆</span></div>
 +      <select id="ttsModel">
 +        <option value="cosyvoice">CosyVoice2</option>
++        <option value="cosyvoice3">CosyVoice3 常规版</option>
 +        <option value="gpt-sovits">GPT-SoVITS</option>
 +        <option value="openvoice">OpenVoice V2 + MeloTTS</option>
 +        <option value="edgetts">Edge TTS</option>
@@ -704,13 +708,13 @@ index 0000000..319ce01
 +  </div>
 +</div>
 +</main>
-+<script type="module" src="./experiment.js?v=5"></script></html>
++<script type="module" src="./experiment.js?v=6"></script></html>
 diff --git a/web/experiment.js b/web/experiment.js
 new file mode 100644
-index 0000000..cac607e
+index 0000000..756ff20
 --- /dev/null
 +++ b/web/experiment.js
-@@ -0,0 +1,850 @@
+@@ -0,0 +1,875 @@
 +const $ = id => document.getElementById(id);
 +
 +const VIDEO_META = {
@@ -744,6 +748,21 @@ index 0000000..cac607e
 +    mode: "分段交互",
 +    desc: "音频驱动扩散式表情与姿态生成",
 +  },
++  flashhead_lite: {
++    label: "SoulX-FlashHead Lite",
++    mode: "分段交互",
++    desc: "1.3B 轻量化 LTX VAE 驱动，原生微表情与头姿（512×512）",
++  },
++  flashhead_pro: {
++    label: "SoulX-FlashHead Pro",
++    mode: "分段交互",
++    desc: "1.3B Wan VAE 高画质微表情与头姿驱动（512×512，显存需求较高）",
++  },
++  ditto: {
++    label: "Ditto-TalkingHead",
++    mode: "分段交互",
++    desc: "运动空间扩散头姿与口型驱动，身份保持稳健",
++  },
 +};
 +
 +const TTS_META = {
@@ -751,6 +770,13 @@ index 0000000..cac607e
 +    label: "CosyVoice2",
 +    tag: "声音克隆",
 +    desc: "零样本声音克隆，需上传参考录音与对应文字",
++    needsAudio: true,
++    needsTranscript: true,
++  },
++  cosyvoice3: {
++    label: "CosyVoice3 常规版",
++    tag: "声音克隆",
++    desc: "Fun-CosyVoice3-0.5B-2512 零样本声音克隆，需上传参考录音与对应文字",
 +    needsAudio: true,
 +    needsTranscript: true,
 +  },
@@ -787,6 +813,9 @@ index 0000000..cac607e
 +  {id: "E2E-05", label: "E2E-05", video: "liveportrait", tts: "cosyvoice"},
 +  {id: "E2E-06", label: "E2E-06", video: "echomimic_v2", tts: "cosyvoice"},
 +  {id: "E2E-07", label: "E2E-07", video: "musetalk", tts: "openvoice"},
++  {id: "E2E-19", label: "E2E-19 (FlashHead Lite + CosyVoice3)", video: "flashhead_lite", tts: "cosyvoice3"},
++  {id: "E2E-20", label: "E2E-20 (FlashHead Pro + CosyVoice3)", video: "flashhead_pro", tts: "cosyvoice3"},
++  {id: "E2E-21", label: "E2E-21 (Ditto + CosyVoice3)", video: "ditto", tts: "cosyvoice3"},
 +  {id: "自定义组合", label: "自定义组合", custom: true},
 +  {id: "离线回放", label: "离线回放", offline: true},
 +];
@@ -796,7 +825,7 @@ index 0000000..cac607e
 +let peer, events, session, base, pending, timer, recorder;
 +let managed = false, starting = false, managedVoice;
 +let configuredLlm = "", runtimeConfig = null, serverState = null, demoCatalog = {};
-+const EXPECTED_CONTROLLER_VERSION = 5;
++const EXPECTED_CONTROLLER_VERSION = 6;
 +const urls = new Map();
 +let metrics = {};
 +

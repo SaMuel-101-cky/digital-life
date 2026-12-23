@@ -21,7 +21,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
-CONTROLLER_VERSION = 5
+CONTROLLER_VERSION = 6
 DEMO_PACK = ROOT / "test_assets/video/man_and_woman"
 LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
 LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
@@ -47,15 +47,22 @@ PRESETS = {
     "E2E-05": ("liveportrait", "cosyvoice"),
     "E2E-06": ("echomimic_v2", "cosyvoice"),
     "E2E-07": ("musetalk", "openvoice"),
+    "E2E-19": ("flashhead_lite", "cosyvoice3"),
+    "E2E-20": ("flashhead_pro", "cosyvoice3"),
+    "E2E-21": ("ditto", "cosyvoice3"),
 }
 PRESET_BY_PAIR = {pair: name for name, pair in PRESETS.items()}
-VIDEO_MODELS = ("musetalk_realtime", "fusion", "wav2lip", "musetalk", "liveportrait", "echomimic_v2")
-TTS_MODELS = ("cosyvoice", "gpt-sovits", "openvoice", "edgetts")
+VIDEO_MODELS = (
+    "musetalk_realtime", "fusion", "wav2lip", "musetalk", "liveportrait",
+    "echomimic_v2", "flashhead_lite", "flashhead_pro", "ditto",
+)
+TTS_MODELS = ("cosyvoice", "cosyvoice3", "gpt-sovits", "openvoice", "edgetts")
 STAGE_LABELS = {
     "sun_cache": "准备实时优化人物动作与特征缓存",
     "cosyvoice_realtime": "启动 CosyVoice2 实时语音服务",
     "musetalk_realtime": "启动 MuseTalk 实时视频服务",
     "cosyvoice": "启动 CosyVoice2 语音克隆服务",
+    "cosyvoice3": "启动 CosyVoice3 常规版语音克隆服务",
     "openvoice": "启动 OpenVoice V2 + MeloTTS 语音服务",
     "gpt-sovits": "启动 GPT-SoVITS 语音克隆服务",
     "fusion": "启动 MuseTalk 嘴型融合服务",
@@ -234,9 +241,12 @@ class Controller:
         if self.cancel_requested:
             raise RuntimeError("已取消启动")
         self.state = {**self.state, "phase": "starting", "stage": STAGE_LABELS.get(name, name), "stage_key": name}
+        launch_env = dict(env) if env is not None else os.environ.copy()
+        py_dir = Path(python).resolve().parent
+        launch_env["PATH"] = os.pathsep.join((str(py_dir), str(py_dir / "Library/bin"), launch_env.get("PATH", "")))
         with (self.folder / (name + ".log")).open("wb") as output:
             proc = subprocess.Popen([str(python), "-u", "-B", *map(str, args)], cwd=cwd,
-                                    env=env, stdout=output, stderr=subprocess.STDOUT,
+                                    env=launch_env, stdout=output, stderr=subprocess.STDOUT,
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.children.append(proc)
         deadline = time.monotonic() + 300
@@ -320,7 +330,7 @@ class Controller:
             portrait = self.folder / "portrait.png"
             if not cv2.imwrite(str(portrait), image):
                 raise OSError("无法保存照片")
-            if tts in ("cosyvoice", "gpt-sovits") and (not audio or not transcript):
+            if tts in ("cosyvoice", "cosyvoice3", "gpt-sovits") and (not audio or not transcript):
                 raise ValueError("当前语音克隆模块需要上传参考录音并填写对应参考文字")
             if tts == "openvoice" and not audio:
                 raise ValueError("OpenVoice V2 + MeloTTS 需要上传参考录音")
@@ -348,6 +358,11 @@ class Controller:
                 self.launch("cosyvoice", python_for("cosyvoice"),
                             ["-m", "integrations.cosyvoice.server", "--port", voice_port, "--mode", "zero-shot",
                              "--prompt-wav", wav, "--prompt-text-file", transcript_file], voice_url + "/health", env=env)
+            elif tts == "cosyvoice3":
+                self.launch("cosyvoice3", python_for("cosyvoice3"),
+                            ["-m", "integrations.tts.server", "--tts", "cosyvoice3", "--local-root", ROOT,
+                             "--port", voice_port, "--reference", wav, "--transcript", transcript_file],
+                            voice_url + "/health", env=env)
             elif tts == "openvoice":
                 self.launch("openvoice", python_for("openvoice"),
                             ["-m", "integrations.openvoice.server", "--port", voice_port, "--reference", wav], voice_url + "/health", env=env)
@@ -355,9 +370,9 @@ class Controller:
                 repo = MODELS / "repos/tts/GPT-SoVITS"
                 self.launch("gpt-sovits", python_for("gsv"),
                             ["api_v2.py", "-a", "127.0.0.1", "-p", voice_port], voice_url + "/docs", cwd=repo, env=env)
-            transport_tts = "cosyvoice" if tts == "openvoice" else tts
+            transport_tts = "cosyvoice" if tts in ("openvoice", "cosyvoice3") else tts
             avatar = "experiment_" + self.folder.name
-            if model in ("fusion", "liveportrait", "echomimic_v2"):
+            if model in ("fusion", "liveportrait", "echomimic_v2", "flashhead_lite", "flashhead_pro", "ditto"):
                 if model == "fusion":
                     box, mouth = fusion_geometry
                     self.launch("fusion", self.muse_python,
@@ -367,6 +382,17 @@ class Controller:
                 if model == "echomimic_v2":
                     self.launch("video", python_for("echomimicv2"),
                                 ["-m", "integrations.echomimic.worker", "--portrait", portrait, "--port", worker_port],
+                                f"http://127.0.0.1:{worker_port}/health", env=env)
+                elif model in ("flashhead_lite", "flashhead_pro"):
+                    model_type = "lite" if model == "flashhead_lite" else "pro"
+                    self.launch("video", python_for("flashhead"),
+                                ["-m", "integrations.flashhead.worker", "--local-root", ROOT,
+                                 "--portrait", portrait, "--model-type", model_type, "--port", worker_port],
+                                f"http://127.0.0.1:{worker_port}/health", env=env)
+                elif model == "ditto":
+                    self.launch("video", python_for("ditto"),
+                                ["-m", "integrations.ditto.worker", "--local-root", ROOT,
+                                 "--portrait", portrait, "--port", worker_port],
                                 f"http://127.0.0.1:{worker_port}/health", env=env)
                 else:
                     args = ["-m", "integrations.liveportrait.worker", "--portrait", portrait, "--port", worker_port,
