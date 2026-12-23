@@ -21,8 +21,22 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
-DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
-DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
+CONTROLLER_VERSION = 5
+DEMO_PACK = ROOT / "test_assets/video/man_and_woman"
+LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
+LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
+DEMO_FILES = {
+    "P1": (
+        (DEMO_PACK / "man.png", LEGACY_DEMO_ASSETS / "P1_portrait.png"),
+        (DEMO_PACK / "P1_man_reference_3-10.5s.wav", LEGACY_DEMO_ASSETS / "P1_reference.wav"),
+        (DEMO_PACK / "P1_man_transcript.txt", LEGACY_DEMO_TEXTS / "P1_reference_text.txt"),
+    ),
+    "P2": (
+        (DEMO_PACK / "woman.png", LEGACY_DEMO_ASSETS / "P2_portrait.png"),
+        (DEMO_PACK / "P2_woman_reference_0-8s.wav", LEGACY_DEMO_ASSETS / "P2_reference.wav"),
+        (DEMO_PACK / "P2_woman_transcript.txt", LEGACY_DEMO_TEXTS / "P2_reference_text.txt"),
+    ),
+}
 PRESETS = {
     "MuseTalk 实时优化": ("musetalk_realtime", "cosyvoice"),
     "融合方案": ("fusion", "cosyvoice"),
@@ -34,6 +48,89 @@ PRESETS = {
     "E2E-06": ("echomimic_v2", "cosyvoice"),
     "E2E-07": ("musetalk", "openvoice"),
 }
+PRESET_BY_PAIR = {pair: name for name, pair in PRESETS.items()}
+VIDEO_MODELS = ("musetalk_realtime", "fusion", "wav2lip", "musetalk", "liveportrait", "echomimic_v2")
+TTS_MODELS = ("cosyvoice", "gpt-sovits", "openvoice", "edgetts")
+STAGE_LABELS = {
+    "sun_cache": "准备实时优化人物动作与特征缓存",
+    "cosyvoice_realtime": "启动 CosyVoice2 实时语音服务",
+    "musetalk_realtime": "启动 MuseTalk 实时视频服务",
+    "cosyvoice": "启动 CosyVoice2 语音克隆服务",
+    "openvoice": "启动 OpenVoice V2 + MeloTTS 语音服务",
+    "gpt-sovits": "启动 GPT-SoVITS 语音克隆服务",
+    "fusion": "启动 MuseTalk 嘴型融合服务",
+    "video": "启动视频驱动服务",
+    "avatar": "预处理数字人头像特征",
+    "livetalking": "启动 LiveTalking 交互网关",
+}
+
+
+def tail_log(folder, stage_key=None, max_lines=30, max_bytes=24576):
+    if not folder or not folder.is_dir():
+        return "", ""
+    target = (folder / f"{stage_key}.log") if stage_key else None
+    if not target or not target.is_file():
+        logs = sorted(folder.glob("*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+        target = logs[0] if logs else None
+    if not target or not target.is_file():
+        return "", ""
+    try:
+        with target.open("rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            fh.seek(max(0, size - max_bytes))
+            raw = fh.read()
+        text = raw.decode("utf-8", errors="replace")
+        if size > max_bytes and "\n" in text:
+            text = text.split("\n", 1)[1]
+        lines = []
+        for raw_line in text.split("\n"):
+            # Collapse carriage-return progress bar overwrites to their latest frame.
+            parts = [part for part in raw_line.split("\r") if part.strip()]
+            if parts:
+                lines.append(parts[-1])
+        return target.name, "\n".join(lines[-max_lines:])
+    except OSError:
+        return target.name, ""
+
+
+def configured_llm():
+    config = {**dotenv_values(ROOT / "eval/e2e/.env", encoding="utf-8-sig"),
+              **dotenv_values(ROOT / "eval/.env", encoding="utf-8-sig")}
+    return (os.environ.get("E2E_MODEL") or config.get("E2E_MODEL") or "").strip()
+
+
+def resolve_demo_paths(demo):
+    if demo not in DEMO_FILES:
+        return None
+    resolved = []
+    for candidates in DEMO_FILES[demo]:
+        found = next((p for p in candidates if p.is_file()), None)
+        if not found:
+            return None
+        resolved.append(found)
+    return tuple(resolved)
+
+
+def demo_catalog():
+    info = {}
+    for demo in DEMO_FILES:
+        paths = resolve_demo_paths(demo)
+        if paths:
+            _, _, text_path = paths
+            try:
+                transcript = text_path.read_text(encoding="utf-8-sig").strip()
+            except OSError:
+                transcript = ""
+            info[demo] = {
+                "available": True,
+                "portrait_url": f"/controller/demo/{demo}/portrait",
+                "audio_url": f"/controller/demo/{demo}/audio",
+                "transcript": transcript,
+            }
+        else:
+            info[demo] = {"available": False}
+    return info
 
 
 def python_for(name):
@@ -42,6 +139,22 @@ def python_for(name):
         if path.is_file():
             return path
     raise FileNotFoundError(f"无法找到 {name} 的 Python 环境")
+
+
+def liveportrait_python():
+    for env_name in ("fasterliveportrait", "liveportrait"):
+        try:
+            return python_for(env_name)
+        except FileNotFoundError:
+            continue
+    raise FileNotFoundError("无法找到 fasterliveportrait 或 liveportrait 的 Python 环境")
+
+
+def default_musetalk_python():
+    try:
+        return python_for("musetalk")
+    except FileNotFoundError:
+        return Path(r"E:\conda_envs\musetalk\python.exe")
 
 
 def free_ports(count):
@@ -79,8 +192,8 @@ def geometry(image, manual, portrait, muse_python):
         if detection.returncode:
             raise RuntimeError("人脸检测无法启动，请检查 MuseTalk 环境或填写手动定位参数")
         faces = json.loads(detection.stdout)
-        if len(faces) != 1:
-            raise ValueError("自动定位需要检测到一张正脸，请填写手动定位参数")
+        if not faces:
+            raise ValueError("自动定位未检测到正脸，请填写手动定位参数")
         x, y, fw, fh = map(int, faces[0])
         box = [max(0, x), max(0, y + int(.12 * fh)), min(w, x + fw), min(h, y + int(1.05 * fh))]
         mouth = [x + fw // 2, y + int(.76 * fh), int(.34 * fw), int(.22 * fh)]
@@ -100,12 +213,14 @@ class Controller:
         self.state = {"phase": "idle"}
         self.job = None
         self.folder = None
+        self.cancel_requested = False
         self.gpu_peak = None
         self.gpu_used = None
         self.gpu_utilization = None
 
     def stop(self):
-        for child in reversed(self.children):
+        self.cancel_requested = True
+        for child in reversed(list(self.children)):
             if child.poll() is None:
                 child.terminate()
                 try:
@@ -116,7 +231,9 @@ class Controller:
         self.children.clear()
 
     def launch(self, name, python, args, health=None, cwd=ROOT, env=None):
-        self.state = {"phase": "starting", "stage": name}
+        if self.cancel_requested:
+            raise RuntimeError("已取消启动")
+        self.state = {**self.state, "phase": "starting", "stage": STAGE_LABELS.get(name, name), "stage_key": name}
         with (self.folder / (name + ".log")).open("wb") as output:
             proc = subprocess.Popen([str(python), "-u", "-B", *map(str, args)], cwd=cwd,
                                     env=env, stdout=output, stderr=subprocess.STDOUT,
@@ -126,6 +243,8 @@ class Controller:
         if name == "sun_cache":
             deadline = time.monotonic() + 900
         while time.monotonic() < deadline:
+            if self.cancel_requested:
+                raise RuntimeError("已取消启动")
             code = proc.poll()
             if code is not None:
                 if health is None and code == 0:
@@ -167,16 +286,19 @@ class Controller:
         self.launch("musetalk_realtime", live_python,
                     ["-m", "workbench.realtime_runner", branch, "--port", app_port, "--tts-port", voice_port,
                      "--avatar", avatar, "--model", llm], origin + "/experiment/capabilities", env=env)
-        self.state = {"phase": "ready", "origin": origin, "preset": preset, "tts": "cosyvoice",
+        self.state = {"phase": "ready", "origin": origin, "preset": preset,
+                      "video_model": "musetalk_realtime", "tts": "cosyvoice",
                       "motion_source": "自定义人像动作底图" if portrait else "官方 sun"}
 
-    def start(self, preset, tts_override, photo, audio, transcript, manual):
+    def start(self, preset, video_model, tts, photo, audio, transcript, manual):
         self.stop()
+        self.cancel_requested = False
         self.gpu_peak = None
         self.folder = ROOT / "outputs/experiment_runs" / uuid4().hex
         self.folder.mkdir(parents=True)
-        model, tts = PRESETS[preset]
-        tts = tts_override or tts
+        model = video_model
+        self.state = {"phase": "starting", "stage": "准备数字人素材", "preset": preset,
+                      "video_model": video_model, "tts": tts}
         try:
             live_python = python_for("livetalking")
             config = {**dotenv_values(ROOT / "eval/e2e/.env", encoding="utf-8-sig"),
@@ -198,8 +320,10 @@ class Controller:
             portrait = self.folder / "portrait.png"
             if not cv2.imwrite(str(portrait), image):
                 raise OSError("无法保存照片")
-            if tts != "edgetts" and (not audio or not transcript):
-                raise ValueError("请上传参考录音并填写逐字稿")
+            if tts in ("cosyvoice", "gpt-sovits") and (not audio or not transcript):
+                raise ValueError("当前语音克隆模块需要上传参考录音并填写对应参考文字")
+            if tts == "openvoice" and not audio:
+                raise ValueError("OpenVoice V2 + MeloTTS 需要上传参考录音")
             wav = self.folder / "reference.wav"
             transcript_file = self.folder / "transcript.txt"
             if audio:
@@ -217,6 +341,7 @@ class Controller:
             if model == "musetalk_realtime":
                 self.launch_realtime(live_python, env, llm, preset, portrait, wav, transcript_file)
                 return
+            fusion_geometry = geometry(image, manual, portrait, self.muse_python) if model == "fusion" else None
             voice_port, worker_port, fusion_port, app_port = free_ports(4)
             voice_url = f"http://127.0.0.1:{voice_port}"
             if tts == "cosyvoice":
@@ -234,7 +359,7 @@ class Controller:
             avatar = "experiment_" + self.folder.name
             if model in ("fusion", "liveportrait", "echomimic_v2"):
                 if model == "fusion":
-                    box, mouth = geometry(image, manual, portrait, self.muse_python)
+                    box, mouth = fusion_geometry
                     self.launch("fusion", self.muse_python,
                                 ["-m", "integrations.musetalk.server", "--repo", MODELS / "repos/avatar_animation/MuseTalk",
                                  "--port", fusion_port, "--box", *box, "--mouth", *mouth, "--feather", ".2",
@@ -248,7 +373,7 @@ class Controller:
                             "--renderer", "torch", "--eye-lock", "--pose-weight", ".35"]
                     if model == "fusion":
                         args += ["--fusion-url", f"http://127.0.0.1:{fusion_port}"]
-                    self.launch("video", python_for("liveportrait"), args,
+                    self.launch("video", liveportrait_python(), args,
                                 f"http://127.0.0.1:{worker_port}/health", env=env)
                 launch = ["-m", "integrations.liveportrait.launcher", "--portrait", portrait, "--worker-port", worker_port,
                           "--tts", transport_tts, "--tts-server", voice_url]
@@ -270,10 +395,13 @@ class Controller:
             origin = f"http://127.0.0.1:{app_port}"
             self.launch("livetalking", live_python, launch + common,
                         origin + "/experiment/capabilities", env=env)
-            self.state = {"phase": "ready", "origin": origin, "preset": preset, "tts": tts}
+            self.state = {"phase": "ready", "origin": origin, "preset": preset,
+                          "video_model": video_model, "tts": tts}
         except Exception as exc:
+            cancelled = self.cancel_requested
             self.stop()
-            self.state = {"phase": "error", "error": str(exc)}
+            self.state = {"phase": "idle"} if cancelled else {"phase": "error", "error": str(exc),
+                                                              "stage_key": self.state.get("stage_key")}
 
 
 async def main():
@@ -282,11 +410,12 @@ async def main():
     local_ffmpeg = MODELS / "envs/ffmpeg/Library/bin/ffmpeg.exe"
     parser.add_argument("--ffmpeg", type=Path, default=local_ffmpeg if local_ffmpeg.is_file() else
                         Path(shutil.which("ffmpeg") or r"D:\HKUST\Fumage\ffmpeg-7.1-full_build\bin\ffmpeg.exe"))
-    parser.add_argument("--musetalk-python", type=Path, default=Path(r"E:\conda_envs\musetalk\python.exe"))
+    parser.add_argument("--musetalk-python", type=Path, default=default_musetalk_python())
     args = parser.parse_args()
     app = web.Application(client_max_size=24 * 1024 * 1024)
     controller = Controller(args.ffmpeg.resolve(), args.musetalk_python.resolve())
     lifecycle = asyncio.Lock()
+    shutdown_event = asyncio.Event()
 
     def same_origin(request):
         hosts = (f"127.0.0.1:{args.port}", f"localhost:{args.port}")
@@ -298,26 +427,45 @@ async def main():
         if lifecycle.locked() or (controller.job and not controller.job.done()):
             return web.json_response({"error": "正在启动链路"}, status=409)
         form = await request.post()
-        preset = form.get("preset")
-        override = form.get("tts", "")
-        if preset not in PRESETS or override not in ("", "cosyvoice", "gpt-sovits", "openvoice", "edgetts"):
-            return web.json_response({"error": "未知实验方案或语音服务"}, status=400)
+        preset = str(form.get("preset", "")).strip()
+        video_model = str(form.get("video_model", "")).strip()
+        tts_model = str(form.get("tts_model") or form.get("tts") or "").strip()
+        if video_model:
+            if video_model not in VIDEO_MODELS:
+                return web.json_response({"error": "未知视频驱动模块"}, status=400)
+            if tts_model:
+                if tts_model not in TTS_MODELS:
+                    return web.json_response({"error": "未知语音服务模块"}, status=400)
+            elif preset in PRESETS:
+                tts_model = PRESETS[preset][1]
+            else:
+                return web.json_response({"error": "请选择 TTS 与声音克隆模块"}, status=400)
+            preset = PRESET_BY_PAIR.get((video_model, tts_model), "自定义组合")
+        else:
+            if preset not in PRESETS or tts_model not in ("", *TTS_MODELS):
+                return web.json_response({"error": "未知实验方案或语音服务"}, status=400)
+            video_model, default_tts = PRESETS[preset]
+            tts_model = tts_model or default_tts
         photo, audio = form.get("photo"), form.get("reference")
         transcript, manual = str(form.get("transcript", "")).strip(), str(form.get("geometry", "")).strip()
-        demo = form.get("demo", "")
-        if preset == "MuseTalk 实时优化" and override not in ("", "cosyvoice"):
-            return web.json_response({"error": "实时优化方案使用分支的 CosyVoice2 音色缓存"}, status=400)
-        if preset == "MuseTalk 实时优化" and form.get("realtime_source", "sun") == "sun":
+        demo = str(form.get("demo", "")).strip()
+        if video_model == "musetalk_realtime" and tts_model != "cosyvoice":
+            return web.json_response({"error": "MuseTalk 实时优化链路固定使用分支的 CosyVoice2 音色缓存"}, status=400)
+        if video_model == "musetalk_realtime" and form.get("realtime_source", "sun") == "sun" and not demo and not isinstance(photo, web.FileField):
             photo_bytes = audio_bytes = b""
         elif demo in ("P1", "P2"):
-            try:
-                photo_bytes = (DEMO_ASSETS / f"{demo}_portrait.png").read_bytes()
-                audio_bytes = (DEMO_ASSETS / f"{demo}_reference.wav").read_bytes()
-                transcript = (DEMO_TEXTS / f"{demo}_reference_text.txt").read_text(encoding="utf-8-sig").strip()
-            except OSError:
+            paths = resolve_demo_paths(demo)
+            if not paths:
                 return web.json_response({"error": "本地示例素材不存在，请上传自己的素材"}, status=400)
+            portrait_path, audio_path, text_path = paths
+            try:
+                photo_bytes = portrait_path.read_bytes()
+                audio_bytes = audio_path.read_bytes()
+                transcript = text_path.read_text(encoding="utf-8-sig").strip()
+            except OSError:
+                return web.json_response({"error": "本地示例素材读取失败，请上传自己的素材"}, status=400)
         elif not isinstance(photo, web.FileField):
-            return web.json_response({"error": "请上传人物照片"}, status=400)
+            return web.json_response({"error": "请上传人物照片或选择内置示例"}, status=400)
         else:
             photo_bytes = photo.file.read(8 * 1024 * 1024 + 1)
             audio_bytes = audio.file.read(12 * 1024 * 1024 + 1) if isinstance(audio, web.FileField) else b""
@@ -326,15 +474,21 @@ async def main():
         async with lifecycle:
             if controller.job and not controller.job.done():
                 return web.json_response({"error": "正在启动链路"}, status=409)
-            controller.state = {"phase": "starting", "stage": "准备素材"}
+            controller.state = {"phase": "starting", "stage": "准备数字人素材", "preset": preset,
+                                "video_model": video_model, "tts": tts_model}
             controller.job = asyncio.create_task(asyncio.to_thread(
-                controller.start, preset, override, photo_bytes, audio_bytes, transcript, manual))
+                controller.start, preset, video_model, tts_model, photo_bytes, audio_bytes, transcript, manual))
         return web.json_response(controller.state, status=202)
 
     async def state(request):
-        data = dict(controller.state, gpu_peak_mib=controller.gpu_peak,
-                    gpu_used_mib=controller.gpu_used, gpu_utilization=controller.gpu_utilization)
-        if controller.folder and data.get("preset") == "MuseTalk 实时优化":
+        log_name, log_tail = tail_log(controller.folder, controller.state.get("stage_key"))
+        data = dict(controller.state, controller_version=CONTROLLER_VERSION,
+                    configured_llm=configured_llm(), demos=demo_catalog(),
+                    log_file=log_name, log_tail=log_tail,
+                    run_dir=controller.folder.name if controller.folder else "",
+                    gpu_peak_mib=controller.gpu_peak, gpu_used_mib=controller.gpu_used,
+                    gpu_utilization=controller.gpu_utilization)
+        if controller.folder and (data.get("video_model") == "musetalk_realtime" or data.get("preset") == "MuseTalk 实时优化"):
             try:
                 rows = (controller.folder / "mouth_playback.jsonl").read_text(encoding="utf-8").splitlines()
                 if rows:
@@ -364,28 +518,58 @@ async def main():
         if not same_origin(request):
             return web.json_response({"error": "请从本机实验台提交"}, status=403)
         async with lifecycle:
+            await asyncio.to_thread(controller.stop)
+            if controller.job and not controller.job.done():
+                try:
+                    await asyncio.wait_for(controller.job, timeout=15)
+                except asyncio.TimeoutError:
+                    pass
+            controller.state = {"phase": "idle"}
+        return web.json_response(controller.state)
+
+    async def demo_file(request):
+        demo = request.match_info["demo"]
+        kind = request.match_info["kind"]
+        paths = resolve_demo_paths(demo)
+        if not paths or kind not in ("portrait", "audio"):
+            raise web.HTTPNotFound()
+        return web.FileResponse(paths[0] if kind == "portrait" else paths[1])
+
+    async def shutdown(request):
+        if not same_origin(request):
+            return web.json_response({"error": "请从本机实验台提交"}, status=403)
+        async with lifecycle:
             if controller.job and not controller.job.done():
                 return web.json_response({"error": "正在启动，请等启动完成"}, status=409)
             await asyncio.to_thread(controller.stop)
             controller.state = {"phase": "idle"}
-        return web.json_response(controller.state)
+        shutdown_event.set()
+        return web.json_response({"status": "shutting_down"})
+
+    def no_cache_file(path):
+        return web.FileResponse(path, headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Pragma": "no-cache",
+        })
 
     async def index(request):
-        return web.FileResponse(WEB / "experiment.html")
+        return no_cache_file(WEB / "experiment.html")
 
     app.router.add_get("/", index)
     app.router.add_get("/experiment.html", index)
-    app.router.add_get("/experiment.js", lambda r: web.FileResponse(WEB / "experiment.js"))
+    app.router.add_get("/experiment.js", lambda r: no_cache_file(WEB / "experiment.js"))
     app.router.add_get("/controller/state", state)
+    app.router.add_get("/controller/demo/{demo}/{kind}", demo_file)
     app.router.add_post("/controller/start", start)
     app.router.add_post("/controller/stop", stop)
+    app.router.add_post("/controller/shutdown", shutdown)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", args.port).start()
     print(f"LiveTalking experiment: http://127.0.0.1:{args.port}/experiment.html", flush=True)
     monitor_task = asyncio.create_task(monitor())
     try:
-        await asyncio.Event().wait()
+        await shutdown_event.wait()
     finally:
         monitor_task.cancel()
         await runner.cleanup()

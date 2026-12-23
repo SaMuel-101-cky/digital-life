@@ -14,6 +14,7 @@ param(
     [string]$RealtimeWorktree,
     [switch]$NoBrowser,
     [switch]$UiOnly,
+    [switch]$AutoStart,
     [switch]$CheckOnly
 )
 
@@ -22,9 +23,14 @@ $root = $PSScriptRoot
 $python = Join-Path $root 'local_models\envs\livetalking\python.exe'
 $entry = Join-Path $root 'workbench\app.py'
 $origin = "http://127.0.0.1:$Port"
-$page = "$origin/experiment.html"
+$page = "$origin/experiment.html?v=5"
 $logFolder = Join-Path $root 'outputs\experiment_launcher'
 $hasCustom = [bool]($Photo -or $Reference -or $TranscriptFile)
+$explicitLaunch = $AutoStart -or $PSBoundParameters.ContainsKey('Preset') -or $hasCustom -or
+                  $PSBoundParameters.ContainsKey('Tts') -or $PSBoundParameters.ContainsKey('Demo')
+if (-not $UiOnly -and -not $explicitLaunch) {
+    $UiOnly = $true
+}
 $presets = @{realtime='MuseTalk 实时优化'; fusion='融合方案'}
 $selection = if ($presets.ContainsKey($Preset)) { $presets[$Preset] } else { $Preset }
 
@@ -47,11 +53,22 @@ if ($hasCustom) {
     $transcript = [System.IO.File]::ReadAllText($TranscriptFile).Trim()
     if (-not $transcript) { throw '参考文本为空。' }
 } elseif (-not $UiOnly -and $Preset -ne 'realtime') {
-    $assets = Join-Path $root 'outputs\e2e05_liveportrait_cosyvoice2\20261215\assets'
-    $texts = Join-Path $root 'outputs\e2e_musetalk_cosyvoice2\20261214'
-    $null = Resolve-RequiredFile (Join-Path $assets "${Demo}_portrait.png")
-    $null = Resolve-RequiredFile (Join-Path $assets "${Demo}_reference.wav")
-    $null = Resolve-RequiredFile (Join-Path $texts "${Demo}_reference_text.txt")
+    $pack = Join-Path $root 'test_assets\video\man_and_woman'
+    $demoMap = @{
+        P1 = @('man.png', 'P1_man_reference_3-10.5s.wav', 'P1_man_transcript.txt')
+        P2 = @('woman.png', 'P2_woman_reference_0-8s.wav', 'P2_woman_transcript.txt')
+    }
+    $legacyAssets = Join-Path $root 'outputs\e2e05_liveportrait_cosyvoice2\20261215\assets'
+    $legacyTexts = Join-Path $root 'outputs\e2e_musetalk_cosyvoice2\20261214'
+    $packFiles = $demoMap[$Demo] | ForEach-Object { Join-Path $pack $_ }
+    $legacyFiles = @(
+        (Join-Path $legacyAssets "${Demo}_portrait.png"),
+        (Join-Path $legacyAssets "${Demo}_reference.wav"),
+        (Join-Path $legacyTexts "${Demo}_reference_text.txt")
+    )
+    if (($packFiles | Where-Object { -not (Test-Path -LiteralPath $_) }).Count -gt 0) {
+        $legacyFiles | ForEach-Object { $null = Resolve-RequiredFile $_ }
+    }
 }
 if ($Preset -eq 'realtime' -and $Tts -and $Tts -ne 'cosyvoice') {
     throw 'MuseTalk 实时优化使用 CosyVoice2。'
@@ -83,6 +100,24 @@ if ($CheckOnly) {
     $phase = if ($state) { $state.phase } else { 'not running' }
     Write-Host "预检通过 | $selection | 端口 $Port | 控制器 $phase"
     return
+}
+
+if ($state -and $state.controller_version -ne 5) {
+    Write-Host "检测到端口 $Port 正在运行旧版控制器，正在重启为新版控制器..."
+    try {
+        if ($state.phase -eq 'ready') {
+            $null = & $curl --silent --max-time 10 --header "Origin: $origin" -X POST "$origin/controller/stop"
+        }
+    } catch {}
+    $pids = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
+    foreach ($pidItem in $pids) {
+        if ($pidItem -gt 0) { Stop-Process -Id $pidItem -Force -ErrorAction SilentlyContinue }
+    }
+    for ($i = 0; $i -lt 16; $i++) {
+        Start-Sleep -Milliseconds 300
+        $state = Get-ExperimentState
+        if (-not $state) { break }
+    }
 }
 
 if (-not $state) {

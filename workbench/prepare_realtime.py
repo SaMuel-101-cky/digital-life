@@ -31,7 +31,10 @@ def main():
             video = assets/"video/sun.mp4"
             if a.portrait:
                 video = stage / "neutral.mp4"
-                subprocess.run([str(ROOT/"local_models/envs/liveportrait/python.exe"), "-B",
+                lp_python = ROOT / "local_models/envs/fasterliveportrait/python.exe"
+                if not lp_python.is_file():
+                    lp_python = ROOT / "local_models/envs/liveportrait/python.exe"
+                subprocess.run([str(lp_python), "-B",
                                 "-m", "integrations.liveportrait.worker", "--local-root", str(ROOT),
                                 "--portrait", str(a.portrait), "--renderer", "torch", "--eye-lock",
                                 "--pose-weight", ".35", "--prepare-motion", str(a.voice), str(video)], cwd=a.worktree, check=True)

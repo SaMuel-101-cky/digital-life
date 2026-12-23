@@ -15,7 +15,7 @@ from realtime import prepare_musetalk
 
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = ROOT / "LiveTalking"
-PACK = ROOT / "test_assets/video/素材包"
+PACK = ROOT / "test_assets/video/man_and_woman"
 
 
 def assets(person, model, check=False):
@@ -25,7 +25,7 @@ def assets(person, model, check=False):
         video, voice, avatar = prepare_musetalk.assets(person, check=check)
         print("MuseTalk", avatar, video.name, voice.name, flush=True)
         return video, voice, avatar
-    label = "成年男性" if person == "p1" else "成年女性"
+    label = "man" if person == "p1" else "woman"
     photo = PACK / f"{label}.png"
     wav, = PACK.glob(f"{person.upper()}_{label}_reference_*.wav")
     cache = ROOT / "local_models/tmp/chat" / person

@@ -58,7 +58,7 @@ def transcript(voice):
 def prepare(voice):
     TEMP.mkdir(parents=True, exist_ok=True)
     wav = one_file(f"{voice.upper()}*.wav")
-    portrait = one_file("成年男性.png" if voice == "p1" else "成年女性.png")
+    portrait = one_file("man.png" if voice == "p1" else "woman.png")
     shutil.copy2(wav, TEMP / f"{voice}.wav")
     shutil.copy2(portrait, TEMP / f"{voice}.png")
     (TEMP / f"{voice}.txt").write_text(transcript(voice), encoding="utf-8")
@@ -154,7 +154,7 @@ def main():
     modes = ["chat", "echo"] if args.mode == "both" else [args.mode]
     for voice in voices:
         one_file(f"{voice.upper()}*.wav")
-        one_file("成年男性.png" if voice == "p1" else "成年女性.png")
+        one_file("man.png" if voice == "p1" else "woman.png")
         if not transcript(voice):
             parser.error(f"Empty transcript for {voice}")
     if args.dry_run:

@@ -2,7 +2,8 @@
 
 项目基于 LiveTalking 将文本对话、语音合成和数字人视频驱动接入同一 WebRTC 链路，包含**预生成动作 + 实时 MuseTalk 口型交互链路**（见[交付架构目标](docs/实时数字人交付架构与开发目标.md)）、**多方案本地实验台**以及**单模块与端到端（E2E）评测体系**。E2E 测试从客户端提交文本开始，到本机收到音视频为止，不含麦克风采集、语音识别和设备实际播放延迟。
 
-- **快速体验实验台**：双击根目录 [start_experiment.cmd](start_experiment.cmd) 或运行 `.\start_experiment.ps1`，详见[实验台说明](docs/LiveTalking实验台.md)与[本地实时数字人](docs/realtime-chat.md)。
+- **快速体验实验台**：双击根目录 [start_experiment.cmd](start_experiment.cmd) 或运行 `.\start_experiment.ps1`（默认仅打开工作台界面，不预占显存；支持预设方案与「视频驱动 × TTS」自定义组合，确认素材后点击「生成数字人」再启动后台服务），详见[实验台说明](docs/LiveTalking实验台.md)与[本地实时数字人](docs/realtime-chat.md)。
+- **新视频驱动模型规划与部署（2025–2026）**：面向 RTX 4090 的候选视频驱动路线见[视频驱动选型与路线规划](docs/数字生命视频驱动选型与路线规划_2025-2026.md)，源码/环境/权重落盘步骤见[新视频驱动模型部署与环境搭建指南](docs/新视频驱动模型部署与环境搭建指南.md)。
 - **首次运行 E2E 测评**：建议从 E2E-03 开始，先用 Echo 查看启动参数并做单句连通性检查，再运行 Chat。已部署的同事可直接跳到[运行 E2E-03](#运行-e2e-03)。
 
 ## 项目结构
@@ -61,7 +62,9 @@ local_models/
     avatar_animation/    # MuseTalk、LivePortrait 等上游检出
     emotion/             # 情绪识别上游检出
   envs/                  # 每个推理环境独立的 Conda 前缀
-  models/tts/            # 存放新 TTS 权重、tokenizer 和 codec
+  models/
+    tts/                 # 存放新 TTS 权重、tokenizer 和 codec
+    avatar_animation/    # 存放新视频驱动模型权重（SoulX-FlashHead、Ditto、EchoMimicV3 等）
   cache/                 # 依赖及模型缓存
   results/               # 本地实验和环境安装日志
 ```

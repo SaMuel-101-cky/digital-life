@@ -467,56 +467,344 @@ index 25f0651..ea36c7f 100644
          if self._player:
 diff --git a/web/experiment.html b/web/experiment.html
 new file mode 100644
-index 0000000..0aad2c9
+index 0000000..319ce01
 --- /dev/null
 +++ b/web/experiment.html
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,234 @@
 +<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 +<title>LiveTalking 实验台</title>
 +<style>
-+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#172b28;font:15px system-ui}main{max-width:1120px;margin:auto;padding:28px}header{display:flex;align-items:center;justify-content:space-between}h1{margin:6px 0 22px;font-size:28px}h2{font-size:17px;margin:0 0 12px}a{color:#116650}section{border:1px solid #d7e3df;background:white;padding:18px;border-radius:12px;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}label{display:grid;gap:5px;margin:8px 0}input,select,textarea,button{font:inherit;padding:8px;border:1px solid #bacbc6;border-radius:6px}button{background:#116650;color:white;cursor:pointer}button:disabled{opacity:.45}video{width:100%;height:360px;background:#132522;border-radius:8px}textarea{width:100%;resize:vertical}output{white-space:pre-wrap;display:block;background:#ecf4f1;padding:12px;border-radius:6px;min-height:44px}small{color:#47645a}dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dd{margin:0;font-variant-numeric:tabular-nums}img{max-height:90px;max-width:100%}audio{max-width:100%}input,select{max-width:100%}[hidden]{display:none!important}@media(max-width:710px){.grid{grid-template-columns:1fr}main{padding:16px}}
++*{box-sizing:border-box}
++body{margin:0;background:#f2f5f4;color:#172b28;font:15px/1.45 system-ui,-apple-system,sans-serif}
++main{max-width:1180px;margin:auto;padding:24px}
++header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
++h1{margin:0;font-size:26px}
++h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
++a{color:#116650}
++section{border:1px solid #d7e3df;background:#fff;padding:18px;border-radius:12px;margin-bottom:14px}
++.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
++.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
++.between{justify-content:space-between}
++label{display:grid;gap:5px;margin:6px 0;font-weight:500}
++input,select,textarea,button{font:inherit;padding:8px 10px;border:1px solid #bacbc6;border-radius:6px;background:#fff;color:#172b28}
++select:disabled,input:disabled{background:#f3f6f5;color:#627871;cursor:not-allowed}
++button{background:#116650;color:#fff;border-color:#116650;cursor:pointer;font-weight:500}
++button.secondary{background:#fff;color:#172b28;border-color:#bacbc6}
++button.danger{background:#fff;color:#a12c2c;border-color:#dfb6b6}
++button.primary-lg{padding:10px 22px;font-size:16px}
++button:disabled{opacity:.45;cursor:not-allowed}
++video{width:100%;height:360px;background:#132522;border-radius:8px}
++textarea{width:100%;resize:vertical}
++output{white-space:pre-wrap;display:block;background:#ecf4f1;padding:12px;border-radius:6px;min-height:56px}
++small{color:#47645a;font-weight:400}
++dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
++dd{margin:0;font-variant-numeric:tabular-nums}
++img{max-height:110px;max-width:100%;border-radius:6px;border:1px solid #d7e3df;margin-top:4px}
++audio{max-width:100%;margin-top:4px}
++input,select{max-width:100%}
++.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:500;background:#ecf4f1;color:#116650;border:1px solid #cce0d9}
++.badge.idle{background:#f3f6f5;color:#556b64;border-color:#d7e3df}
++.badge.starting{background:#fef6e7;color:#8a5600;border-color:#f0d8a8}
++.badge.error{background:#fdeeee;color:#a12c2c;border-color:#efc7c7}
++.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#116650;color:#fff;font-size:13px}
++.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
++.module-card{min-width:0;overflow:hidden;border:1px solid #d7e3df;border-radius:10px;padding:12px;background:#f9fbfa;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
++.module-card.future{border-style:dashed;background:#f5f7f6;opacity:.88}
++.module-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-weight:600;font-size:14px}
++.module-head>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.tag{flex-shrink:0;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:#e3f1ec;color:#116650;white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
++.tag.future{background:#e7ecea;color:#5a7068}
++.module-card select{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.module-card small{min-width:0;overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
++.module-value{width:100%;min-width:0;padding:8px 10px;border:1px solid #d7e3df;border-radius:6px;background:#fff;font-weight:600;color:#172b28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
++.upload-box{min-width:0;overflow:hidden;border:1px solid #e1ebe7;border-radius:8px;padding:10px 12px;background:#fbfdfc}
++.upload-box input{width:100%;min-width:0}
++details{margin-top:10px;padding:8px 12px;border:1px solid #e1ebe7;border-radius:8px;background:#fbfdfc}
++summary{cursor:pointer;font-weight:500;color:#2f4c43}
++.launch-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #e4eeea}
++.launch-summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
++.chip{display:inline-flex;align-items:center;gap:4px;background:#ecf4f1;border:1px solid #d7e3df;border-radius:999px;padding:3px 10px;font-size:13px}
++.chip b{color:#116650;font-weight:600}
++.chip.warn{background:#fef6e7;border-color:#f0d8a8;color:#7a4d00}
++.status-line{margin:10px 0 0;font-size:14px;color:#2c4a41}
++.log-box{margin:8px 0 0;padding:10px 12px;background:#132522;color:#dcebe6;border-radius:6px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
++.log-meta{margin-left:8px;font-size:12px;font-weight:400;color:#47645a}
++[hidden]{display:none!important}
++@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:14px}}
 +</style>
-+<main><header><h1>LiveTalking 实验台</h1><a id="home" href="/">打开 LiveTalking 首页</a></header>
-+<section><div class="row"><label>实验方案<select id="preset"></select></label><label id="endpointLabel">LiveTalking 服务<input id="endpoint" type="url" placeholder="http://127.0.0.1:18014"></label><button id="connect">连接</button><button id="disconnect" disabled>断开</button></div><div id="managed" hidden><div class="row"><label>语音服务<select id="ttsOverride"><option value="">按预设</option><option value="cosyvoice">CosyVoice2</option><option value="gpt-sovits">GPT-SoVITS</option><option value="openvoice">OpenVoice + MeloTTS</option><option value="edgetts">Edge TTS</option></select></label><label id="realtimeSourceLabel" hidden>实时优化素材<select id="realtimeSource"><option value="sun">官方 sun</option><option value="custom">自定义人物</option></select></label><button id="startChain">应用素材并启动链路</button><button id="stopChain">停止链路</button></div><label>融合区域手动调整（可选）<input id="geometry" placeholder="左 上 右 下 嘴中心X 嘴中心Y 水平半径 垂直半径"></label><small>在缩放后最长边不超过 512 像素的画面上填写坐标。留空自动定位。换方案或换素材后，点击应用并启动。</small></div><small id="description"></small><p id="status" role="status">尚未连接</p></section>
-+<div class="grid"><div><section><h2>数字人输出</h2><video id="video" controls playsinline></video><div class="row" id="capture"><button id="record" disabled>开始录制</button><a id="download" hidden>下载视频</a></div></section>
-+<section id="offline" hidden><h2>离线回放</h2><label>本地有声视频<input id="movie" type="file" accept="video/*"></label><label>评测记录 run.json<input id="report" type="file" accept=".json"></label></section>
-+<section><h2>核心指标</h2><dl id="metrics"></dl><button id="exportMetrics">导出当前指标</button></section></div>
-+<div id="interactive"><section><h2>人物素材</h2><label id="demoLabel" hidden>素材来源<select id="demo"><option value="">上传自定义素材</option><option value="P1">现有男性示例</option><option value="P2">现有女性示例</option></select></label><label>已准备的头像 ID<input id="avatar" placeholder="留空使用服务默认人物"></label><a href="/avatar.html" target="_blank" rel="noopener">LiveTalking 素材准备</a><label>人物照片预览<input id="portrait" type="file" accept="image/*"></label><img id="preview" alt="人物照片" hidden><button id="prepare">从照片准备头像</button><label>参考录音<input id="reference" type="file" accept="audio/*"></label><audio id="referencePlayer" controls hidden></audio><label>参考录音文本<textarea id="transcript" rows="2"></textarea></label><button id="applyReference" disabled>应用参考音色</button><small id="materialHelp">直接连接模式可用 MuseTalk / Wav2Lip 服务生成头像。CosyVoice2 会话音色更新需要 16 kHz 单声道 PCM WAV。</small></section>
-+<section><h2>交互输入</h2><label>输入方式<select id="inputMode"><option value="chat">LLM 对话</option><option value="echo">原文朗读</option><option value="audio">音频驱动</option></select></label><textarea id="message" rows="3" placeholder="输入你要问数字人的问题"></textarea><label id="driveLabel" hidden>驱动音频<input id="drive" type="file" accept="audio/*"></label><div class="row"><button id="send" disabled>发送</button><button id="interrupt" disabled>打断</button></div><p id="sent"></p><output id="reply" aria-live="polite"></output></section></div></div></main>
-+<script type="module" src="./experiment.js"></script></html>
++<main>
++<header>
++  <h1>LiveTalking 实验台</h1>
++  <div class="row">
++    <span id="runtimeBadge" class="badge idle">后台未启动（未占显存）</span>
++    <a id="home" href="/" hidden>打开 LiveTalking 首页</a>
++  </div>
++</header>
 +
++<section id="configSection">
++  <h2><span class="step-num">1</span>选择预设方案或手动组合模块</h2>
++  <div class="row between">
++    <div class="row">
++      <label>预设方案（快捷填充下方模块）<select id="preset"></select></label>
++      <label id="endpointLabel">LiveTalking 服务<input id="endpoint" type="url" placeholder="http://127.0.0.1:18014"></label>
++      <button id="connect">连接</button>
++    </div>
++    <div class="row">
++      <button id="reconnect" class="secondary" hidden>重新连接画面</button>
++      <button id="disconnect" class="secondary" disabled>断开画面</button>
++      <button id="stopChain" class="danger" hidden disabled>停止服务（释放显存）</button>
++    </div>
++  </div>
 +
++  <div id="modulePanel" class="module-grid">
++    <div class="module-card">
++      <div class="module-head"><span>视频驱动模块</span><span class="tag" id="videoModeTag">分段交互</span></div>
++      <select id="videoModel">
++        <option value="fusion">LivePortrait + MuseTalk 融合</option>
++        <option value="musetalk_realtime">MuseTalk 实时优化</option>
++        <option value="wav2lip">Wav2Lip (256)</option>
++        <option value="musetalk">MuseTalk</option>
++        <option value="liveportrait">LivePortrait</option>
++        <option value="echomimic_v2">EchoMimic V2</option>
++      </select>
++      <small id="videoDesc"></small>
++    </div>
 +
++    <div class="module-card">
++      <div class="module-head"><span>TTS 与声音克隆</span><span class="tag" id="ttsTag">声音克隆</span></div>
++      <select id="ttsModel">
++        <option value="cosyvoice">CosyVoice2</option>
++        <option value="gpt-sovits">GPT-SoVITS</option>
++        <option value="openvoice">OpenVoice V2 + MeloTTS</option>
++        <option value="edgetts">Edge TTS</option>
++      </select>
++      <small id="ttsDesc"></small>
++    </div>
 +
++    <div class="module-card">
++      <div class="module-head"><span>对话模型 (LLM)</span><span class="tag">已接入</span></div>
++      <div class="module-value" id="llmDisplay">服务端配置</div>
++      <small id="llmDesc">读取自 eval/.env（E2E_MODEL）</small>
++    </div>
 +
++    <div class="module-card future">
++      <div class="module-head"><span>ASR 语音识别</span><span class="tag future">后续开发</span></div>
++      <select id="asrModel" disabled><option>暂未接入（规划：SenseVoice / FunASR）</option></select>
++      <small>预留模块区域，当前支持文字输入与上传音频驱动。</small>
++    </div>
 +
++    <div class="module-card future">
++      <div class="module-head"><span>情绪识别</span><span class="tag future">后续开发</span></div>
++      <select id="emotionModel" disabled><option>暂未接入（规划：emotion2vec+）</option></select>
++      <small>预留模块区域，后续将接入情绪识别与表达联动。</small>
++    </div>
++  </div>
++</section>
 +
++<section id="materialSection">
++  <h2><span class="step-num">2</span>确认数字人素材并生成</h2>
++  <div id="managedMaterials" hidden>
++    <div class="row">
++      <label>人物素材来源<select id="materialSource"></select></label>
++      <small id="sourceHint"></small>
++    </div>
++    <div id="demoPreview" class="upload-grid" hidden>
++      <div class="upload-box">
++        <label>示例人物照片</label>
++        <img id="demoPortrait" alt="示例人物照片">
++      </div>
++      <div class="upload-box" id="demoAudioBox">
++        <label>示例参考录音</label>
++        <audio id="demoAudio" controls></audio>
++      </div>
++      <div class="upload-box" id="demoTextBox">
++        <label>示例参考文字</label>
++        <output id="demoTranscript"></output>
++      </div>
++    </div>
++  </div>
 +
++  <div id="directTools" class="row">
++    <label>已准备的头像 ID<input id="avatar" placeholder="留空使用服务默认人物"></label>
++    <a href="/avatar.html" target="_blank" rel="noopener">LiveTalking 素材准备</a>
++  </div>
++
++  <div id="customUploads" class="upload-grid">
++    <div class="upload-box" id="photoField">
++      <label>人物照片<input id="portrait" type="file" accept="image/*"></label>
++      <img id="preview" alt="人物照片" hidden>
++      <div class="row" id="directPrepareWrap"><button id="prepare" class="secondary">从照片准备头像</button></div>
++    </div>
++    <div class="upload-box" id="audioField">
++      <label>参考录音（≤20秒）<input id="reference" type="file" accept="audio/*"></label>
++      <audio id="referencePlayer" controls hidden></audio>
++    </div>
++    <div class="upload-box" id="transcriptField">
++      <label>参考录音文字<textarea id="transcript" rows="3" placeholder="请填写与参考录音内容一致的参考文字"></textarea></label>
++      <div class="row" id="directReferenceWrap"><button id="applyReference" class="secondary" disabled>应用参考音色</button></div>
++    </div>
++  </div>
++
++  <small id="materialHelp">直接连接模式可用 MuseTalk / Wav2Lip 服务生成头像。CosyVoice2 会话音色更新需要 16 kHz 单声道 PCM WAV。</small>
++
++  <details id="geometryWrap" hidden>
++    <summary>融合区域手动调整（可选，留空自动检测人脸）</summary>
++    <label>裁剪与嘴周坐标<input id="geometry" placeholder="左 上 右 下 嘴中心X 嘴中心Y 水平半径 垂直半径"></label>
++    <small>在缩放后最长边不超过 512 像素的画面上填写 8 个整数；留空时系统自动检测正脸。</small>
++  </details>
++
++  <div id="launchBar" class="launch-bar" hidden>
++    <div id="launchSummary" class="launch-summary"></div>
++    <button id="startChain" class="primary-lg">生成数字人</button>
++  </div>
++
++  <p id="status" class="status-line" role="status">尚未连接</p>
++  <details id="logWrap" hidden>
++    <summary>实时启动日志<span id="logMeta" class="log-meta"></span></summary>
++    <pre id="startupLog" class="log-box"></pre>
++  </details>
++</section>
++
++<div class="grid">
++  <div>
++    <section>
++      <h2>数字人输出</h2>
++      <video id="video" controls playsinline></video>
++      <div class="row" id="capture" style="margin-top:10px">
++        <button id="record" disabled>开始录制</button>
++        <a id="download" hidden>下载视频</a>
++      </div>
++    </section>
++    <section id="offline" hidden>
++      <h2>离线回放</h2>
++      <label>本地有声视频<input id="movie" type="file" accept="video/*"></label>
++      <label>评测记录 run.json<input id="report" type="file" accept=".json"></label>
++    </section>
++    <section>
++      <h2>核心指标</h2>
++      <dl id="metrics"></dl>
++      <button id="exportMetrics" class="secondary">导出当前指标</button>
++    </section>
++  </div>
++
++  <div id="interactive">
++    <section>
++      <h2>交互输入</h2>
++      <label>输入方式<select id="inputMode"><option value="chat">LLM 对话</option><option value="echo">原文朗读</option><option value="audio">音频驱动</option></select></label>
++      <textarea id="message" rows="4" placeholder="输入你要问数字人的问题（Ctrl + Enter 快速发送）"></textarea>
++      <label id="driveLabel" hidden>驱动音频<input id="drive" type="file" accept="audio/*"></label>
++      <div class="row" style="margin-top:8px">
++        <button id="send" disabled>发送</button>
++        <button id="interrupt" class="secondary" disabled>打断</button>
++      </div>
++      <p id="sent"></p>
++      <output id="reply" aria-live="polite"></output>
++    </section>
++  </div>
++</div>
++</main>
++<script type="module" src="./experiment.js?v=5"></script></html>
 diff --git a/web/experiment.js b/web/experiment.js
 new file mode 100644
-index 0000000..d3ba900
+index 0000000..cac607e
 --- /dev/null
 +++ b/web/experiment.js
-@@ -0,0 +1,435 @@
+@@ -0,0 +1,850 @@
 +const $ = id => document.getElementById(id);
-+const presets = [
-+  ["融合方案", "分段交互 · LivePortrait + MuseTalk · CosyVoice2 · Qwen"],
-+  ["MuseTalk 实时优化", "流式交互 · MuseTalk CUDA Graph · CosyVoice2 音色缓存 · 官方 sun"],
-+  ["E2E-01", "在线交互 · Wav2Lip · Edge TTS"],
-+  ["E2E-02", "在线交互 · Wav2Lip · CosyVoice2"],
-+  ["E2E-03", "在线交互 · MuseTalk · CosyVoice2"],
-+  ["E2E-04", "在线交互 · MuseTalk · GPT-SoVITS"],
-+  ["E2E-05", "分段交互 · LivePortrait · 所选 TTS"],
-+  ["E2E-06", "分段交互 · EchoMimic V2 · 所选 TTS"],
-+  ["E2E-07", "在线交互 · MuseTalk · OpenVoice"],
-+  ["离线回放", "加载已生成的视频和评测记录"],
++
++const VIDEO_META = {
++  fusion: {
++    label: "LivePortrait + MuseTalk 融合",
++    mode: "分段交互",
++    desc: "LivePortrait 驱动头部与表情动作 + MuseTalk 嘴型融合去重影",
++  },
++  musetalk_realtime: {
++    label: "MuseTalk 实时优化",
++    mode: "流式交互",
++    desc: "低延迟流式优化链路，支持内置官方 sun 或自定义人像底图",
++  },
++  wav2lip: {
++    label: "Wav2Lip (256)",
++    mode: "在线交互",
++    desc: "轻量实时口型同步基线（256 分辨率）",
++  },
++  musetalk: {
++    label: "MuseTalk",
++    mode: "在线交互",
++    desc: "高质量实时嘴型驱动模型",
++  },
++  liveportrait: {
++    label: "LivePortrait",
++    mode: "分段交互",
++    desc: "单图生成自然头部动作与表情",
++  },
++  echomimic_v2: {
++    label: "EchoMimic V2",
++    mode: "分段交互",
++    desc: "音频驱动扩散式表情与姿态生成",
++  },
++};
++
++const TTS_META = {
++  cosyvoice: {
++    label: "CosyVoice2",
++    tag: "声音克隆",
++    desc: "零样本声音克隆，需上传参考录音与对应文字",
++    needsAudio: true,
++    needsTranscript: true,
++  },
++  "gpt-sovits": {
++    label: "GPT-SoVITS",
++    tag: "声音克隆",
++    desc: "声音克隆合成，需上传参考录音与对应文字",
++    needsAudio: true,
++    needsTranscript: true,
++  },
++  openvoice: {
++    label: "OpenVoice V2 + MeloTTS",
++    tag: "音色转换",
++    desc: "MeloTTS 合成 + OpenVoice 音色克隆，需上传参考录音（文字可选）",
++    needsAudio: true,
++    needsTranscript: false,
++  },
++  edgetts: {
++    label: "Edge TTS",
++    tag: "固定音色",
++    desc: "云端固定音色合成，无需参考录音与参考文字",
++    needsAudio: false,
++    needsTranscript: false,
++  },
++};
++
++const PRESETS = [
++  {id: "融合方案", label: "融合方案", video: "fusion", tts: "cosyvoice"},
++  {id: "MuseTalk 实时优化", label: "MuseTalk 实时优化", video: "musetalk_realtime", tts: "cosyvoice"},
++  {id: "E2E-01", label: "E2E-01", video: "wav2lip", tts: "edgetts"},
++  {id: "E2E-02", label: "E2E-02", video: "wav2lip", tts: "cosyvoice"},
++  {id: "E2E-03", label: "E2E-03", video: "musetalk", tts: "cosyvoice"},
++  {id: "E2E-04", label: "E2E-04", video: "musetalk", tts: "gpt-sovits"},
++  {id: "E2E-05", label: "E2E-05", video: "liveportrait", tts: "cosyvoice"},
++  {id: "E2E-06", label: "E2E-06", video: "echomimic_v2", tts: "cosyvoice"},
++  {id: "E2E-07", label: "E2E-07", video: "musetalk", tts: "openvoice"},
++  {id: "自定义组合", label: "自定义组合", custom: true},
++  {id: "离线回放", label: "离线回放", offline: true},
 +];
-+for (const [name] of presets) $("preset").add(new Option(name));
++
++for (const preset of PRESETS) $("preset").add(new Option(preset.label, preset.id));
++
 +let peer, events, session, base, pending, timer, recorder;
 +let managed = false, starting = false, managedVoice;
++let configuredLlm = "", runtimeConfig = null, serverState = null, demoCatalog = {};
++const EXPECTED_CONTROLLER_VERSION = 5;
 +const urls = new Map();
 +let metrics = {};
++
 +const status = message => { $("status").textContent = message; };
++const findPreset = id => PRESETS.find(p => p.id === id);
++const findPresetByModules = (video, tts) => PRESETS.find(p => p.video === video && p.tts === tts);
++const isOffline = () => $("preset").value === "离线回放";
++
 +function measure(name, value) {
 +  metrics[name] = value;
 +  $("metrics").replaceChildren(...Object.entries(metrics).flatMap(([key, val]) => {
@@ -525,6 +813,7 @@ index 0000000..d3ba900
 +    return [label, data];
 +  }));
 +}
++
 +function fileURL(input, target, autoplay = false) {
 +  const file = $(input).files[0];
 +  if (!file) return;
@@ -535,11 +824,12 @@ index 0000000..d3ba900
 +  $(target).hidden = false;
 +  if (autoplay) $(target).play().catch(() => {});
 +}
++
 +async function request(origin, route, payload) {
 +  const body = payload instanceof FormData ? payload : JSON.stringify(payload);
 +  const headers = payload instanceof FormData ? {} : {"Content-Type": "application/json"};
-+  const res = await fetch(origin + route, {method:payload === undefined ? "GET" : "POST",
-+    body, headers, signal:AbortSignal.timeout(30000)});
++  const res = await fetch(origin + route, {method: payload === undefined ? "GET" : "POST",
++    body, headers, signal: AbortSignal.timeout(30000)});
 +  const result = await res.json();
 +  if (!res.ok || (result.code !== undefined && result.code !== 0)) {
 +    throw new Error(result.msg || "HTTP " + res.status);
@@ -547,57 +837,289 @@ index 0000000..d3ba900
 +  return result;
 +}
 +const post = (route, payload) => request(base, route, payload);
++
++function updateRuntimeBadge() {
++  const badge = $("runtimeBadge");
++  if (!managed) {
++    badge.className = "badge " + (peer ? "" : "idle");
++    badge.textContent = peer ? "直连模式：已连接" : "直连模式：未连接";
++    $("reconnect").hidden = true;
++    $("stopChain").hidden = true;
++    return;
++  }
++  if (serverState && serverState.controller_version !== EXPECTED_CONTROLLER_VERSION) {
++    badge.className = "badge error";
++    badge.textContent = "旧版控制器仍在运行，请重新双击 start_experiment.cmd 重启";
++    $("reconnect").hidden = true;
++    $("stopChain").hidden = false;
++    $("stopChain").disabled = false;
++    return;
++  }
++  const phase = serverState?.phase || "idle";
++  $("stopChain").hidden = false;
++  $("stopChain").disabled = phase === "idle" || phase === "error";
++  $("reconnect").hidden = !(phase === "ready" && serverState?.origin && !peer && !isOffline());
++  updateStartupLog(serverState);
++  if (phase === "ready") {
++    const vName = VIDEO_META[serverState.video_model]?.label || serverState.video_model || serverState.preset || "";
++    const tName = TTS_META[serverState.tts]?.label || serverState.tts || "";
++    badge.className = "badge";
++    badge.textContent = `后台运行中：${[vName, tName].filter(Boolean).join(" + ")}`;
++  } else if (phase === "starting") {
++    badge.className = "badge starting";
++    badge.textContent = `后台启动中：${serverState.stage || "准备服务"}`;
++  } else if (phase === "error") {
++    badge.className = "badge error";
++    badge.textContent = "上次启动失败（未占显存）";
++  } else {
++    badge.className = "badge idle";
++    badge.textContent = "后台未启动（未占显存）";
++  }
++}
++
++function updateStartupLog(state) {
++  const wrap = $("logWrap");
++  if (!managed || !state) {
++    wrap.hidden = true;
++    return;
++  }
++  const hasLog = Boolean(state.log_tail || state.log_file);
++  const show = state.phase === "starting" || state.phase === "error" || (state.phase === "ready" && hasLog);
++  wrap.hidden = !show;
++  if (!show) return;
++  const tail = state.log_tail || "等待日志输出...";
++  const lastLine = tail.split("\n").filter(Boolean).slice(-1)[0] || "";
++  const preview = lastLine.length > 60 ? lastLine.slice(0, 60) + "…" : lastLine;
++  $("logMeta").textContent = [state.log_file, preview].filter(Boolean).join(" · ");
++  const box = $("startupLog");
++  if (box.textContent !== tail) {
++    box.textContent = tail;
++    box.scrollTop = box.scrollHeight;
++  }
++  if (state.phase === "error") wrap.open = true;
++}
++
++function syncMaterialSourceOptions() {
++  const select = $("materialSource");
++  const current = select.value;
++  const video = $("videoModel").value;
++  const options = [];
++  if (video === "musetalk_realtime") {
++    options.push(["sun", "内置官方 sun（免上传素材）"]);
++  }
++  options.push(
++    ["custom", "上传自定义素材（照片 / 音频 / 文字）"],
++    ["P1", "内置男性示例 (P1)"],
++    ["P2", "内置女性示例 (P2)"],
++  );
++  select.replaceChildren(...options.map(([value, text]) => new Option(text, value)));
++  if (options.some(([value]) => value === current)) {
++    select.value = current;
++  } else {
++    select.value = video === "musetalk_realtime" ? "sun" : "custom";
++  }
++}
++
++function syncPresetFromModules() {
++  if (isOffline()) return;
++  const match = findPresetByModules($("videoModel").value, $("ttsModel").value);
++  $("preset").value = match ? match.id : "自定义组合";
++}
++
++function refreshUI() {
++  const offline = isOffline();
++  const video = $("videoModel").value;
++  const realtime = video === "musetalk_realtime";
++  if (realtime) $("ttsModel").value = "cosyvoice";
++  $("ttsModel").disabled = realtime || starting;
++  $("videoModel").disabled = starting;
++  const tts = $("ttsModel").value;
++
++  if (!offline) syncMaterialSourceOptions();
++  const source = $("materialSource").value;
++
++  const vMeta = VIDEO_META[video] || {};
++  const tMeta = TTS_META[tts] || {};
++  $("videoModeTag").textContent = vMeta.mode || "";
++  const vDesc = realtime && source !== "sun"
++    ? "自定义或示例人像先由 LivePortrait 生成动作底图，再经 MuseTalk 实时驱动"
++    : (vMeta.desc || "");
++  $("videoDesc").textContent = vDesc;
++  $("videoDesc").title = vDesc;
++  $("videoModel").title = vMeta.label || video;
++  $("ttsTag").textContent = realtime ? "音色缓存优化" : (tMeta.tag || "");
++  const tDesc = realtime
++    ? "实时优化链路固定使用 CosyVoice2（FP16 音色缓存 + CUDA Graph）"
++    : (tMeta.desc || "");
++  $("ttsDesc").textContent = tDesc;
++  $("ttsDesc").title = tDesc;
++  $("ttsModel").title = tMeta.label || tts;
++
++  const llmName = runtimeConfig?.llm || configuredLlm || "由服务端配置";
++  $("llmDisplay").textContent = llmName;
++  $("llmDisplay").title = llmName;
++  const llmDesc = runtimeConfig?.llm
++    ? "当前连接的服务端实际对话模型"
++    : (configuredLlm ? "读取自本机 eval/.env（E2E_MODEL）" : "连接服务后自动读取");
++  $("llmDesc").textContent = llmDesc;
++  $("llmDesc").title = llmDesc;
++
++  $("modulePanel").hidden = offline;
++  $("materialSection").hidden = offline;
++  $("interactive").hidden = offline;
++  $("capture").hidden = offline;
++  $("offline").hidden = !offline;
++
++  $("endpointLabel").hidden = managed || offline;
++  $("connect").hidden = managed || offline;
++  $("disconnect").hidden = offline;
++  $("managedMaterials").hidden = !managed || offline;
++  $("launchBar").hidden = !managed || offline;
++  $("directTools").hidden = managed || offline;
++  $("directPrepareWrap").hidden = managed;
++  $("directReferenceWrap").hidden = managed;
++  $("materialHelp").hidden = managed;
++
++  if (!offline) {
++    const showUploads = !managed || source === "custom";
++    const showDemoPreview = managed && (source === "P1" || source === "P2");
++    $("customUploads").hidden = !showUploads;
++    $("photoField").hidden = !showUploads;
++    $("audioField").hidden = !showUploads || (managed && !tMeta.needsAudio);
++    $("transcriptField").hidden = !showUploads || (managed && !tMeta.needsTranscript);
++    $("demoPreview").hidden = !showDemoPreview;
++    if (showDemoPreview) {
++      const info = demoCatalog[source];
++      if (info?.available) {
++        if ($("demoPortrait").dataset.src !== info.portrait_url) {
++          $("demoPortrait").dataset.src = info.portrait_url;
++          $("demoPortrait").src = info.portrait_url;
++        }
++        if ($("demoAudio").dataset.src !== info.audio_url) {
++          $("demoAudio").dataset.src = info.audio_url;
++          $("demoAudio").src = info.audio_url;
++        }
++        $("demoTranscript").textContent = info.transcript || "（无参考文字）";
++        $("demoAudioBox").hidden = !tMeta.needsAudio;
++        $("demoTextBox").hidden = !tMeta.needsTranscript;
++      } else {
++        $("demoPreview").hidden = true;
++      }
++    }
++    $("geometryWrap").hidden = !managed || video !== "fusion";
++
++    if (managed) {
++      if (source === "sun") {
++        $("sourceHint").textContent = "直接使用内置官方 sun 视频和音频，无需上传素材，直接点击下方「生成数字人」即可。";
++      } else if (source === "P1" || source === "P2") {
++        const available = demoCatalog[source]?.available !== false;
++        $("sourceHint").textContent = available
++          ? `已加载本机内置${source === "P1" ? "男性" : "女性"}示例（下方可预览照片、录音和参考文字），确认后点击「生成数字人」。`
++          : "未找到本机内置示例素材，请切换到「上传自定义素材」。";
++      } else if (!tMeta.needsAudio) {
++        $("sourceHint").textContent = "当前使用 Edge TTS 固定音色，仅需上传人物照片。";
++      } else if (!tMeta.needsTranscript) {
++        $("sourceHint").textContent = "请上传人物照片与参考录音（≤20秒）；参考文字非必需。";
++      } else {
++        $("sourceHint").textContent = "请确认人物照片、参考录音（≤20秒）及对应参考文字，确认后点击「生成数字人」。";
++      }
++      renderLaunchSummary();
++    }
++  }
++  updateRuntimeBadge();
++}
++
++function renderLaunchSummary() {
++  const video = $("videoModel").value;
++  const tts = $("ttsModel").value;
++  const source = $("materialSource").value;
++  const sourceLabel = {sun: "官方 sun", custom: "自定义素材", P1: "男性示例 (P1)", P2: "女性示例 (P2)"}[source] || source;
++  const chips = [
++    ["方案", $("preset").value],
++    ["视频", VIDEO_META[video]?.label || video],
++    ["TTS", TTS_META[tts]?.label || tts],
++    ["LLM", configuredLlm || "eval/.env 配置"],
++    ["素材", sourceLabel],
++  ];
++  const nodes = chips.map(([title, value]) => {
++    const chip = document.createElement("span");
++    chip.className = "chip";
++    const label = document.createElement("b");
++    label.textContent = title;
++    chip.append(label, document.createTextNode(value));
++    return chip;
++  });
++  if (serverState?.phase === "ready" &&
++      (serverState.video_model !== video || serverState.tts !== tts)) {
++    const warn = document.createElement("span");
++    warn.className = "chip warn";
++    warn.textContent = "与当前运行模块不同，点击「生成数字人」将切换服务";
++    nodes.push(warn);
++  }
++  $("launchSummary").replaceChildren(...nodes);
++}
++
 +function disconnect() {
 +  if (recorder?.state === "recording") recorder.stop();
 +  $("record").disabled = true;
 +  peer?.close(); events?.close(); clearInterval(timer);
-+  peer = events = session = pending = null;
++  peer = events = session = pending = runtimeConfig = null;
 +  $("video").srcObject = null;
 +  $("send").disabled = $("interrupt").disabled = $("disconnect").disabled = $("applyReference").disabled = true;
 +  $("connect").disabled = false;
++  refreshUI();
 +}
-+function changePreset() {
-+  disconnect();
-+  managedVoice = undefined;
-+  const offline = $("preset").selectedIndex === presets.length - 1;
-+  $("video").removeAttribute("src");
-+  $("video").load();
-+  for (const id of ["endpointLabel","connect","disconnect","interactive"]) $(id).hidden = offline;
-+  $("offline").hidden = !offline;
-+  $("capture").hidden = offline;
-+  $("managed").hidden = !managed || offline;
-+  $("demoLabel").hidden = !managed;
-+  $("prepare").hidden = managed;
-+  $("applyReference").hidden = managed;
-+  const optimized = $("preset").value === "MuseTalk 实时优化";
-+  $("realtimeSourceLabel").hidden = !optimized;
-+  $("portrait").closest("section").hidden = optimized && $("realtimeSource").value === "sun";
-+  $("geometry").closest("label").hidden = optimized;
-+  $("ttsOverride").disabled = optimized;
-+  if (optimized) $("ttsOverride").value = "";
-+  if (managed) {
-+    $("endpointLabel").hidden = $("connect").hidden = true;
-+    $("home").hidden = true;
-+    $("materialHelp").textContent = "上传照片、录音和对应逐字稿后启动链路。Edge TTS 使用固定音色，可切换到 CosyVoice2 使用参考录音。";
++
++function onPresetChange() {
++  const preset = findPreset($("preset").value);
++  if (!preset) return;
++  if (preset.offline) {
++    disconnect();
++    $("video").removeAttribute("src");
++    $("video").load();
++    metrics = {}; $("metrics").replaceChildren();
++    refreshUI();
++    status("请选择本地有声视频或评测记录 run.json");
++    return;
 +  }
-+  $("description").textContent = presets[$("preset").selectedIndex][1];
-+  $("endpoint").value = localStorage.getItem("live-experiment:" + $("preset").value) || location.origin;
-+  metrics = {}; $("metrics").replaceChildren();
-+  status(offline ? "请选择本地视频" : "请选择对应预设的服务地址");
++  if (!preset.custom) {
++    $("videoModel").value = preset.video;
++    $("ttsModel").value = preset.tts;
++  }
++  if (!managed) {
++    disconnect();
++    $("endpoint").value = localStorage.getItem("live-experiment:" + $("preset").value) || location.origin;
++    status("请填写对应服务地址后点击连接");
++  } else if (!peer && !starting) {
++    status("已填充模块配置，确认素材后点击「生成数字人」启动后台服务");
++  }
++  refreshUI();
 +}
++
++function onModuleChange() {
++  if ($("videoModel").value === "musetalk_realtime") {
++    $("ttsModel").value = "cosyvoice";
++  }
++  syncPresetFromModules();
++  if (managed && !peer && !starting) {
++    status("模块组合已更新，确认素材后点击「生成数字人」启动后台服务");
++  }
++  refreshUI();
++}
++
 +async function connect() {
 +  disconnect();
 +  $("connect").disabled = true;
 +  $("disconnect").disabled = false;
-+  status("正在连接");
++  status("正在连接数字人画面...");
 +  const rtc = peer = new RTCPeerConnection();
 +  let previousEnergy, previousVideo;
 +  try {
 +    base = new URL($("endpoint").value).origin;
 +    const {data: config} = await request(base, "/experiment/capabilities");
 +    if (rtc !== peer) return;
-+    $("description").textContent = presets[$("preset").selectedIndex][1] +
-+      " · 实际服务 " + [config.model, managedVoice || config.tts, config.llm].filter(Boolean).join(" / ");
++    runtimeConfig = config;
++    refreshUI();
 +    const stream = new MediaStream();
 +    $("video").srcObject = stream;
 +    rtc.ontrack = ({track}) => {
@@ -605,7 +1127,7 @@ index 0000000..d3ba900
 +      $("record").disabled = !window.MediaRecorder || !stream.getAudioTracks().length || !stream.getVideoTracks().length;
 +      $("video").play().catch(() => {});
 +    };
-+    for (const kind of ["video","audio"]) rtc.addTransceiver(kind,{direction:"recvonly"});
++    for (const kind of ["video", "audio"]) rtc.addTransceiver(kind, {direction: "recvonly"});
 +    await rtc.setLocalDescription(await rtc.createOffer());
 +    const deadline = performance.now() + 10000;
 +    while (rtc.iceGatheringState !== "complete" && performance.now() < deadline) {
@@ -615,7 +1137,7 @@ index 0000000..d3ba900
 +    if (rtc.iceGatheringState !== "complete") throw new Error("ICE 收集超时");
 +    if (rtc !== peer) return;
 +    const offer = rtc.localDescription.toJSON();
-+    if ($("avatar").value.trim()) offer.avatar = $("avatar").value.trim();
++    if (!managed && $("avatar").value.trim()) offer.avatar = $("avatar").value.trim();
 +    const answer = await post("/offer", offer);
 +    if (rtc !== peer) return;
 +    if (!answer.sessionid) throw new Error("服务未建立会话");
@@ -629,9 +1151,10 @@ index 0000000..d3ba900
 +    localStorage.setItem("live-experiment:" + $("preset").value, base);
 +    events = new EventSource(base + "/sse?sessionid=" + encodeURIComponent(session));
 +    events.onopen = () => {
-+      status("已连接");
++      status("数字人已就绪，可以开始交互");
 +      $("send").disabled = $("interrupt").disabled = false;
 +      $("applyReference").disabled = config.tts !== "cosyvoice";
++      updateRuntimeBadge();
 +    };
 +    events.onerror = () => { if (rtc === peer) status("事件流中断，正在重连"); };
 +    events.onmessage = ({data}) => {
@@ -641,9 +1164,9 @@ index 0000000..d3ba900
 +          (!pending || msg.request_id !== pending.id)) return;
 +      if (pending && msg.request_id && msg.request_id !== pending.id) return;
 +      if (msg.event === "stage_latency" && pending && Number.isFinite(msg.seconds)) {
-+        const label = {llm_first_text:"LLM 首字（服务端）", tts_first_pcm:"TTS 首包（合成请求）",
-+          server_first_tts_audio_frame:"服务端首段音频（从提问）",
-+          video_segment:"首段视频生成（含传输）"}[msg.stage];
++        const label = {llm_first_text: "LLM 首字（服务端）", tts_first_pcm: "TTS 首包（合成请求）",
++          server_first_tts_audio_frame: "服务端首段音频（从提问）",
++          video_segment: "首段视频生成（含传输）"}[msg.stage];
 +        if (label && !pending[msg.stage]) {
 +          pending[msg.stage] = true;
 +          measure(label, msg.seconds.toFixed(2) + " 秒");
@@ -657,11 +1180,11 @@ index 0000000..d3ba900
 +      if (msg.event === "chat_error") status("LLM 请求失败，请查看 LiveTalking 日志");
 +      if (msg.status === "cival_reply_video_frame" && pending && !pending.replyFrame) {
 +        pending.replyFrame = true;
-+        measure("首个回复视频帧事件", ((performance.now() - pending.time)/1000).toFixed(2) + " 秒");
++        measure("首个回复视频帧事件", ((performance.now() - pending.time) / 1000).toFixed(2) + " 秒");
 +      }
 +      if (msg.status === "start" && pending && !pending.started) {
 +        pending.started = true;
-+        measure("首播报事件", ((performance.now() - pending.time)/1000).toFixed(2) + " 秒");
++        measure("首播报事件", ((performance.now() - pending.time) / 1000).toFixed(2) + " 秒");
 +        status("正在播报");
 +      }
 +      if (msg.status === "end") status("当前语音段播完");
@@ -685,7 +1208,7 @@ index 0000000..d3ba900
 +            if (pending && !pending.audio && previousEnergy !== undefined &&
 +                r.totalAudioEnergy - previousEnergy > 0.00001) {
 +              pending.audio = true;
-+              measure("首非静音采样（约）", ((performance.now() - pending.time)/1000).toFixed(2) + " 秒");
++              measure("首非静音采样（约）", ((performance.now() - pending.time) / 1000).toFixed(2) + " 秒");
 +            }
 +            previousEnergy = r.totalAudioEnergy;
 +          }
@@ -697,13 +1220,28 @@ index 0000000..d3ba900
 +    if (peer === rtc) { disconnect(); status(error.message); }
 +  }
 +}
++
 +$("connect").onclick = connect;
++$("reconnect").onclick = () => {
++  if (serverState?.phase === "ready" && serverState.origin) {
++    $("endpoint").value = serverState.origin;
++    managedVoice = serverState.tts;
++    connect();
++  }
++};
++$("disconnect").onclick = () => {
++  disconnect();
++  status(managed && serverState?.phase === "ready"
++    ? "已断开画面（后台服务仍在运行，可点「重新连接画面」或「停止服务」）"
++    : "已断开");
++};
++
 +$("record").onclick = () => {
 +  if (recorder?.state === "recording") { recorder.stop(); return; }
 +  try {
 +    const stream = $("video").srcObject;
 +    if (!stream) return;
-+    const options = MediaRecorder.isTypeSupported("video/mp4") ? {mimeType:"video/mp4"} : undefined;
++    const options = MediaRecorder.isTypeSupported("video/mp4") ? {mimeType: "video/mp4"} : undefined;
 +    recorder = new MediaRecorder(stream, options);
 +    const chunks = [], current = recorder;
 +    current.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
@@ -713,7 +1251,7 @@ index 0000000..d3ba900
 +      const mime = current.mimeType || chunks[0].type;
 +      const link = $("download");
 +      if (urls.has("download")) URL.revokeObjectURL(urls.get("download"));
-+      const url = URL.createObjectURL(new Blob(chunks, {type:mime}));
++      const url = URL.createObjectURL(new Blob(chunks, {type: mime}));
 +      urls.set("download", url);
 +      link.href = url;
 +      link.download = "livetalking-" + Date.now() + (mime.includes("mp4") ? ".mp4" : ".webm");
@@ -724,16 +1262,18 @@ index 0000000..d3ba900
 +    $("record").textContent = "结束录制";
 +  } catch (error) { status(error.message); }
 +};
-+$("disconnect").onclick = () => { disconnect(); status("已断开"); };
-+$("preset").onchange = changePreset;
-+$("realtimeSource").onchange = () => {
-+  $("portrait").closest("section").hidden = $("realtimeSource").value === "sun";
-+};
++
++$("preset").onchange = onPresetChange;
++$("videoModel").onchange = onModuleChange;
++$("ttsModel").onchange = onModuleChange;
++$("materialSource").onchange = refreshUI;
++
 +$("inputMode").onchange = () => {
 +  const audio = $("inputMode").value === "audio";
 +  $("driveLabel").hidden = !audio; $("message").hidden = audio;
 +};
-+$("send").onclick = async () => {
++
++async function sendInteraction() {
 +  const type = $("inputMode").value, text = $("message").value.trim();
 +  const audio = $("drive").files[0];
 +  if (type === "audio" ? !audio : !text) { status("请先输入文字或选择音频"); return; }
@@ -753,16 +1293,25 @@ index 0000000..d3ba900
 +      form.append("file", audio); form.append("sessionid", session);
 +      await post("/humanaudio", form);
 +    } else {
-+      await post("/human", {type, text, sessionid:session, request_id:id, interrupt:true});
++      await post("/human", {type, text, sessionid: session, request_id: id, interrupt: true});
 +    }
 +  } catch (e) { if (active === peer) status(e.message); }
-+};
++}
++
++$("send").onclick = sendInteraction;
++$("message").addEventListener("keydown", event => {
++  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !$("send").disabled) {
++    event.preventDefault();
++    sendInteraction();
++  }
++});
++
 +$("interrupt").onclick = async () => {
-+  try { await post("/interrupt_talk",{sessionid:session}); pending = null; status("已请求打断"); }
++  try { await post("/interrupt_talk", {sessionid: session}); pending = null; status("已请求打断"); }
 +  catch (e) { status(e.message); }
 +};
-+$("portrait").onchange = () => fileURL("portrait","preview");
-+$("reference").onchange = () => fileURL("reference","referencePlayer");
++$("portrait").onchange = () => fileURL("portrait", "preview");
++$("reference").onchange = () => fileURL("reference", "referencePlayer");
 +$("applyReference").onclick = async () => {
 +  const file = $("reference").files[0], transcript = $("transcript").value.trim();
 +  if (!file || !transcript) { status("请选择参考 WAV 并填写对应文本"); return; }
@@ -778,7 +1327,7 @@ index 0000000..d3ba900
 +  try {
 +    const origin = new URL($("endpoint").value).origin;
 +    const {data: config} = await request(origin, "/experiment/capabilities");
-+    if (!["musetalk","wav2lip"].includes(config.model))
++    if (!["musetalk", "wav2lip"].includes(config.model))
 +      throw new Error("此服务使用启动时配置的肖像，请选择 MuseTalk 或 Wav2Lip 服务");
 +    const avatar = "experiment_" + crypto.randomUUID().replaceAll("-", "");
 +    const form = new FormData();
@@ -800,13 +1349,13 @@ index 0000000..d3ba900
 +  } catch (error) { status(error.message); }
 +  finally { $("prepare").disabled = false; }
 +};
-+$("movie").onchange = () => fileURL("movie","video",true);
++$("movie").onchange = () => fileURL("movie", "video", true);
 +$("report").onchange = async () => {
 +  try {
 +    const report = JSON.parse(await $("report").files[0].text());
 +    if (report.experiment_metrics && typeof report.experiment_metrics === "object") {
 +      metrics = {}; $("metrics").replaceChildren();
-+      for (const [name,value] of Object.entries(report.experiment_metrics))
++      for (const [name, value] of Object.entries(report.experiment_metrics))
 +        if (typeof value === "string") measure(name, value);
 +      status("已加载实验台导出的指标");
 +      return;
@@ -814,33 +1363,37 @@ index 0000000..d3ba900
 +    const cm = report.client_metrics || report;
 +    const first = cm.metrics?.[0] || {};
 +    const values = [
-+      ["接收帧率",cm.session_received_video_fps," FPS"],
-+      ["首音频等待",first.client_first_non_silent_audio_s," 秒"],
-+      ["首回复视频帧",first.client_first_reply_video_frame_s," 秒"],
-+      ["LLM 首字",first.llm_first_text_s," 秒"],
-+      ["TTS 首包",first.tts_first_server_audio_s," 秒"],
-+      ["视频生成",first.video_after_audio_s," 秒"],
-+      ["GPU 峰值",report.gpu_sampling?.gpu_total_dedicated_peak_mib," MiB"],
-+      ["打断恢复首音频",cm.interruptions?.[0]?.interrupt_to_first_audio_s," 秒"],
++      ["接收帧率", cm.session_received_video_fps, " FPS"],
++      ["首音频等待", first.client_first_non_silent_audio_s, " 秒"],
++      ["首回复视频帧", first.client_first_reply_video_frame_s, " 秒"],
++      ["LLM 首字", first.llm_first_text_s, " 秒"],
++      ["TTS 首包", first.tts_first_server_audio_s, " 秒"],
++      ["视频生成", first.video_after_audio_s, " 秒"],
++      ["GPU 峰值", report.gpu_sampling?.gpu_total_dedicated_peak_mib, " MiB"],
++      ["打断恢复首音频", cm.interruptions?.[0]?.interrupt_to_first_audio_s, " 秒"],
 +    ];
 +    metrics = {}; $("metrics").replaceChildren();
-+    for (const [label,value,unit] of values) if (Number.isFinite(value)) measure(label,value.toFixed(2)+unit);
++    for (const [label, value, unit] of values) if (Number.isFinite(value)) measure(label, value.toFixed(2) + unit);
 +    status(Object.keys(metrics).length ? "已加载历史指标" : "记录中没有可显示的指标");
 +  } catch (e) { status("无法读取评测记录"); }
 +};
 +$("exportMetrics").onclick = () => {
 +  if (!Object.keys(metrics).length) { status("当前还没有指标"); return; }
-+  const payload = {preset:$("preset").value, captured_at:new Date().toISOString(),
-+    experiment_metrics:metrics};
-+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
++  const video = $("videoModel").value, tts = $("ttsModel").value;
++  const payload = {
++    preset: $("preset").value,
++    modules: {video: VIDEO_META[video]?.label || video, tts: TTS_META[tts]?.label || tts, llm: runtimeConfig?.llm || configuredLlm},
++    captured_at: new Date().toISOString(),
++    experiment_metrics: metrics,
++  };
++  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"}));
 +  const link = document.createElement("a");
 +  link.href = url;
 +  link.download = "livetalking-metrics.json";
 +  link.click();
 +  setTimeout(() => URL.revokeObjectURL(url), 3000);
 +};
-+window.addEventListener("pagehide",disconnect);
-+changePreset();
++window.addEventListener("pagehide", disconnect);
 +
 +async function controllerState() {
 +  const response = await fetch("/controller/state");
@@ -850,25 +1403,89 @@ index 0000000..d3ba900
 +}
 +
 +async function controllerCommand(action, body) {
-+  const reply = await fetch("/controller/" + action, {method:"POST", body});
++  const reply = await fetch("/controller/" + action, {method: "POST", body});
 +  const data = await reply.json();
 +  if (!reply.ok) throw new Error(data.error || "控制器请求失败");
 +  return data;
 +}
 +
++function setBusy(busy) {
++  starting = busy;
++  $("startChain").disabled = busy;
++  $("preset").disabled = busy;
++  $("materialSource").disabled = busy;
++  refreshUI();
++}
++
++async function waitForReady() {
++  setBusy(true);
++  try {
++    while (starting) {
++      const update = await controllerState();
++      serverState = update;
++      updateRuntimeBadge();
++      if (update.phase === "error") throw new Error(update.error);
++      if (update.phase === "idle") break;
++      if (update.phase === "ready") {
++        $("avatar").value = "";
++        $("endpoint").value = update.origin;
++        managedVoice = update.tts;
++        await connect();
++        break;
++      }
++      status("正在启动：" + (update.stage || "准备模块服务"));
++      await new Promise(resolve => setTimeout(resolve, 1000));
++    }
++  } finally {
++    setBusy(false);
++  }
++}
++
++function syncFromController(state) {
++  if (state.video_model && VIDEO_META[state.video_model]) {
++    $("videoModel").value = state.video_model;
++  } else if (state.preset && findPreset(state.preset)?.video) {
++    $("videoModel").value = findPreset(state.preset).video;
++  }
++  if (state.tts && TTS_META[state.tts]) {
++    $("ttsModel").value = state.tts;
++  } else if (state.preset && findPreset(state.preset)?.tts) {
++    $("ttsModel").value = findPreset(state.preset).tts;
++  }
++  syncPresetFromModules();
++  refreshUI();
++}
++
++// Initialize default selection (preset 0) before checking controller.
++onPresetChange();
++
 +controllerState().then(state => {
 +  managed = true;
-+  changePreset();
-+  if (state.phase === "ready" && state.preset) {
-+    $("preset").value = state.preset;
-+    changePreset();
++  serverState = state;
++  configuredLlm = state.configured_llm || "";
++  demoCatalog = state.demos || {};
++  if (state.controller_version !== EXPECTED_CONTROLLER_VERSION) {
++    refreshUI();
++    status("检测到旧版后台控制器仍在运行，请重新双击 start_experiment.cmd 以自动更新重启控制器。");
++  } else if (state.phase === "ready") {
++    syncFromController(state);
 +    $("endpoint").value = state.origin;
 +    managedVoice = state.tts;
 +    connect();
++  } else if (state.phase === "starting") {
++    syncFromController(state);
++    waitForReady().catch(error => status(error.message));
++  } else {
++    refreshUI();
++    status("后台尚未启动（未占用显存）。请确认上方模块与素材后，点击「生成数字人」。");
 +  }
 +  setInterval(async () => {
 +    try {
 +      const update = await controllerState();
++      serverState = update;
++      if (update.configured_llm) configuredLlm = update.configured_llm;
++      if (update.demos) demoCatalog = update.demos;
++      updateRuntimeBadge();
 +      if (update.phase === "ready" && !$("interactive").hidden) {
 +        if (Number.isFinite(update.gpu_peak_mib))
 +          measure("本轮 GPU 显存峰值", update.gpu_peak_mib + " MiB");
@@ -884,53 +1501,64 @@ index 0000000..d3ba900
 +      }
 +    } catch { /* The controller may have been closed. */ }
 +  }, 2000);
-+}).catch(() => {});
++}).catch(() => {
++  status("当前为直连模式（未连接到本地实验控制器）。如需使用「生成数字人」自动启动模块，请双击 start_experiment.cmd 打开 http://127.0.0.1:18014/experiment.html。");
++});
 +
 +$("startChain").onclick = async () => {
-+  const image = $("portrait").files[0], audio = $("reference").files[0], demo = $("demo").value;
-+  const builtin = $("preset").value === "MuseTalk 实时优化" && $("realtimeSource").value === "sun";
-+  if (!image && !demo && !builtin) {
-+    status("请先上传人物照片或选择示例"); return;
++  if (serverState && serverState.controller_version !== EXPECTED_CONTROLLER_VERSION) {
++    status("旧版后台控制器仍在运行，请先重新双击 start_experiment.cmd 自动更新重启控制器。");
++    return;
 +  }
++  const video = $("videoModel").value;
++  const tts = $("ttsModel").value;
++  const tMeta = TTS_META[tts] || {};
++  const source = $("materialSource").value;
++  const image = $("portrait").files[0];
++  const audio = $("reference").files[0];
++  const transcript = $("transcript").value.trim();
++
++  if (source === "custom") {
++    if (!image) { status("请先上传人物照片，或在「人物素材来源」中选择内置示例"); return; }
++    if (tMeta.needsAudio && !audio) { status(`当前语音模块（${tMeta.label}）需要上传参考录音`); return; }
++    if (tMeta.needsTranscript && !transcript) { status(`当前语音模块（${tMeta.label}）需要填写参考录音文字`); return; }
++  }
++
 +  const form = new FormData();
 +  form.append("preset", $("preset").value);
-+  form.append("realtime_source", $("realtimeSource").value);
-+  form.append("tts", $("ttsOverride").value);
-+  form.append("demo", demo);
-+  if (image) form.append("photo", image);
-+  if (audio) form.append("reference", audio);
-+  form.append("transcript", $("transcript").value.trim());
-+  form.append("geometry", $("geometry").value.trim());
++  form.append("video_model", video);
++  form.append("tts_model", tts);
++  form.append("realtime_source", source === "sun" ? "sun" : "custom");
++  form.append("demo", (source === "P1" || source === "P2") ? source : "");
++  if (source === "custom") {
++    if (image) form.append("photo", image);
++    if (audio && tMeta.needsAudio) form.append("reference", audio);
++    if (transcript && tMeta.needsTranscript) form.append("transcript", transcript);
++  }
++  if (video === "fusion") {
++    form.append("geometry", $("geometry").value.trim());
++  }
++
 +  disconnect();
-+  starting = true;
-+  $("startChain").disabled = $("stopChain").disabled = $("preset").disabled = true;
 +  try {
-+    await controllerCommand("start", form);
-+    while (starting) {
-+      const update = await controllerState();
-+      if (update.phase === "error") throw new Error(update.error);
-+      if (update.phase === "ready") {
-+        $("avatar").value = "";
-+        $("endpoint").value = update.origin;
-+        managedVoice = update.tts;
-+        await connect();
-+        break;
-+      }
-+      status("正在启动 " + (update.stage || "链路"));
-+      await new Promise(resolve => setTimeout(resolve, 1000));
-+    }
-+  } catch (error) { status(error.message); }
-+  finally {
-+    starting = false;
-+    $("startChain").disabled = $("stopChain").disabled = $("preset").disabled = false;
++    setBusy(true);
++    status("正在提交配置并启动对应模块服务...");
++    serverState = await controllerCommand("start", form);
++    updateRuntimeBadge();
++    await waitForReady();
++  } catch (error) {
++    status(error.message);
++    setBusy(false);
 +  }
 +};
 +
 +$("stopChain").onclick = async () => {
 +  try {
 +    disconnect();
-+    await controllerCommand("stop");
-+    status("链路已停止");
++    serverState = await controllerCommand("stop");
++    $("home").hidden = true;
++    refreshUI();
++    status("后台模块服务已停止，显存已释放");
 +  } catch (error) { status(error.message); }
 +};
 diff --git a/web/index.html b/web/index.html
