@@ -37,10 +37,17 @@ def load_avatar(avatar_id):
     if image is None:
         raise ValueError(f"Could not decode portrait: {path}")
     height, width = image.shape[:2]
+    model = os.environ["AVATAR_WORKER_MODEL"]
+    if model == "flashhead_lite":
+        side = min(height, width)
+        top = (height - side) // 2
+        left = (width - side) // 2
+        cropped = image[top : top + side, left : left + side]
+        return cv2.resize(cropped, (512, 512), interpolation=cv2.INTER_AREA)
     scale = min(1, 512 / max(height, width))
     size = (max(2, int(width * scale) // 2 * 2), max(2, int(height * scale) // 2 * 2))
     resized = cv2.resize(image, size)
-    if os.environ["AVATAR_WORKER_MODEL"] == "echomimic_v2":
+    if model == "echomimic_v2":
         y, x = (512 - size[1]) // 2, (512 - size[0]) // 2
         return cv2.copyMakeBorder(resized, y, y, x, x, cv2.BORDER_CONSTANT)
     return resized
@@ -82,6 +89,8 @@ def render_clip(url, chunks, size):
 
 @register("avatar", "liveportrait")
 @register("avatar", "echomimic_v2")
+@register("avatar", "flashhead_lite")
+@register("avatar", "ditto")
 class BufferedVideoAvatar(BaseAvatar):
     def __init__(self, opt, model, avatar):
         super().__init__(opt)
@@ -161,7 +170,7 @@ class BufferedVideoAvatar(BaseAvatar):
         processor = Thread(target=self.process_frames, args=(quit_event,))
         processor.start()
         executor = ThreadPoolExecutor(max_workers=1)
-        prefetch = self.opt.model == "echomimic_v2"
+        prefetch = self.opt.model in ("echomimic_v2", "flashhead_lite", "ditto")
         future = None
         clip_generation = None
         render_started = None

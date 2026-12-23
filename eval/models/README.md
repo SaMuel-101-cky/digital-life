@@ -17,6 +17,9 @@ $py = '.\local_models\envs\livetalking\python.exe'
 # 运行补测新增 TTS（11–19，可按需只传优先批次如 11 12 13）
 & $py -B .\eval\models\run_avatar_suite.py --cases tts-new --label M4090 --dry-run
 & $py -B .\eval\models\run_avatar_suite.py --cases 11 12 13 --label M4090
+# 运行补测新增视频驱动（20–23：SoulX-FlashHead Lite/Pro、Ditto-TalkingHead、EchoMimic V3 Flash）
+& $py -B .\eval\models\run_avatar_suite.py --cases video-new --label M4090 --dry-run
+& $py -B .\eval\models\run_avatar_suite.py --cases 20 22 23 --label M4090
 # 离线计算 W 列 CER (%) 和 X 列音色 SIM (0–1)
 .\local_models\envs\cosyvoice3\python.exe -B .\eval\models\tts_quality.py .\local_models\results\modules\suite-<时间戳> --asr-backend whisper --asr-model medium
 ~~~
@@ -42,6 +45,10 @@ $py = '.\local_models\envs\livetalking\python.exe'
 | 16 MOSS-TTS-Nano ONNX | 纯 CPU ONNX Runtime 流式 codec 解码（无需 GPU），缓存参考音编码。 |
 | 18 MOSS-TTS-Realtime | 单轮流式 session + `MOSS-Audio-Tokenizer` 24 kHz 流式解码。 |
 | 19 ZONOS3-Mini | PyTorch 参考实现前缀流式解码（44.1 kHz），离线复用 `.hf-hub` 缓存。 |
+| 20 SoulX-FlashHead Lite | 同一张图和 WAV，Lite（LTX VAE，4 步，512×512，25 FPS 流式分块）。通过 `video_bench_runner.py` 记录加载耗时、生成吞吐 FPS、整次耗时与显存峰值；无 Triton 时自动关闭 `torch.compile`。 |
+| 21 SoulX-FlashHead Pro | 同一张图和 WAV，Pro（Wan VAE，4 步，512×512，25 FPS 流式分块）。计时口径同 20。 |
+| 22 Ditto-TalkingHead | 同一张图和 WAV，25 FPS 运动空间扩散。默认自动优先检测本机 `ditto_trt_4090`（需 TensorRT），否则回退 `ditto_pytorch`；可用 `--ditto-data-root` 与 `--ditto-cfg-pkl` 显式指定。 |
+| 23 EchoMimic V3 Flash | 同一张图和 WAV，Flash 8 步、TeaCache 开启、默认 `sequential_cpu_offload`、768×768、25 FPS、上限 81 帧。支持 `--echomimicv3-steps`、`--echomimicv3-video-length`、`--echomimicv3-size`、`--echomimicv3-gpu-mode` 覆盖。 |
 
 01–04、09 的 `--runs` 默认 3。每次离线视频运行会新起进程。05–07 默认用相同参考声音和五句短文本，每个模型加载一次、预热一条、测 3 轮。08、10 用 `--emotion-runs` 控制正式样本数。冷启动加载时间单独记录。若要统计多次启动，应重复启动独立批次并比较各批 `L` 列，避免把首个冷启动与后续启动混在一个平均值里。
 

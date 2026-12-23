@@ -26,11 +26,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from integrations.tts.engines import NEW_TTS_CASES, TTS_SPECS
 
+NEW_VIDEO_CASES = ("20", "21", "22", "23")
 AVATARS = {
     "02": ("MuseTalk", "musetalk", "speech.wav"),
     "03": ("LivePortrait", "liveportrait", "driving.mp4"),
     "04": ("echomimic_v2", "echomimicv2", None),
     "09": ("SadTalker", "sadtalker", "speech.wav"),
+    "20": ("SoulX-FlashHead", "flashhead", "speech.wav"),
+    "21": ("SoulX-FlashHead", "flashhead", "speech.wav"),
+    "22": ("ditto-talkinghead", "ditto", "speech.wav"),
+    "23": ("echomimic_v3", "echomimicv3", "speech.wav"),
 }
 AUDIO_ENVS = {
     "05": "cosyvoice",
@@ -45,6 +50,10 @@ MODELS = {
                ("Wav2Lip", "MuseTalk", "LivePortrait", "EchoMimic V2", "CosyVoice 2",
                 "GPT-SoVITS", "OpenVoice V2 + MeloTTS", "emotion2vec", "SadTalker", "Qwen2-Audio"))),
     **{spec.case: spec.name for spec in TTS_SPECS},
+    "20": "SoulX-FlashHead Lite",
+    "21": "SoulX-FlashHead Pro",
+    "22": "Ditto-TalkingHead",
+    "23": "EchoMimic V3 Flash",
 }
 TTS_CASES = ("05", "06", "07") + NEW_TTS_CASES
 CPU_CASES = ("08", "16")
@@ -256,6 +265,22 @@ def case_command(args, case, output_root, case_dir):
             command += ["--source", str(args.assets_root / "portrait.png"), "--drive", str(args.assets_root / drive)]
         if case == "02" and args.musetalk_fp16:
             command += ["--musetalk-fp16"]
+        if case in NEW_VIDEO_CASES:
+            command += ["--local-root", str(args.local_root), "--seed", str(args.seed)]
+            if case in ("20", "21") and getattr(args, "flashhead_no_compile", False):
+                command += ["--flashhead-no-compile"]
+            if case == "22":
+                if getattr(args, "ditto_data_root", None):
+                    command += ["--ditto-data-root", str(args.ditto_data_root)]
+                if getattr(args, "ditto_cfg_pkl", None):
+                    command += ["--ditto-cfg-pkl", str(args.ditto_cfg_pkl)]
+            if case == "23":
+                command += [
+                    "--echomimicv3-steps", str(getattr(args, "echomimicv3_steps", 8)),
+                    "--echomimicv3-video-length", str(getattr(args, "echomimicv3_video_length", 81)),
+                    "--echomimicv3-size", str(getattr(args, "echomimicv3_size", 768)),
+                    "--echomimicv3-gpu-mode", str(getattr(args, "echomimicv3_gpu_mode", "sequential_cpu_offload")),
+                ]
         return command, repo
     interpreter = (args.qwen_python if case == "10" else None) or envs / AUDIO_ENVS[case] / "python.exe"
     args_by_name = {"root": args.local_root, "out": case_dir, "reference": args.reference,
@@ -370,7 +395,7 @@ def excel_values(metrics, samples, status):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cases", nargs="+", choices=[*MODELS, "all", "tts-new"], default=["01", "03", "09", "02"])
+    parser.add_argument("--cases", nargs="+", choices=[*MODELS, "all", "tts-new", "video-new"], default=["01", "03", "09", "02"])
     parser.add_argument("--runs", type=int, default=3, help="Video process runs or Wav2Lip requests")
     parser.add_argument("--tts-rounds", type=int, default=3)
     parser.add_argument("--emotion-runs", type=int, default=10)
@@ -391,6 +416,13 @@ def main():
     parser.add_argument("--gpu-index", type=int, default=0)
     parser.add_argument("--wav2lip-batch", type=int, default=16)
     parser.add_argument("--musetalk-fp16", action="store_true")
+    parser.add_argument("--flashhead-no-compile", action="store_true")
+    parser.add_argument("--ditto-data-root", type=Path)
+    parser.add_argument("--ditto-cfg-pkl", type=Path)
+    parser.add_argument("--echomimicv3-steps", type=int, default=8)
+    parser.add_argument("--echomimicv3-video-length", type=int, default=81)
+    parser.add_argument("--echomimicv3-size", type=int, default=768)
+    parser.add_argument("--echomimicv3-gpu-mode", default="sequential_cpu_offload")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if min(args.runs, args.tts_rounds, args.emotion_runs, args.threads, args.wav2lip_batch) < 1:
@@ -419,6 +451,8 @@ def main():
             expanded.extend(MODELS)
         elif item == "tts-new":
             expanded.extend(NEW_TTS_CASES)
+        elif item == "video-new":
+            expanded.extend(NEW_VIDEO_CASES)
         else:
             expanded.append(item)
     cases = list(dict.fromkeys(expanded))
@@ -436,7 +470,7 @@ def main():
                 "platform": platform.platform(), "processor": platform.processor(),
                 "project_revision": revision(args.local_root),
                 "benchmark_files": [file_record(HERE / name) for name in (
-                    "run_avatar_suite.py", "avatar_bench.py", "audio_bench.py", "evidence.py"
+                    "run_avatar_suite.py", "avatar_bench.py", "video_bench_runner.py", "audio_bench.py", "evidence.py"
                 )], "cases": statuses}
     for case in cases:
         case_id = f"{args.label}-{case}"

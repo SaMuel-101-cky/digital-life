@@ -18,7 +18,7 @@ if str(REPO) not in sys.path:
 from eval.e2e.e2e_suite import E2E_CASES
 from integrations.tts.engines import NEW_TTS_SLUGS, TTS_BY_SLUG
 
-VIDEO_WORKERS = {"liveportrait": 9871, "echomimic_v2": 9872}
+VIDEO_WORKERS = {"liveportrait": 9871, "echomimic_v2": 9872, "flashhead_lite": 9873, "ditto": 9874}
 SUPPORTED_TTS = ("cosyvoice", "edgetts", "gpt-sovits", "openvoice") + NEW_TTS_SLUGS
 HTTP_PCM_TTS_PORTS = {
     "openvoice": 9883,
@@ -88,7 +88,7 @@ def stop_process(process):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", required=True, choices=E2E_CASES)
-    parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk", "liveportrait", "echomimic_v2"))
+    parser.add_argument("--model", required=True, choices=("wav2lip", "musetalk", "liveportrait", "echomimic_v2", "flashhead_lite", "ditto"))
     parser.add_argument("--avatar", required=True)
     parser.add_argument("--tts", required=True, choices=SUPPORTED_TTS)
     parser.add_argument("--local-root", type=Path, default=REPO)
@@ -183,6 +183,12 @@ def main():
         record["source_revisions"]["FasterLivePortrait"] = source_revision(local / "local_models/repos/avatar_animation/FasterLivePortrait")
     if args.model == "echomimic_v2":
         record["source_revisions"]["echomimic_v2"] = source_revision(local / "local_models/repos/avatar_animation/echomimic_v2")
+    if args.model == "flashhead_lite":
+        record["source_revisions"]["SoulX-FlashHead"] = source_revision(local / "local_models/repos/avatar_animation/SoulX-FlashHead")
+    if args.model == "ditto":
+        record["source_revisions"]["ditto-talkinghead"] = source_revision(local / "local_models/repos/avatar_animation/ditto-talkinghead")
+    if args.tts in ("cosyvoice3", "cosyvoice3-rl"):
+        record["source_revisions"]["CosyVoice3"] = source_revision(local / "local_models/repos/tts/CosyVoice3")
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     try:
         if args.model in VIDEO_WORKERS and not args.launcher:

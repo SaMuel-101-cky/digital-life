@@ -22,8 +22,9 @@ def require_valid_output(returncode, has_video, duration):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=["02", "03", "04", "09"])
+    parser.add_argument("case", choices=["02", "03", "04", "09", "20", "21", "22", "23"])
     parser.add_argument("--repo", required=True, type=Path)
+    parser.add_argument("--local-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--source", type=Path)
     parser.add_argument("--drive", type=Path)
     parser.add_argument("--checkpoint", type=Path)
@@ -31,6 +32,14 @@ def main():
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[2] / "local_models/results/modules")
     parser.add_argument("--gpu-index", type=int, default=0)
     parser.add_argument("--musetalk-fp16", action="store_true")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--flashhead-no-compile", action="store_true")
+    parser.add_argument("--ditto-data-root", type=Path)
+    parser.add_argument("--ditto-cfg-pkl", type=Path)
+    parser.add_argument("--echomimicv3-steps", type=int, default=8)
+    parser.add_argument("--echomimicv3-video-length", type=int, default=81)
+    parser.add_argument("--echomimicv3-size", type=int, default=768)
+    parser.add_argument("--echomimicv3-gpu-mode", default="sequential_cpu_offload")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--label", default="M-LOCAL", help="Machine/experiment label, e.g. M3080TI")
     args = parser.parse_args()
@@ -100,6 +109,32 @@ def main():
         if case == "04":
             return ["infer.py", "--config", file_arg(args.echo_config, "--echo-config"),
                     "-W", "768", "-H", "768", "--steps", "30", "--fps", "24"]
+        if case in ("20", "21", "22", "23"):
+            runner = Path(__file__).resolve().with_name("video_bench_runner.py")
+            command = [
+                "-B", str(runner), case,
+                "--repo", str(repo),
+                "--local-root", str(args.local_root.resolve()),
+                "--source", source,
+                "--drive", drive,
+                "--output", str(folder / f"case_{case}.mp4"),
+                "--seed", str(args.seed),
+            ]
+            if case in ("20", "21") and args.flashhead_no_compile:
+                command.append("--no-compile")
+            if case == "22":
+                if args.ditto_data_root:
+                    command += ["--ditto-data-root", str(args.ditto_data_root)]
+                if args.ditto_cfg_pkl:
+                    command += ["--ditto-cfg-pkl", str(args.ditto_cfg_pkl)]
+            if case == "23":
+                command += [
+                    "--echomimicv3-steps", str(args.echomimicv3_steps),
+                    "--echomimicv3-video-length", str(args.echomimicv3_video_length),
+                    "--echomimicv3-size", str(args.echomimicv3_size),
+                    "--echomimicv3-gpu-mode", args.echomimicv3_gpu_mode,
+                ]
+            return command
         return ["inference.py", "--source_image", source, "--driven_audio", drive, "--result_dir", str(folder)]
 
     for run in range(1, args.runs + 1):

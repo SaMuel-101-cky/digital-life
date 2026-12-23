@@ -1,4 +1,4 @@
-"""Excel E2E-01..18 repeatable local experiments."""
+"""Excel E2E-01..20 repeatable local experiments."""
 import argparse
 import csv
 from statistics import mean
@@ -12,7 +12,8 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-E2E_CASES = tuple(f"E2E-{i:02d}" for i in range(1, 19))
+E2E_CASES = tuple(f"E2E-{i:02d}" for i in range(1, 21))
+VIDEO_SUPPLEMENT_CASES = ("E2E-19", "E2E-20")
 
 
 def workbook_tts(path):
@@ -44,6 +45,7 @@ def plan(case, config, mode, step, rounds):
     c = {**config["common"], **config[case]}
     c["stage"] = ("baseline" if case in ("E2E-01","E2E-02") else
                   "video" if case in ("E2E-05","E2E-06") else
+                  "video_supplement" if case in VIDEO_SUPPLEMENT_CASES else
                   "tts_supplement" if case in E2E_CASES[7:] else "voice")
     if c["stage"] == "video":
         selected = config.get("selected_tts")

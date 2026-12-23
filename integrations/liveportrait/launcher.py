@@ -6,6 +6,12 @@ from pathlib import Path
 import sys
 
 REPO = Path(__file__).resolve().parents[2]
+DEFAULT_WORKER_PORTS = {
+    "liveportrait": 9871,
+    "echomimic_v2": 9872,
+    "flashhead_lite": 9873,
+    "ditto": 9874,
+}
 
 def add_backend(source, model="liveportrait"):
     module_anchor = "    _avatar_modules = {\n"
@@ -30,7 +36,7 @@ def main():
     parser.add_argument("--local-root", type=Path, default=REPO)
     parser.add_argument("--livetalking", type=Path)
     parser.add_argument("--portrait", type=Path)
-    parser.add_argument("--model", choices=("liveportrait", "echomimic_v2"), default="liveportrait")
+    parser.add_argument("--model", choices=tuple(DEFAULT_WORKER_PORTS), default="liveportrait")
     parser.add_argument("--worker-port", type=int)
     parser.add_argument("--tts", default="edgetts")
     parser.add_argument("--tts-server", "--TTS_SERVER", dest="tts_server", default="http://127.0.0.1:9881")
@@ -44,7 +50,7 @@ def main():
     compile(source, str(app), "exec")
     os.environ["AVATAR_WORKER_PORTRAIT"] = str(portrait)
     os.environ["AVATAR_WORKER_MODEL"] = args.model
-    os.environ["AVATAR_WORKER_PORT"] = str(args.worker_port or (9872 if args.model == "echomimic_v2" else 9871))
+    os.environ["AVATAR_WORKER_PORT"] = str(args.worker_port or DEFAULT_WORKER_PORTS[args.model])
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     os.chdir(root)

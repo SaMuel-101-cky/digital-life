@@ -134,5 +134,23 @@
     "tts": "zonos3-mini",
     "tts_server": "http://127.0.0.1:9899",
     "emotion": "off"
+  },
+  "E2E-19": {
+    "model": "flashhead_lite",
+    "avatar": "flashhead_lite",
+    "portrait": "test_assets/video/portrait.png",
+    "worker_port": 9873,
+    "tts": "cosyvoice3",
+    "tts_server": "http://127.0.0.1:9891",
+    "emotion": "off"
+  },
+  "E2E-20": {
+    "model": "ditto",
+    "avatar": "ditto",
+    "portrait": "test_assets/video/portrait.png",
+    "worker_port": 9874,
+    "tts": "cosyvoice3",
+    "tts_server": "http://127.0.0.1:9891",
+    "emotion": "off"
   }
 }
