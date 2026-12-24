@@ -1,0 +1,238 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiveTalking 实验台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#172b28;font:15px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:1180px;margin:auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:26px}
+h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+a{color:#116650}
+section{border:1px solid #d7e3df;background:#fff;padding:18px;border-radius:12px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+label{display:grid;gap:5px;margin:6px 0;font-weight:500}
+input,select,textarea,button{font:inherit;padding:8px 10px;border:1px solid #bacbc6;border-radius:6px;background:#fff;color:#172b28}
+select:disabled,input:disabled{background:#f3f6f5;color:#627871;cursor:not-allowed}
+button{background:#116650;color:#fff;border-color:#116650;cursor:pointer;font-weight:500}
+button.secondary{background:#fff;color:#172b28;border-color:#bacbc6}
+button.danger{background:#fff;color:#a12c2c;border-color:#dfb6b6}
+button.primary-lg{padding:10px 22px;font-size:16px}
+button:disabled{opacity:.45;cursor:not-allowed}
+video{width:100%;height:360px;background:#132522;border-radius:8px}
+textarea{width:100%;resize:vertical}
+output{white-space:pre-wrap;display:block;background:#ecf4f1;padding:12px;border-radius:6px;min-height:56px}
+small{color:#47645a;font-weight:400}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dd{margin:0;font-variant-numeric:tabular-nums}
+img{max-height:110px;max-width:100%;border-radius:6px;border:1px solid #d7e3df;margin-top:4px}
+audio{max-width:100%;margin-top:4px}
+input,select{max-width:100%}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:500;background:#ecf4f1;color:#116650;border:1px solid #cce0d9}
+.badge.idle{background:#f3f6f5;color:#556b64;border-color:#d7e3df}
+.badge.starting{background:#fef6e7;color:#8a5600;border-color:#f0d8a8}
+.badge.error{background:#fdeeee;color:#a12c2c;border-color:#efc7c7}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#116650;color:#fff;font-size:13px}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.module-card{min-width:0;overflow:hidden;border:1px solid #d7e3df;border-radius:10px;padding:12px;background:#f9fbfa;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-content:start}
+.module-card.future{border-style:dashed;background:#f5f7f6;opacity:.88}
+.module-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-weight:600;font-size:14px}
+.module-head>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{flex-shrink:0;font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:#e3f1ec;color:#116650;white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.tag.future{background:#e7ecea;color:#5a7068}
+.module-card select{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.module-card small{min-width:0;overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.module-value{width:100%;min-width:0;padding:8px 10px;border:1px solid #d7e3df;border-radius:6px;background:#fff;font-weight:600;color:#172b28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+.upload-box{min-width:0;overflow:hidden;border:1px solid #e1ebe7;border-radius:8px;padding:10px 12px;background:#fbfdfc}
+.upload-box input{width:100%;min-width:0}
+details{margin-top:10px;padding:8px 12px;border:1px solid #e1ebe7;border-radius:8px;background:#fbfdfc}
+summary{cursor:pointer;font-weight:500;color:#2f4c43}
+.launch-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #e4eeea}
+.launch-summary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#ecf4f1;border:1px solid #d7e3df;border-radius:999px;padding:3px 10px;font-size:13px}
+.chip b{color:#116650;font-weight:600}
+.chip.warn{background:#fef6e7;border-color:#f0d8a8;color:#7a4d00}
+.status-line{margin:10px 0 0;font-size:14px;color:#2c4a41}
+.log-box{margin:8px 0 0;padding:10px 12px;background:#132522;color:#dcebe6;border-radius:6px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.log-meta{margin-left:8px;font-size:12px;font-weight:400;color:#47645a}
+[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:14px}}
+</style>
+<main>
+<header>
+  <h1>LiveTalking 实验台</h1>
+  <div class="row">
+    <span id="runtimeBadge" class="badge idle">后台未启动（未占显存）</span>
+    <a id="home" href="/" hidden>打开 LiveTalking 首页</a>
+  </div>
+</header>
+
+<section id="configSection">
+  <h2><span class="step-num">1</span>选择预设方案或手动组合模块</h2>
+  <div class="row between">
+    <div class="row">
+      <label>预设方案（快捷填充下方模块）<select id="preset"></select></label>
+      <label id="endpointLabel">LiveTalking 服务<input id="endpoint" type="url" placeholder="http://127.0.0.1:18014"></label>
+      <button id="connect">连接</button>
+    </div>
+    <div class="row">
+      <button id="reconnect" class="secondary" hidden>重新连接画面</button>
+      <button id="disconnect" class="secondary" disabled>断开画面</button>
+      <button id="stopChain" class="danger" hidden disabled>停止服务（释放显存）</button>
+    </div>
+  </div>
+
+  <div id="modulePanel" class="module-grid">
+    <div class="module-card">
+      <div class="module-head"><span>视频驱动模块</span><span class="tag" id="videoModeTag">分段交互</span></div>
+      <select id="videoModel">
+        <option value="fusion">LivePortrait + MuseTalk 融合</option>
+        <option value="musetalk_realtime">MuseTalk 实时优化</option>
+        <option value="wav2lip">Wav2Lip (256)</option>
+        <option value="musetalk">MuseTalk</option>
+        <option value="liveportrait">LivePortrait</option>
+        <option value="echomimic_v2">EchoMimic V2</option>
+        <option value="flashhead_lite">SoulX-FlashHead Lite</option>
+        <option value="flashhead_pro">SoulX-FlashHead Pro</option>
+        <option value="ditto">Ditto-TalkingHead</option>
+      </select>
+      <small id="videoDesc"></small>
+    </div>
+
+    <div class="module-card">
+      <div class="module-head"><span>TTS 与声音克隆</span><span class="tag" id="ttsTag">声音克隆</span></div>
+      <select id="ttsModel">
+        <option value="cosyvoice">CosyVoice2</option>
+        <option value="cosyvoice3">CosyVoice3 常规版</option>
+        <option value="gpt-sovits">GPT-SoVITS</option>
+        <option value="openvoice">OpenVoice V2 + MeloTTS</option>
+        <option value="edgetts">Edge TTS</option>
+      </select>
+      <small id="ttsDesc"></small>
+    </div>
+
+    <div class="module-card">
+      <div class="module-head"><span>对话模型 (LLM)</span><span class="tag">已接入</span></div>
+      <div class="module-value" id="llmDisplay">服务端配置</div>
+      <small id="llmDesc">读取自 eval/.env（E2E_MODEL）</small>
+    </div>
+
+    <div class="module-card future">
+      <div class="module-head"><span>ASR 语音识别</span><span class="tag future">后续开发</span></div>
+      <select id="asrModel" disabled><option>暂未接入（规划：SenseVoice / FunASR）</option></select>
+      <small>预留模块区域，当前支持文字输入与上传音频驱动。</small>
+    </div>
+
+    <div class="module-card future">
+      <div class="module-head"><span>情绪识别</span><span class="tag future">后续开发</span></div>
+      <select id="emotionModel" disabled><option>暂未接入（规划：emotion2vec+）</option></select>
+      <small>预留模块区域，后续将接入情绪识别与表达联动。</small>
+    </div>
+  </div>
+</section>
+
+<section id="materialSection">
+  <h2><span class="step-num">2</span>确认数字人素材并生成</h2>
+  <div id="managedMaterials" hidden>
+    <div class="row">
+      <label>人物素材来源<select id="materialSource"></select></label>
+      <small id="sourceHint"></small>
+    </div>
+    <div id="demoPreview" class="upload-grid" hidden>
+      <div class="upload-box">
+        <label>示例人物照片</label>
+        <img id="demoPortrait" alt="示例人物照片">
+      </div>
+      <div class="upload-box" id="demoAudioBox">
+        <label>示例参考录音</label>
+        <audio id="demoAudio" controls></audio>
+      </div>
+      <div class="upload-box" id="demoTextBox">
+        <label>示例参考文字</label>
+        <output id="demoTranscript"></output>
+      </div>
+    </div>
+  </div>
+
+  <div id="directTools" class="row">
+    <label>已准备的头像 ID<input id="avatar" placeholder="留空使用服务默认人物"></label>
+    <a href="/avatar.html" target="_blank" rel="noopener">LiveTalking 素材准备</a>
+  </div>
+
+  <div id="customUploads" class="upload-grid">
+    <div class="upload-box" id="photoField">
+      <label>人物照片<input id="portrait" type="file" accept="image/*"></label>
+      <img id="preview" alt="人物照片" hidden>
+      <div class="row" id="directPrepareWrap"><button id="prepare" class="secondary">从照片准备头像</button></div>
+    </div>
+    <div class="upload-box" id="audioField">
+      <label>参考录音（≤20秒）<input id="reference" type="file" accept="audio/*"></label>
+      <audio id="referencePlayer" controls hidden></audio>
+    </div>
+    <div class="upload-box" id="transcriptField">
+      <label>参考录音文字<textarea id="transcript" rows="3" placeholder="请填写与参考录音内容一致的参考文字"></textarea></label>
+      <div class="row" id="directReferenceWrap"><button id="applyReference" class="secondary" disabled>应用参考音色</button></div>
+    </div>
+  </div>
+
+  <small id="materialHelp">直接连接模式可用 MuseTalk / Wav2Lip 服务生成头像。CosyVoice2 会话音色更新需要 16 kHz 单声道 PCM WAV。</small>
+
+  <details id="geometryWrap" hidden>
+    <summary>融合区域手动调整（可选，留空自动检测人脸）</summary>
+    <label>裁剪与嘴周坐标<input id="geometry" placeholder="左 上 右 下 嘴中心X 嘴中心Y 水平半径 垂直半径"></label>
+    <small>在缩放后最长边不超过 512 像素的画面上填写 8 个整数；留空时系统自动检测正脸。</small>
+  </details>
+
+  <div id="launchBar" class="launch-bar" hidden>
+    <div id="launchSummary" class="launch-summary"></div>
+    <button id="startChain" class="primary-lg">生成数字人</button>
+  </div>
+
+  <p id="status" class="status-line" role="status">尚未连接</p>
+  <details id="logWrap" hidden>
+    <summary>实时启动日志<span id="logMeta" class="log-meta"></span></summary>
+    <pre id="startupLog" class="log-box"></pre>
+  </details>
+</section>
+
+<div class="grid">
+  <div>
+    <section>
+      <h2>数字人输出</h2>
+      <video id="video" controls playsinline></video>
+      <div class="row" id="capture" style="margin-top:10px">
+        <button id="record" disabled>开始录制</button>
+        <a id="download" hidden>下载视频</a>
+      </div>
+    </section>
+    <section id="offline" hidden>
+      <h2>离线回放</h2>
+      <label>本地有声视频<input id="movie" type="file" accept="video/*"></label>
+      <label>评测记录 run.json<input id="report" type="file" accept=".json"></label>
+    </section>
+    <section>
+      <h2>核心指标</h2>
+      <dl id="metrics"></dl>
+      <button id="exportMetrics" class="secondary">导出当前指标</button>
+    </section>
+  </div>
+
+  <div id="interactive">
+    <section>
+      <h2>交互输入</h2>
+      <label>输入方式<select id="inputMode"><option value="chat">LLM 对话</option><option value="echo">原文朗读</option><option value="audio">音频驱动</option></select></label>
+      <textarea id="message" rows="4" placeholder="输入你要问数字人的问题（Ctrl + Enter 快速发送）"></textarea>
+      <label id="driveLabel" hidden>驱动音频<input id="drive" type="file" accept="audio/*"></label>
+      <div class="row" style="margin-top:8px">
+        <button id="send" disabled>发送</button>
+        <button id="interrupt" class="secondary" disabled>打断</button>
+      </div>
+      <p id="sent"></p>
+      <output id="reply" aria-live="polite"></output>
+    </section>
+  </div>
+</div>
+</main>
+<script type="module" src="./experiment.js?v=7"></script></html>

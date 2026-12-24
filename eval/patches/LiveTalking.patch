@@ -467,7 +467,7 @@ index 25f0651..ea36c7f 100644
          if self._player:
 diff --git a/web/experiment.html b/web/experiment.html
 new file mode 100644
-index 0000000..c0950fb
+index 0000000..529def6
 --- /dev/null
 +++ b/web/experiment.html
 @@ -0,0 +1,238 @@
@@ -708,10 +708,10 @@ index 0000000..c0950fb
 +  </div>
 +</div>
 +</main>
-+<script type="module" src="./experiment.js?v=6"></script></html>
++<script type="module" src="./experiment.js?v=7"></script></html>
 diff --git a/web/experiment.js b/web/experiment.js
 new file mode 100644
-index 0000000..756ff20
+index 0000000..ad02fa0
 --- /dev/null
 +++ b/web/experiment.js
 @@ -0,0 +1,875 @@
@@ -825,7 +825,7 @@ index 0000000..756ff20
 +let peer, events, session, base, pending, timer, recorder;
 +let managed = false, starting = false, managedVoice;
 +let configuredLlm = "", runtimeConfig = null, serverState = null, demoCatalog = {};
-+const EXPECTED_CONTROLLER_VERSION = 6;
++const EXPECTED_CONTROLLER_VERSION = 7;
 +const urls = new Map();
 +let metrics = {};
 +

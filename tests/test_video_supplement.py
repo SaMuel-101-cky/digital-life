@@ -227,7 +227,8 @@ class WorkbenchIntegrationTests(unittest.TestCase):
     def test_workbench_registers_e2e_19_to_21_and_matches_frontend(self):
         from workbench import app as wb
 
-        self.assertEqual(wb.CONTROLLER_VERSION, 6)
+        self.assertEqual(wb.CONTROLLER_VERSION, 7)
+        self.assertEqual(wb.WEB, Path(wb.__file__).resolve().parent / "web")
         self.assertEqual(wb.PRESETS["E2E-19"], ("flashhead_lite", "cosyvoice3"))
         self.assertEqual(wb.PRESETS["E2E-20"], ("flashhead_pro", "cosyvoice3"))
         self.assertEqual(wb.PRESETS["E2E-21"], ("ditto", "cosyvoice3"))
@@ -238,8 +239,8 @@ class WorkbenchIntegrationTests(unittest.TestCase):
 
         html = (wb.WEB / "experiment.html").read_text(encoding="utf-8")
         js = (wb.WEB / "experiment.js").read_text(encoding="utf-8")
-        self.assertIn("experiment.js?v=6", html)
-        self.assertIn("EXPECTED_CONTROLLER_VERSION = 6", js)
+        self.assertIn("experiment.js?v=7", html)
+        self.assertIn("EXPECTED_CONTROLLER_VERSION = 7", js)
         for token in ('value="flashhead_lite"', 'value="flashhead_pro"', 'value="ditto"', 'value="cosyvoice3"'):
             self.assertIn(token, html)
         for token in ('id: "E2E-19"', 'id: "E2E-20"', 'id: "E2E-21"', "cosyvoice3:"):

@@ -19,9 +19,10 @@ from dotenv import dotenv_values
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-WEB = ROOT / "LiveTalking/web"
+WEB = Path(__file__).resolve().parent / "web"
+LIVETALKING_WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
-CONTROLLER_VERSION = 6
+CONTROLLER_VERSION = 7
 DEMO_PACK = ROOT / "test_assets/video/man_and_woman"
 LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
 LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
@@ -430,7 +431,24 @@ class Controller:
                                                               "stage_key": self.state.get("stage_key")}
 
 
+def sync_livetalking_web():
+    if not LIVETALKING_WEB.is_dir():
+        return
+    for name in ("experiment.html", "experiment.js"):
+        src = WEB / name
+        dst = LIVETALKING_WEB / name
+        if not src.is_file():
+            continue
+        try:
+            data = src.read_bytes()
+            if not dst.is_file() or dst.read_bytes() != data:
+                dst.write_bytes(data)
+        except OSError:
+            pass
+
+
 async def main():
+    sync_livetalking_web()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=18014)
     local_ffmpeg = MODELS / "envs/ffmpeg/Library/bin/ffmpeg.exe"
