@@ -16,6 +16,24 @@ class Fragmented(io.BytesIO):
         return super().read(min(size, 3))
 
 class AudioTests(unittest.TestCase):
+    @patch.dict(os.environ, {"CIVAL_E2E_RUN_DIR": "test-run"})
+    @patch("eval.cival_e2e_events.record_stage")
+    def test_avatar_segment_is_not_registered_twice(self, record):
+        tts, _ = self.make_tts()
+        info = {"request_id": "reply", "tts_segment_id": "avatar-segment"}
+        tts.put_msg_txt("hello", info)
+        self.assertEqual(tts.msgqueue.get_nowait(), ("hello", info))
+        record.assert_not_called()
+
+        # Backends without avatar-side tracking still need a unique ID per sentence.
+        request = {"request_id": "reply"}
+        for text in ("one", "two"):
+            tts.put_msg_txt(text, request)
+        ids = [tts.msgqueue.get_nowait()[1]["tts_segment_id"] for _ in range(2)]
+        self.assertEqual(len(set(ids)), 2)
+        self.assertNotIn("tts_segment_id", request)
+        self.assertEqual([call.args[3]["tts_segment_id"] for call in record.call_args_list], ids)
+
     def test_arbitrary_boundaries_and_final_padding(self):
         from integrations.cosyvoice.adapter import pcm_frames
         frames = list(pcm_frames(Fragmented(b"\x00\x80\x00\x00\xff\x7f"), 2, lambda: True))

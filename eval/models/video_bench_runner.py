@@ -217,6 +217,8 @@ def resolve_ditto_backend(
 def run_ditto(args: argparse.Namespace) -> None:
     import librosa
     import numpy as np
+    # Preload PyTorch's CUDA/cuDNN DLLs before ONNX Runtime creates sessions.
+    import torch  # noqa: F401
 
     repo = args.repo.resolve()
     data_root, cfg_pkl, backend = resolve_ditto_backend(repo, args.ditto_data_root, args.ditto_cfg_pkl)

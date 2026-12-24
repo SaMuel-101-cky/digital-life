@@ -1,5 +1,6 @@
 """Excel E2E-01..21 repeatable local experiments."""
 import argparse
+from contextlib import nullcontext
 import csv
 from statistics import mean
 import json
@@ -9,6 +10,13 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
+
+if __package__:
+    from .run_supplement_dataset import dataset_plan
+    from .video_services import input_paths, managed_services
+else:
+    from run_supplement_dataset import dataset_plan
+    from video_services import input_paths, managed_services
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -77,6 +85,20 @@ def plan(case, config, mode, step, rounds):
     return c, jobs
 
 
+def dataset_rows(data, record):
+    metrics = record.get("client_metrics", {})
+    for trial in metrics.get("metrics", []):
+        key = trial["dataset_case"]
+        interrupt = next(c["type"] for c in data["cases"] if c["id"] == key) == "interrupt"
+        job = ("interrupt-" if interrupt else "") + key + "-" + str(trial["repeat"])
+        detail = dict(metrics, metrics=[trial], interruptions=[trial.get("recovery", {})],
+                      request_count=1, completed_reply_count=int(trial["success"]),
+                      failures=[f for f in metrics.get("failures", [])
+                                if (f.get("dataset_case"), f.get("repeat")) == (key, trial["repeat"])])
+        yield report_row(job, dict(record, client_metrics=detail,
+                                   status="completed" if trial["success"] else "failed"))
+
+
 def report_row(job, record):
     metrics = record.get("client_metrics", {})
     requests = [r for r in metrics.get("metrics", []) if not r.get("interruption_recovery")]
@@ -105,11 +127,34 @@ def main():
     p.add_argument("--mode", choices=["chat","echo"], default="chat")
     p.add_argument("--step", choices=["long","interrupt","both"], default="both")
     p.add_argument("--rounds", type=int, default=0)
+    p.add_argument("--legacy-timed", action="store_true", help="Use the old timed video protocol")
+    p.add_argument("--dataset-case", action="append", help="Performance question ID, repeatable")
+    p.add_argument("--repeats", type=int, help="Repeat each selected question")
     p.add_argument("--config", type=Path, default=HERE/"e2e_cases.json")
     p.add_argument("--selected-tts", choices=("cosyvoice", "gpt-sovits", "openvoice"),
                    help="Override the selected voice baseline for E2E-05 or E2E-06")
+    p.add_argument("--portrait", type=Path, help="Portrait image for E2E-19..21")
+    p.add_argument("--reference-audio", type=Path, help="CosyVoice3 reference WAV for E2E-19..21")
+    text = p.add_mutually_exclusive_group()
+    text.add_argument("--reference-text", help="Exact transcript of the reference audio")
+    text.add_argument("--reference-text-file", type=Path, help="UTF-8 transcript file")
+    p.add_argument("--use-existing-services", action="store_true",
+                   help="Use manually started services for E2E-19..21")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    use_dataset = a.case in VIDEO_SUPPLEMENT_CASES and not a.legacy_timed
+    if (a.dataset_case or a.repeats is not None) and not use_dataset:
+        p.error("Dataset options require E2E-19..21 without --legacy-timed")
+    if a.repeats is not None and (a.repeats < 1 or a.rounds):
+        p.error("Use positive --repeats without --rounds")
+    data = None
+    video_options = any(value is not None for value in
+                        (a.portrait, a.reference_audio, a.reference_text, a.reference_text_file))
+    if (video_options or a.use_existing_services) and a.case not in VIDEO_SUPPLEMENT_CASES:
+        p.error("Video input options are for E2E-19..21")
+    if a.use_existing_services and any(value is not None for value in
+                                       (a.reference_audio, a.reference_text, a.reference_text_file)):
+        p.error("Reference overrides require managed services; restart the TTS service to use them manually")
     try:
         config = json.loads(a.config.read_text(encoding="utf-8-sig"))
         if a.selected_tts:
@@ -121,6 +166,25 @@ def main():
             if not config["selected_tts"]:
                 p.error("Select E2E-03 / E2E-04 / E2E-07 in Excel B4 (sheet 5) and save first")
         c, jobs = plan(a.case, config, a.mode, a.step, a.rounds)
+        if use_dataset:
+            data = dataset_plan(a.dataset_case, a.repeats, step=a.step, rounds=a.rounds)
+            jobs = [("dataset", 1, 1)]
+            c.pop("prompt_file", None)
+            c["dataset_version"] = data["version"]
+            c["questions"] = {q["id"]: q.get("recommended_repeats", data["protocol"][q["type"]+"_repeat_count"])
+                              for q in data["cases"]}
+            print(data["dataset_id"], data["version"], c["questions"], flush=True)
+        if a.case in VIDEO_SUPPLEMENT_CASES:
+            for key, value in (("portrait", a.portrait), ("reference_audio", a.reference_audio),
+                               ("reference_text_file", a.reference_text_file)):
+                if value is not None:
+                    c[key] = str(value.resolve())
+            if a.reference_text is not None:
+                c["reference_text"] = a.reference_text
+                c.pop("reference_text_file", None)
+            elif a.reference_text_file is not None:
+                c.pop("reference_text", None)
+            input_paths(ROOT, c, Path("reference.txt"))
     except ValueError as exc:
         p.error(str(exc))
     env = dict(os.environ, PYTHONIOENCODING="utf-8", CIVAL_INTERRUPT_TEXT=c["interrupt_text"])
@@ -158,6 +222,26 @@ def main():
     else:
         env.pop("CIVAL_EMOTION_COMMAND", None)
     base = ROOT/"local_models/results/e2e"/a.case/(a.mode+"-"+datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
+    if data:
+        snapshot = base / "selected_dataset.json"
+        if not a.dry_run:
+            base.mkdir(parents=True, exist_ok=True)
+            snapshot.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        args += ["--dataset", str(snapshot), "--reply-timeout", "300"]
+        env.setdefault("CIVAL_TTS_BUSY_RETRY_S", "120")
+    services = (managed_services(ROOT, c, base/"services", dry_run=a.dry_run)
+                if a.case in VIDEO_SUPPLEMENT_CASES and not a.use_existing_services else nullcontext())
+    if a.use_existing_services:
+        print("Using existing services; verify the TTS reference matches the configuration.", file=sys.stderr)
+    try:
+        with services:
+            return run_jobs(a, c, jobs, args, env, base, data)
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"E2E failed: {exc}", file=sys.stderr)
+        return 1
+
+
+def run_jobs(a, c, jobs, args, env, base, data=None):
     print(base, flush=True)
     summary = {"case":a.case,"mode":a.mode,"settings":c,"jobs":[]}
     rows = []
@@ -168,7 +252,7 @@ def main():
             cmd.append("--skip-interruption")
         if a.dry_run:
             cmd.append("--dry-run")
-        print(job, seconds, "seconds", c["emotion"], flush=True)
+        print(job, "question-based" if data else f"{seconds} seconds", c["emotion"], flush=True)
         result = subprocess.run(cmd, cwd=ROOT, env=env)
         paths = list(folder.glob("*/run.json"))
         record = json.loads(paths[0].read_text(encoding="utf8")) if paths else {}
@@ -179,14 +263,19 @@ def main():
             fps=metrics.get("session_received_video_fps"), failures=metrics.get("failures"), interruptions=metrics.get("interruptions")))
         if not a.dry_run:
             base.mkdir(parents=True,exist_ok=True)
-            rows.append(dict(case=a.case,stage=c["stage"],model=c["model"],tts=c["tts"],
-                             mode=a.mode,**report_row(job,record)))
+            details = list(dataset_rows(data, record)) if data else []
+            for detail in details or [report_row(job, record)]:
+                rows.append(dict(case=a.case,stage=c["stage"],model=c["model"],tts=c["tts"],
+                                 mode=a.mode,**detail))
             trials = [r for r in rows if r["job"].startswith("interrupt-")]
             ok = [r for r in trials if r["status"]=="completed" and r["recovery_audio_s"] is not None
                   and r["recovery_video_s"] is not None]
             summary["recovery"] = dict(completed=len(ok), attempted=len(trials),
                 mean_audio_s=round(mean(r["recovery_audio_s"] for r in ok),6) if ok else None)
             long = next((r for r in rows if r["job"]=="long" and r["status"]=="completed"),{})
+            if data:
+                normal = [t for t in metrics.get("metrics", []) if t["success"] and "recovery" not in t]
+                long = report_row(job, dict(record, client_metrics=dict(metrics, metrics=normal)))
             summary["excel"] = dict(J=long.get("fps"),K=long.get("llm_first_text_s"),
                 L=long.get("tts_first_server_audio_s"),M=long.get("video_after_audio_s"),
                 N=long.get("client_av_ready_s"),O=summary["recovery"]["mean_audio_s"],P=long.get("peak_gib"))

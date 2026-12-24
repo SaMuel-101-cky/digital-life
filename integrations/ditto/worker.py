@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 from tempfile import TemporaryDirectory
 import wave
@@ -15,6 +17,20 @@ from integrations.avatar.render_service import serve_renderer
 ROOT = Path(__file__).resolve().parents[2]
 FPS = 25
 SAMPLES_PER_FRAME = 16000 // FPS
+
+
+@contextmanager
+def sdk_portrait_path(source_path):
+    """Ditto uses cv2.imread, which cannot open Unicode paths on Windows."""
+    source = Path(source_path)
+    if os.name != "nt" or str(source).isascii():
+        yield str(source)
+        return
+    # Pass a relative name so a non-ASCII checkout path works too.
+    with TemporaryDirectory(prefix="ditto-input-", dir=".") as folder:
+        alias = Path(Path(folder).name) / ("portrait" + source.suffix)
+        shutil.copyfile(source, alias)
+        yield str(alias)
 
 
 def resolve_paths(
@@ -68,7 +84,8 @@ def load_renderer(args: argparse.Namespace, portrait: Path, data_root: Path, cfg
             sort_keys=True,
         )
         if key not in cached_source:
-            cached_source[key] = original_registrar(source_path, max_dim=max_dim, n_frames=n_frames, **crop_kwargs)
+            with sdk_portrait_path(source_path) as sdk_path:
+                cached_source[key] = original_registrar(sdk_path, max_dim=max_dim, n_frames=n_frames, **crop_kwargs)
         info = cached_source[key]
         return {
             k: (list(v) if isinstance(v, list) else v)

@@ -111,30 +111,31 @@ EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的
 
 ## 用 CosyVoice3 常规版测 SoulX-FlashHead（E2E-19/20）与 Ditto（E2E-21）
 
-三个 PowerShell 窗口均从项目根目录启动。窗口 A 启动 Fun-CosyVoice3-0.5B-2512 常规版语音服务（默认端口 9891）：
+仓库忽略 `test_assets/` 下的本地素材。新机器运行前，请准备 `test_assets/e2e_testset/performance_testset.json`，并将 `man.png` 和 `P1_man_reference_3-10s.wav` 放到 `test_assets/video/man_and_woman/`。默认逐字稿随代码保存在 `eval/e2e/prompts/p1_reference.txt`。换用其他参考音频时需同步指定对应逐字稿。
 
-    .\local_models\envs\cosyvoice3\python.exe -B -m integrations.tts.server --tts cosyvoice3
+三组默认与 E2E-08、10、11、13、14 共用 `test_assets/e2e_testset/performance_testset.json` 和同一个 WebRTC 题库客户端。每次启动读取最新文件。当前 v1.3.0 每组预热 1 次，短题 3 道各 2 次，长题和打断各 3 次。Chat 向 LLM 发送原题，Echo 播报题库参考答案。每次回复超时为 300 秒。
 
-窗口 B 按本轮测试模型启动对应视频 worker（逐组运行，测完退出后再启下一组，避免显存叠加）：
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode echo -DatasetCase PERF-SHORT-01 -Repeats 1 -DryRun
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode echo -DatasetCase PERF-SHORT-01 -Repeats 1
 
-    # E2E-19 · SoulX-FlashHead Lite（默认端口 9873）
-    .\local_models\envs\flashhead\python.exe -B -m integrations.flashhead.worker --model-type lite --warmup
-    # E2E-20 · SoulX-FlashHead Pro（默认端口 9874）
-    .\local_models\envs\flashhead\python.exe -B -m integrations.flashhead.worker --model-type pro --warmup
-    # E2E-21 · Ditto-TalkingHead（默认端口 9875，默认自动使用本机 ditto_trt_4090 或回退 ditto_pytorch）
-    .\local_models\envs\ditto\python.exe -B -m integrations.ditto.worker --warmup
+`-Step both` 使用全套题，`-Step long` 运行短题和长题，`-Step interrupt` 仅测打断。指定单道长题用 `-DatasetCase PERF-LONG-01`。多个题号用逗号分隔。`-Repeats` 覆盖每题次数，`-Rounds` 仅覆盖打断次数，两者不能同时使用。旧的定时测试加 `-LegacyTimed`。
 
-窗口 C 检查 `/health` 后运行预览或正式测评（可先用 `-Mode echo -Step long` 做连通性验证，再跑 `-Mode chat -Step both`）：
+PowerShell 会显示模型加载、预热、当前题号、重复次数和本题耗时。运行中每 15 秒报告等待阶段，语音段总数显示为 `?` 时表示尚未确定总段数。长回答需要等所有语音段播放结束，收到首帧后仍会继续计时。按 Ctrl+C 会中断当前轮次。
 
-    Invoke-RestMethod http://127.0.0.1:9891/health
-    Invoke-RestMethod http://127.0.0.1:9873/health
-    .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode chat -Step both -DryRun
+每轮结果在 `local_models/results/e2e/<方案编号>/<模式-时间戳>/`。查看 `selected_dataset.json` 核对题目，`metrics.csv` 查看逐次结果，`suite.json` 查看汇总。首响应只统计成功的非打断题，打断恢复按成功的打断题单独统计。FPS 为预热后全会话接收帧率，峰值显存为整轮采样值。测试中的进度和失败详情见 `dataset/<运行编号>/client_metrics.json`。中断后请核对 `completed_reply_count` 与 `total_trials`，单独补测会写入新的结果目录。
+
+在项目根目录运行。脚本默认使用 `test_assets/video/man_and_woman` 中的成年男性图片、P1 参考音频和对应文字，自动启动 CosyVoice3 及本组视频 worker，测试结束后关闭本次启动的服务。逐组执行以避免显存叠加。
+
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode chat -Step both
-    # 切换至 E2E-20（Pro）或 E2E-21（Ditto）时，先停掉前一个视频 worker 再启对应端口：
-    Invoke-RestMethod http://127.0.0.1:9874/health
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-20 -Mode chat -Step both
-    Invoke-RestMethod http://127.0.0.1:9875/health
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-21 -Mode chat -Step both
+
+可通过 `-Portrait`、`-ReferenceAudio` 和 `-ReferenceText` 指定图片、参考 WAV 和逐字稿。也可用 `-ReferenceTextFile` 读取 UTF-8 文字文件，和 `-ReferenceText` 二选一。
+
+    $base = '.\test_assets\video\man_and_woman'
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode echo -Step long -Portrait "$base\man.png" -ReferenceAudio "$base\P1_man_reference_3-10s.wav" -ReferenceTextFile ".\eval\e2e\prompts\p1_reference.txt"
+
+添加 `-DryRun` 可预览命令。默认管理服务时，9891 和对应视频端口须空闲。需要复用手动启动的服务时传 `-UseExistingServices`，并自行确认 TTS 参考素材和 worker 的图片一致。参考音频和文字参数仅在自动管理模式下生效。
 
 ## 每次实验
 

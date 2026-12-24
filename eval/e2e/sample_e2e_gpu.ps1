@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidatePattern('^E2E-(0[1-9]|1[0-8])$')]
+    [ValidatePattern('^E2E-(0[1-9]|1[0-9]|2[01])$')]
     [string]$CaseId,
     [string]$OutputRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'local_models/results/eval'),
     [ValidateRange(250, 10000)]

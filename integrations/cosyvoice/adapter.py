@@ -71,6 +71,10 @@ class CosyVoiceTTS(BaseTTS):
 
     def put_msg_txt(self, msg, datainfo=None):
         info = datainfo or {}
+        # Worker-backed avatars assign and log their own segment ID. Replacing
+        # it here would leave the client waiting for a second, unplayed ID.
+        if info.get("tts_segment_id"):
+            return super().put_msg_txt(msg, info)
         if not msg.strip() or not info.get("request_id") or not os.environ.get("CIVAL_E2E_RUN_DIR"):
             return super().put_msg_txt(msg, info)
         from eval.cival_e2e_events import record_stage

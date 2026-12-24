@@ -54,6 +54,21 @@ $py = '.\local_models\envs\livetalking\python.exe'
 
 默认测试素材放在 `test_assets`。视频用 `--assets-root` 覆盖，声音用 `--reference`、`--transcript`、`--texts` 指定配套素材。情绪分析用 `--audio`。Qwen2-Audio 可用 `--qwen-python`、`--qwen-model` 指定已有环境和权重。参考音频和短句必须在两机使用相同版本。素材、版本和计时范围与历史批次有差异时，应把这一轮记为复测。
 
+### 选择视频测试素材
+
+`--video-source` 指定人像文件，`--video-drive` 指定驱动音频或视频。两个参数可单独使用，未指定时沿用 `--assets-root` 下的默认文件。02、03、09、20–23 支持这些参数。03 需要驱动视频，其余需要音频。01 使用固定 WebRTC 头像，04 使用 `--echo-config` 指定素材。
+
+以下示例分别测试成年男性和成年女性，每组运行 20、21、22，默认每个模块运行 3 轮。
+
+~~~powershell
+$py = '.\local_models\envs\livetalking\python.exe'
+$base = '.\test_assets\video\man_and_woman'
+& $py -B .\eval\models\run_avatar_suite.py --cases 20 21 22 --label M4090-P1 --video-source "$base\man.png" --video-drive "$base\P1_man_reference_3-10s.wav"
+& $py -B .\eval\models\run_avatar_suite.py --cases 20 21 22 --label M4090-P2 --video-source "$base\woman.png" --video-drive "$base\P2_woman_reference_0-8s.wav"
+~~~
+
+可追加 `--dry-run` 预览命令，或用 `--runs 1` 做快速检查。此处 WAV 直接驱动视频，不执行声音克隆。若要单独比较人像差异，两组应使用同一段驱动音频。
+
 ## 结果与 Excel
 
 先检查运行状态，再判断哪些指标可引用。

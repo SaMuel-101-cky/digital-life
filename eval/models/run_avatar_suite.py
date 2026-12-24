@@ -262,7 +262,9 @@ def case_command(args, case, output_root, case_dir):
         if case == "04":
             command += ["--echo-config", str(args.echo_config or repo / "configs/prompts/infer.yaml")]
         else:
-            command += ["--source", str(args.assets_root / "portrait.png"), "--drive", str(args.assets_root / drive)]
+            source_path = getattr(args, "video_source", None) or args.assets_root / "portrait.png"
+            drive_path = getattr(args, "video_drive", None) or args.assets_root / drive
+            command += ["--source", str(source_path), "--drive", str(drive_path)]
         if case == "02" and args.musetalk_fp16:
             command += ["--musetalk-fp16"]
         if case in NEW_VIDEO_CASES:
@@ -403,6 +405,8 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--local-root", type=Path, default=ROOT)
     parser.add_argument("--assets-root", type=Path, help="Video input directory")
+    parser.add_argument("--video-source", type=Path, help="Override the video benchmark portrait path")
+    parser.add_argument("--video-drive", type=Path, help="Override the video benchmark driving audio or video path")
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--transcript", type=Path)
     parser.add_argument("--texts", type=Path)
@@ -440,7 +444,7 @@ def main():
     for key, default in defaults.items():
         value = getattr(args, key)
         setattr(args, key, value.resolve() if value else default)
-    for key in ("echo_config", "qwen_python"):
+    for key in ("echo_config", "qwen_python", "video_source", "video_drive"):
         value = getattr(args, key)
         if value:
             setattr(args, key, value.resolve())

@@ -215,8 +215,12 @@ def main():
                     raise RuntimeError("GPU sampler not ready; see sampler.log")
                 time.sleep(0.2)
             server = subprocess.Popen(command, cwd=cwd, env={**env, **server_env}, stdout=stdout, stderr=stderr, creationflags=flags)
-            deadline = time.monotonic() + 600
+            started = next_report = time.monotonic()
+            deadline = started + 600
             while not port_open(args.port):
+                if time.monotonic() >= next_report:
+                    print(f"[启动] LiveTalking 端口 {args.port}，等待就绪 {time.monotonic()-started:.0f}s", flush=True)
+                    next_report = time.monotonic() + 15
                 if server.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError("LiveTalking not ready; see server logs")
                 time.sleep(0.5)
@@ -226,7 +230,8 @@ def main():
                       "--duration", str(args.duration), "--mode", args.mode, "--min-requests", str(args.min_requests),
                       "--reply-timeout", str(args.reply_timeout),
                       "--model-name", args.llm_model or "upstream-configured", "--out", str(out)]
-            if args.model in VIDEO_WORKERS and not args.launcher:
+            # The dataset client already tracks TTS segments internally.
+            if args.model in VIDEO_WORKERS and not args.launcher and not args.dataset:
                 client.append("--track-tts-segments")
             if args.prompt_file:
                 client += ["--prompt-file", str(args.prompt_file.resolve())]
@@ -237,7 +242,7 @@ def main():
             if args.single_request:
                 client.append("--single-request")
             with (out / "client.log").open("wb") as log:
-                result = subprocess.run(client, env=env, stdout=log, stderr=subprocess.STDOUT)
+                result = subprocess.run(client, env=env, stdout=None if args.dataset else log, stderr=log)
             if (out / "client_metrics.json").exists():
                 record["client_metrics"] = json.loads((out / "client_metrics.json").read_text(encoding="utf-8"))
             if result.returncode:

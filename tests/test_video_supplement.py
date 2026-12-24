@@ -17,6 +17,7 @@ from eval.e2e.run_live_e2e_case import VIDEO_WORKERS, build_server_command, reso
 from eval.models import run_avatar_suite as suite
 from eval.models.video_bench_runner import build_parser as video_runner_parser, resolve_ditto_backend
 from integrations.ditto.worker import resolve_paths as ditto_resolve_paths
+from integrations.ditto.worker import sdk_portrait_path
 from integrations.flashhead.worker import resolve_paths as flashhead_resolve_paths
 from integrations.liveportrait.launcher import DEFAULT_WORKER_PORTS, add_backend
 
@@ -68,6 +69,25 @@ class NewVideoSingleModuleTests(unittest.TestCase):
             if case == "23":
                 self.assertIn("--echomimicv3-steps", cmd)
 
+    def test_case_command_accepts_custom_video_inputs(self):
+        args = SimpleNamespace(
+            local_root=Path("workspace"),
+            assets_root=Path("workspace/test_assets/video"),
+            runs=1, label="M4090", gpu_index=0, echo_config=None,
+            musetalk_fp16=False, seed=42,
+        )
+        for case in ("20", "21", "22"):
+            cmd, _ = suite.case_command(args, case, Path("out"), Path("out/case"))
+            self.assertEqual(cmd[cmd.index("--source") + 1], str(args.assets_root / "portrait.png"))
+            self.assertEqual(cmd[cmd.index("--drive") + 1], str(args.assets_root / "speech.wav"))
+
+        args.video_source = Path("素材/成年男性.png")
+        args.video_drive = Path("素材/P1_成年男性_reference_3-10s.wav")
+        for case in ("20", "21", "22"):
+            cmd, _ = suite.case_command(args, case, Path("out"), Path("out/case"))
+            self.assertEqual(cmd[cmd.index("--source") + 1], str(args.video_source))
+            self.assertEqual(cmd[cmd.index("--drive") + 1], str(args.video_drive))
+
     def test_video_runner_parser_and_ditto_backend_fallback(self):
         parsed = video_runner_parser().parse_args([
             "20", "--repo", "repo", "--source", "p.png", "--drive", "s.wav", "--output", "out.mp4",
@@ -84,6 +104,19 @@ class NewVideoSingleModuleTests(unittest.TestCase):
 
 
 class NewVideoWorkerAndE2ETests(unittest.TestCase):
+    def test_ditto_unicode_portrait_registration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "成年男性.png"
+            image = np.full((32, 24, 3), 123, dtype=np.uint8)
+            source.write_bytes(cv2.imencode(".png", image)[1].tobytes())
+            with sdk_portrait_path(source) as alias:
+                if os.name == "nt":
+                    self.assertTrue(alias.isascii())
+                np.testing.assert_array_equal(cv2.imread(alias), image)
+            self.assertTrue(source.exists())
+            if os.name == "nt":
+                self.assertFalse(Path(alias).exists())
+
     def test_worker_default_paths_and_ports(self):
         self.assertEqual(DEFAULT_WORKER_PORTS["flashhead_lite"], 9873)
         self.assertEqual(DEFAULT_WORKER_PORTS["flashhead_pro"], 9874)

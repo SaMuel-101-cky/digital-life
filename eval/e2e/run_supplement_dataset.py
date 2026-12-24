@@ -72,9 +72,7 @@ def prepare(voice):
     return avatar
 
 
-def select_dataset(out, selected, repeats, guided):
-    if not selected and repeats is None and not guided:
-        return DATASET
+def dataset_plan(selected=None, repeats=None, guided=False, step="both", rounds=0):
     data = json.loads(DATASET.read_text(encoding="utf-8-sig"))
     all_cases = {case["id"]: case for case in data["cases"]}
     if selected:
@@ -86,6 +84,8 @@ def select_dataset(out, selected, repeats, guided):
     for case in data["cases"]:
         if repeats is not None:
             case["recommended_repeats"] = repeats
+        elif rounds and case["type"] == "interrupt":
+            case["recommended_repeats"] = rounds
         if guided:
             def guide(text, length):
                 low, high = length.split("-")
@@ -97,6 +97,20 @@ def select_dataset(out, selected, repeats, guided):
                 case["text"] = case["interrupt_text"]
             else:
                 case["text"] = guide(case["text"], case["expected_reply_chars"])
+    if step != "both":
+        data["cases"] = [c for c in data["cases"] if (c["type"] == "interrupt") == (step == "interrupt")]
+    if not data["cases"]:
+        raise ValueError("No dataset cases match the requested step")
+    data["summary"] = {"total_cases": len(data["cases"]), **{
+        kind + "_cases": sum(c["type"] == kind for c in data["cases"])
+        for kind in ("short", "long", "interrupt")}}
+    return data
+
+
+def select_dataset(out, selected, repeats, guided):
+    if not selected and repeats is None and not guided:
+        return DATASET
+    data = dataset_plan(selected, repeats, guided)
     path = out / "selected_dataset.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
