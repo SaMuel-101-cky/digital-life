@@ -2,7 +2,7 @@
 
 ## 连续播放与 CosyVoice2 调优
 
-`python -B -m realtime.cli musetalk sun --optimized` 默认合并短句，优先在自然停顿处切分，采用固定 50 个语音 token 的流式分块、6 步 Flow 采样和语音解码 CUDA Graph。首块通常约 1.84 秒，实际长度取决于参考音频和句长。较大分块可能推迟首声。减少采样步数可能影响音色和咬字，请用同一段文本加 `--flow-steps 10` 对照试听。
+`python -B -m realtime.cli musetalk sun --optimized` 默认合并短句，优先在自然停顿处切分，采用固定 50 个语音 token 的流式分块、10 步 Flow 采样和语音解码 CUDA Graph。首块长度取决于参考音频和句长。较大分块可能推迟首声。可用 `--flow-steps 8` 或 `--flow-steps 6` 对照试听。
 
 - `--chunk-policy legacy` 复测旧的 25 → 50 → 100 策略，默认恢复 10 步、旧分句和原播放队列，关闭语音图。也可选 `fixed`（25）、`balanced`（25 → 50）或 `steady`（50）。单独比较分块时请显式固定其余参数。
 - `--buffer-ms 900` 限制额外预缓冲。大块默认预留约 320 ms，小块可等至 900 ms，收到句尾可提前释放。设为 0 仅保留原有口型等待。播放中口型迟到时优先保证声音连续。会话结束后检查 `mouth_playback.jsonl` 中同一回答内的 `audio_gaps_s`、`audio_gap_total_s`。它们统计服务端缺少音频的时间，不包含语音本身的停顿和网络抖动。

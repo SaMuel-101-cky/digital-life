@@ -31,6 +31,18 @@ class VideoInputsTest(unittest.TestCase):
             self.assertEqual(video[1][video[1].index("--portrait") + 1], str(self.root / "portrait.png"))
             self.assertEqual(video[2:], (port, model))
 
+    def test_official_face_crop_is_optional_and_saved_per_run(self):
+        for model in ("flashhead_lite", "flashhead_pro"):
+            config = dict(self.config, model=model)
+            path = self.root / "services" / "reference.txt"
+            _, video = service_commands(self.root, config, path)
+            self.assertNotIn("--use-face-crop", video[1])
+            config["use_face_crop"] = True
+            _, video = service_commands(self.root, config, path)
+            self.assertIn("--use-face-crop", video[1])
+            self.assertEqual(video[1][video[1].index("--face-crop-output") + 1],
+                             str(path.with_name("face_crop.png")))
+
     def test_inline_text_and_missing_transcript(self):
         self.config["reference_text"] = "新的逐字稿"
         self.assertEqual(input_paths(self.root, self.config, self.root / "inline.txt")[2], self.root / "inline.txt")

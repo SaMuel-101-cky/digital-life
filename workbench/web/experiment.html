@@ -96,6 +96,7 @@ summary{cursor:pointer;font-weight:500;color:#2f4c43}
         <option value="echomimic_v2">EchoMimic V2</option>
         <option value="flashhead_lite">SoulX-FlashHead Lite</option>
         <option value="flashhead_pro">SoulX-FlashHead Pro</option>
+        <option value="flashhead_lite_realtime">FlashHead Lite 实时优化</option>
         <option value="ditto">Ditto-TalkingHead</option>
       </select>
       <small id="videoDesc"></small>
@@ -111,6 +112,10 @@ summary{cursor:pointer;font-weight:500;color:#2f4c43}
         <option value="edgetts">Edge TTS</option>
       </select>
       <small id="ttsDesc"></small>
+      <select id="liteStart" aria-label="Lite 首音调度" hidden>
+        <option value="standard">标准首音 · 10 步 Flow</option>
+        <option value="audio">首音加速（实验）· 10 步 Flow</option>
+      </select>
     </div>
 
     <div class="module-card">
@@ -235,4 +240,4 @@ summary{cursor:pointer;font-weight:500;color:#2f4c43}
   </div>
 </div>
 </main>
-<script type="module" src="./experiment.js?v=7"></script></html>
+<script type="module" src="./experiment.js?v=11"></script></html>

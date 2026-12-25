@@ -130,6 +130,12 @@ PowerShell 会显示模型加载、预热、当前题号、重复次数和本题
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-20 -Mode chat -Step both
     .\eval\e2e\run_e2e.ps1 -CaseId E2E-21 -Mode chat -Step both
 
+E2E-19、20 自动启动服务时可加 `-UseFaceCrop` 启用 FlashHead 官方人脸定位裁剪。等待画面使用同一张裁剪图，保存在本轮 `services/face_crop.png`，原图不变。以下命令使用默认男性素材测试一题，去掉 `-UseFaceCrop` 即可对比原来的中心裁剪。该开关不能与 `-UseExistingServices` 同用。
+
+    .\eval\e2e\run_e2e.ps1 -CaseId E2E-19 -Mode echo -UseFaceCrop -Port 28019 -DatasetCase PERF-SHORT-01 -Repeats 1
+
+`-Port 28019` 只覆盖本次 LiveTalking 服务端口，便于避开实验台占用的 18014。仍需确保语音端口 9891 和对应视频端口空闲。
+
 可通过 `-Portrait`、`-ReferenceAudio` 和 `-ReferenceText` 指定图片、参考 WAV 和逐字稿。也可用 `-ReferenceTextFile` 读取 UTF-8 文字文件，和 `-ReferenceText` 二选一。
 
     $base = '.\test_assets\video\man_and_woman'

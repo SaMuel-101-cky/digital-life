@@ -224,10 +224,41 @@ class NewVideoWorkerAndE2ETests(unittest.TestCase):
 
 
 class WorkbenchIntegrationTests(unittest.TestCase):
+    def test_lite_realtime_launch_is_opt_in(self):
+        from workbench import app as wb
+        import wave
+
+        def normalize(cmd, **kwargs):
+            with wave.open(str(cmd[-1]), "wb") as out:
+                out.setparams((1, 2, 16000, 0, "NONE", ""))
+                out.writeframes(bytes(32000))
+            return SimpleNamespace(returncode=0)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(wb, "ROOT", Path(tmp)), \
+                patch.object(wb, "python_for", return_value=Path("python.exe")), \
+                patch.object(wb.subprocess, "run", side_effect=normalize), \
+                patch.dict(os.environ, E2E_API_KEY="test", E2E_BASE_URL="test", E2E_MODEL="test"):
+            for preset, enabled, mode in [("E2E-19", False, "standard"),
+                                          ("FlashHead Lite 实时优化", True, "standard"),
+                                          ("FlashHead Lite 实时优化", True, "audio")]:
+                controller = wb.Controller(Path("ffmpeg.exe"), None)
+                with patch.object(controller, "launch") as launch:
+                    image = cv2.imencode(".png", np.zeros((128,128,3), np.uint8))[1].tobytes()
+                    controller.start(preset, *wb.PRESETS[preset], image, b"test", "test", None, mode)
+                    if enabled:
+                        self.assertEqual(launch.call_args_list[0].kwargs["env"]["CIVAL_LITE_SHORT_START"], mode)
+                    self.assertEqual(controller.state["phase"], "ready", controller.state)
+                    tts, video, live = [call.args[2] for call in launch.call_args_list]
+                    self.assertEqual("--realtime" in tts, enabled)
+                    self.assertEqual("--lite-realtime" in video, enabled)
+                    self.assertEqual("--smooth-chat" in live, enabled)
+                    self.assertEqual(live[live.index("--model")+1], "flashhead_lite")
+
     def test_workbench_registers_e2e_19_to_21_and_matches_frontend(self):
         from workbench import app as wb
 
-        self.assertEqual(wb.CONTROLLER_VERSION, 7)
+        self.assertEqual(wb.CONTROLLER_VERSION, 11)
+        self.assertEqual(wb.PRESETS["FlashHead Lite 实时优化"], ("flashhead_lite_realtime", "cosyvoice3"))
         self.assertEqual(wb.WEB, Path(wb.__file__).resolve().parent / "web")
         self.assertEqual(wb.PRESETS["E2E-19"], ("flashhead_lite", "cosyvoice3"))
         self.assertEqual(wb.PRESETS["E2E-20"], ("flashhead_pro", "cosyvoice3"))
@@ -239,8 +270,10 @@ class WorkbenchIntegrationTests(unittest.TestCase):
 
         html = (wb.WEB / "experiment.html").read_text(encoding="utf-8")
         js = (wb.WEB / "experiment.js").read_text(encoding="utf-8")
-        self.assertIn("experiment.js?v=7", html)
-        self.assertIn("EXPECTED_CONTROLLER_VERSION = 7", js)
+        self.assertIn("experiment.js?v=11", html)
+        self.assertIn("EXPECTED_CONTROLLER_VERSION = 11", js)
+        self.assertIn('value="flashhead_lite_realtime"', html)
+        self.assertIn('video: "flashhead_lite_realtime", tts: "cosyvoice3"', js)
         for token in ('value="flashhead_lite"', 'value="flashhead_pro"', 'value="ditto"', 'value="cosyvoice3"'):
             self.assertIn(token, html)
         for token in ('id: "E2E-19"', 'id: "E2E-20"', 'id: "E2E-21"', "cosyvoice3:"):

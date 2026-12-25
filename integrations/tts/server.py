@@ -245,6 +245,7 @@ def main(argv=None) -> int:
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-warmup", action="store_true")
+    parser.add_argument("--realtime", action="store_true", help="Use verified CosyVoice3 token graph and short fixed chunks")
     args = parser.parse_args(argv)
 
     root = args.local_root.resolve()
@@ -262,6 +263,7 @@ def main(argv=None) -> int:
         transcript=transcript if spec.uses_transcript else None,
         threads=args.threads,
         seed=args.seed,
+        realtime=args.realtime,
     )
     engine = GenericPCMEngine(spec.slug, synthesize, metadata)
     if not args.no_warmup:

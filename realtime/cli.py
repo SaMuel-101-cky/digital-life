@@ -113,7 +113,7 @@ def main():
     if not realtime and (args.buffer_ms is not None or args.merge_phrases is not None):
         parser.error("Adaptive buffering and phrase merging require --optimized or realtime")
     policy = args.chunk_policy or ("steady" if realtime else "legacy")
-    steps = args.flow_steps or (6 if realtime and policy == "steady" else 10)
+    steps = args.flow_steps or 10
     merge = args.merge_phrases if args.merge_phrases is not None else policy != "legacy"
     if realtime:
         limit = args.buffer_ms if args.buffer_ms is not None else (0 if policy == "legacy" else 900)

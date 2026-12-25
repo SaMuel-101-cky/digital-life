@@ -102,7 +102,7 @@ if ($CheckOnly) {
     return
 }
 
-if ($state -and $state.controller_version -ne 7) {
+if ($state -and $state.controller_version -ne 11) {
     Write-Host "检测到端口 $Port 正在运行旧版控制器，正在重启为新版控制器..."
     try {
         if ($state.phase -eq 'ready') {

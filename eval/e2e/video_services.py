@@ -46,6 +46,8 @@ def service_commands(root, config, text_path):
         kind = model.removeprefix("flashhead_")
         video = [str(root / "local_models/envs/flashhead/python.exe"), "-B", "-m", "integrations.flashhead.worker",
                  "--model-type", kind, "--warmup"]
+        if config.get("use_face_crop"):
+            video += ["--use-face-crop", "--face-crop-output", str(text_path.with_name("face_crop.png"))]
     elif model == "ditto":
         video = [str(root / "local_models/envs/ditto/python.exe"), "-B", "-m", "integrations.ditto.worker",
                  "--warmup"]

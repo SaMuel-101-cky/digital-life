@@ -33,7 +33,7 @@ def wait_for_idle_renderer(url, model, portrait, *, idle_timeout=360):
         sleep(min(1, remaining))
 
 
-def create_renderer_server(port, model, portrait, max_seconds, render, *, renderer=None, settings=None):
+def create_renderer_server(port, model, portrait, max_seconds, render, *, renderer=None, settings=None, render_frames=None):
     max_samples = max_seconds * 16000
     render_lock = Lock()
 
@@ -60,6 +60,9 @@ def create_renderer_server(port, model, portrait, max_seconds, render, *, render
                 self.send_error(404)
 
         def do_POST(self):
+            if self.path == "/frames" and render_frames is not None:
+                self.stream_frames()
+                return
             if self.path != "/render":
                 self.send_error(404)
                 return
@@ -111,11 +114,50 @@ def create_renderer_server(port, model, portrait, max_seconds, render, *, render
             except OSError:
                 pass
 
+        def stream_frames(self):
+            """One native model slice, RGB24. Sequence numbers preserve motion state."""
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                seq = int(self.headers.get("X-Stream-Sequence", "-1"))
+                stream_id = self.headers.get("X-Stream-Id", "")
+                if not 0 < size <= 2 * max_samples:
+                    raise ValueError("Invalid PCM or stream headers")
+                self.connection.settimeout(10)
+                pcm = self.rfile.read(size)
+                if (len(pcm) != size or size % 2 or seq < 0
+                        or not 1 <= len(stream_id) <= 64 or not stream_id.isalnum()):
+                    raise ValueError("Incomplete PCM")
+            except (ValueError, OSError):
+                self.send_error(400, "Invalid frame request")
+                return
+            if not render_lock.acquire(blocking=False):
+                self.send_error(409, "Renderer busy")
+                return
+            try:
+                start = perf_counter()
+                payload, width, height, count = render_frames(pcm, stream_id, seq)
+                elapsed = perf_counter() - start
+            except ValueError as exc:
+                self.send_error(400, str(exc))
+                return
+            except Exception:
+                traceback.print_exc()
+                self.send_error(500, "Frame generation failed")
+                return
+            finally:
+                render_lock.release()
+            try:
+                self.send_payload("application/octet-stream", payload, **{
+                    "X-Frame-Width": str(width), "X-Frame-Height": str(height),
+                    "X-Frame-Count": str(count), "X-Render-Seconds": f"{elapsed:.6f}"})
+            except OSError:
+                pass
+
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
-def serve_renderer(port, model, portrait, max_seconds, render, *, renderer=None, settings=None):
+def serve_renderer(port, model, portrait, max_seconds, render, *, renderer=None, settings=None, render_frames=None):
     with create_renderer_server(port, model, portrait, max_seconds, render,
-                                renderer=renderer, settings=settings) as server:
+                                renderer=renderer, settings=settings, render_frames=render_frames) as server:
         print(f"{model} worker listening on 127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()

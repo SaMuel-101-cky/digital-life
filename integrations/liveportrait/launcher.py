@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--tts", default="edgetts")
     parser.add_argument("--tts-server", "--TTS_SERVER", dest="tts_server", default="http://127.0.0.1:9881")
     parser.add_argument("--check", action="store_true", help="Check source/registration without contacting a worker or loading weights")
+    parser.add_argument("--smooth-chat", action="store_true", help="Merge natural phrases for FlashHead streaming")
     args, options = parser.parse_known_args()
     local = args.local_root.resolve()
     root = (args.livetalking or local / "LiveTalking").resolve(strict=True)
@@ -70,7 +71,19 @@ def main():
         print(json.dumps({"model": args.model, "tts": args.tts, "source_check": "ok", "weights_loaded": False}))
         return
     sys.argv = launch_arguments(root, args.tts, args.tts_server, options, args.model)
-    exec(compile(source, str(app), "exec"), {"__name__": "__main__", "__file__": str(app)})
+    namespace = {"__name__": "__main__", "__file__": str(app)}
+    if args.smooth_chat or (args.model == "flashhead_lite" and os.getenv("CIVAL_FLASH_PLAYBACK_BUFFER") == "1"):
+        if args.model != "flashhead_lite" or args.tts != "cosyvoice":
+            parser.error("--smooth-chat requires FlashHead Lite and CosyVoice")
+        from integrations.flashhead.chat import llm_response
+        import openai  # Load SDK before the first chat request.
+        os.environ["CIVAL_FLASH_PLAYBACK_BUFFER"] = "1"
+        if source.count("from llm import llm_response\n") != 1:
+            raise RuntimeError("Cannot install Lite streaming chat with this LiveTalking version")
+        source = source.replace("from llm import llm_response\n", "", 1)
+        print("FlashHead Lite: continuous turn playback enabled", flush=True)
+        namespace["llm_response"] = llm_response
+    exec(compile(source, str(app), "exec"), namespace)
 
 if __name__ == "__main__":
     main()

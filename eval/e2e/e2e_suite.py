@@ -138,10 +138,14 @@ def main():
     text = p.add_mutually_exclusive_group()
     text.add_argument("--reference-text", help="Exact transcript of the reference audio")
     text.add_argument("--reference-text-file", type=Path, help="UTF-8 transcript file")
+    p.add_argument("--port", type=int, help="Override the LiveTalking port for this run")
+    p.add_argument("--use-face-crop", action="store_true", help="Use FlashHead's official face crop for both idle and speech")
     p.add_argument("--use-existing-services", action="store_true",
                    help="Use manually started services for E2E-19..21")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    if a.use_face_crop and (a.case not in ("E2E-19", "E2E-20") or a.use_existing_services):
+        p.error("--use-face-crop requires managed E2E-19 or E2E-20 services")
     use_dataset = a.case in VIDEO_SUPPLEMENT_CASES and not a.legacy_timed
     if (a.dataset_case or a.repeats is not None) and not use_dataset:
         p.error("Dataset options require E2E-19..21 without --legacy-timed")
@@ -166,6 +170,10 @@ def main():
             if not config["selected_tts"]:
                 p.error("Select E2E-03 / E2E-04 / E2E-07 in Excel B4 (sheet 5) and save first")
         c, jobs = plan(a.case, config, a.mode, a.step, a.rounds)
+        if a.port is not None:
+            if not 1 <= a.port <= 65535:
+                p.error("Invalid LiveTalking port")
+            c["port"] = a.port
         if use_dataset:
             data = dataset_plan(a.dataset_case, a.repeats, step=a.step, rounds=a.rounds)
             jobs = [("dataset", 1, 1)]
@@ -229,6 +237,10 @@ def main():
             snapshot.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         args += ["--dataset", str(snapshot), "--reply-timeout", "300"]
         env.setdefault("CIVAL_TTS_BUSY_RETRY_S", "120")
+    if a.use_face_crop:
+        c["use_face_crop"] = True
+        env["CIVAL_FLASHHEAD_IDLE_IMAGE"] = str(base / "services" / "face_crop.png")
+        print("FlashHead face crop:", env["CIVAL_FLASHHEAD_IDLE_IMAGE"], flush=True)
     services = (managed_services(ROOT, c, base/"services", dry_run=a.dry_run)
                 if a.case in VIDEO_SUPPLEMENT_CASES and not a.use_existing_services else nullcontext())
     if a.use_existing_services:

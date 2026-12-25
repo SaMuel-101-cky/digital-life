@@ -48,6 +48,8 @@ def build_server_command(local_root, model, avatar, tts, tts_server, port, llm_p
                    "--livetalking", str(local_root / "LiveTalking"), "--tts", tts]
         if tts_server:
             command += ["--TTS_SERVER", tts_server]
+    if model == "flashhead_lite" and os.getenv("CIVAL_FLASH_PLAYBACK_BUFFER") == "1":
+        command.append("--smooth-chat")
     command += ["--transport", "webrtc", "--model", model, "--avatar_id", avatar,
                 "--listenport", str(port), "--max_session", "1"]
     if llm_provider:

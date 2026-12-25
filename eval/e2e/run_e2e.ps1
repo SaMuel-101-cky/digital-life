@@ -10,6 +10,8 @@ param(
  [string]$ReferenceText='',
  [string]$ReferenceTextFile='',
  [switch]$UseExistingServices,
+ [switch]$UseFaceCrop,
+ [ValidateRange(1,65535)][int]$Port,
  [string[]]$DatasetCase,
  [ValidateRange(1,100)][int]$Repeats,
  [switch]$LegacyTimed,
@@ -25,6 +27,8 @@ if($ReferenceAudio){$options+=@('--reference-audio',$ReferenceAudio)}
 if($ReferenceText){$options+=@('--reference-text',$ReferenceText)}
 if($ReferenceTextFile){$options+=@('--reference-text-file',$ReferenceTextFile)}
 if($UseExistingServices){$options+='--use-existing-services'}
+if($UseFaceCrop){$options+='--use-face-crop'}
+if($Port){$options+=@('--port',"$Port")}
 foreach($id in $DatasetCase){$options+=@('--dataset-case',$id)}
 if($Repeats){$options+=@('--repeats',"$Repeats")}
 if($LegacyTimed){$options+='--legacy-timed'}

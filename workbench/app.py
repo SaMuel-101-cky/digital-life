@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = Path(__file__).resolve().parent / "web"
 LIVETALKING_WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
-CONTROLLER_VERSION = 7
+CONTROLLER_VERSION = 11
 DEMO_PACK = ROOT / "test_assets/video/man_and_woman"
 LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
 LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
@@ -40,6 +40,7 @@ DEMO_FILES = {
 }
 PRESETS = {
     "MuseTalk 实时优化": ("musetalk_realtime", "cosyvoice"),
+    "FlashHead Lite 实时优化": ("flashhead_lite_realtime", "cosyvoice3"),
     "融合方案": ("fusion", "cosyvoice"),
     "E2E-01": ("wav2lip", "edgetts"),
     "E2E-02": ("wav2lip", "cosyvoice"),
@@ -54,7 +55,7 @@ PRESETS = {
 }
 PRESET_BY_PAIR = {pair: name for name, pair in PRESETS.items()}
 VIDEO_MODELS = (
-    "musetalk_realtime", "fusion", "wav2lip", "musetalk", "liveportrait",
+    "musetalk_realtime", "flashhead_lite_realtime", "fusion", "wav2lip", "musetalk", "liveportrait",
     "echomimic_v2", "flashhead_lite", "flashhead_pro", "ditto",
 )
 TTS_MODELS = ("cosyvoice", "cosyvoice3", "gpt-sovits", "openvoice", "edgetts")
@@ -301,13 +302,16 @@ class Controller:
                       "video_model": "musetalk_realtime", "tts": "cosyvoice",
                       "motion_source": "自定义人像动作底图" if portrait else "官方 sun"}
 
-    def start(self, preset, video_model, tts, photo, audio, transcript, manual):
+    def start(self, preset, video_model, tts, photo, audio, transcript, manual, lite_start="standard"):
         self.stop()
         self.cancel_requested = False
         self.gpu_peak = None
         self.folder = ROOT / "outputs/experiment_runs" / uuid4().hex
         self.folder.mkdir(parents=True)
         model = video_model
+        lite_live = model == "flashhead_lite_realtime"
+        if lite_live:
+            model = "flashhead_lite"
         self.state = {"phase": "starting", "stage": "准备数字人素材", "preset": preset,
                       "video_model": video_model, "tts": tts}
         try:
@@ -327,6 +331,10 @@ class Controller:
             if model == "musetalk_realtime" and not photo:
                 self.launch_realtime(live_python, env, llm, preset)
                 return
+            if lite_live:
+                env["NO_PROXY"] = "localhost,127.0.0.1," + env.get("NO_PROXY", "")
+                env["CIVAL_FLASH_PLAYBACK_BUFFER"] = "1"
+                env["CIVAL_LITE_SHORT_START"] = "audio" if lite_start == "audio" else "standard"
             image = portrait_image(photo)
             portrait = self.folder / "portrait.png"
             if not cv2.imwrite(str(portrait), image):
@@ -362,7 +370,8 @@ class Controller:
             elif tts == "cosyvoice3":
                 self.launch("cosyvoice3", python_for("cosyvoice3"),
                             ["-m", "integrations.tts.server", "--tts", "cosyvoice3", "--local-root", ROOT,
-                             "--port", voice_port, "--reference", wav, "--transcript", transcript_file],
+                             "--port", voice_port, "--reference", wav, "--transcript", transcript_file,
+                             *(["--realtime"] if lite_live else [])],
                             voice_url + "/health", env=env)
             elif tts == "openvoice":
                 self.launch("openvoice", python_for("openvoice"),
@@ -388,7 +397,8 @@ class Controller:
                     model_type = "lite" if model == "flashhead_lite" else "pro"
                     self.launch("video", python_for("flashhead"),
                                 ["-m", "integrations.flashhead.worker", "--local-root", ROOT,
-                                 "--portrait", portrait, "--model-type", model_type, "--port", worker_port],
+                                 "--portrait", portrait, "--model-type", model_type, "--port", worker_port,
+                                 *(["--lite-realtime"] if lite_live else [])],
                                 f"http://127.0.0.1:{worker_port}/health", env=env)
                 elif model == "ditto":
                     self.launch("video", python_for("ditto"),
@@ -404,6 +414,8 @@ class Controller:
                                 f"http://127.0.0.1:{worker_port}/health", env=env)
                 launch = ["-m", "integrations.liveportrait.launcher", "--portrait", portrait, "--worker-port", worker_port,
                           "--tts", transport_tts, "--tts-server", voice_url]
+                if lite_live:
+                    launch += ["--smooth-chat"]
                 model = "liveportrait" if model == "fusion" else model
             else:
                 self.launch("avatar", live_python, [ROOT / "workbench/prepare_avatar.py", model, portrait, avatar],
@@ -493,6 +505,8 @@ async def main():
         photo, audio = form.get("photo"), form.get("reference")
         transcript, manual = str(form.get("transcript", "")).strip(), str(form.get("geometry", "")).strip()
         demo = str(form.get("demo", "")).strip()
+        if video_model == "flashhead_lite_realtime" and tts_model != "cosyvoice3":
+            return web.json_response({"error": "FlashHead Lite 实时优化固定使用 CosyVoice3"}, status=400)
         if video_model == "musetalk_realtime" and tts_model != "cosyvoice":
             return web.json_response({"error": "MuseTalk 实时优化链路固定使用分支的 CosyVoice2 音色缓存"}, status=400)
         if video_model == "musetalk_realtime" and form.get("realtime_source", "sun") == "sun" and not demo and not isinstance(photo, web.FileField):
@@ -521,7 +535,8 @@ async def main():
             controller.state = {"phase": "starting", "stage": "准备数字人素材", "preset": preset,
                                 "video_model": video_model, "tts": tts_model}
             controller.job = asyncio.create_task(asyncio.to_thread(
-                controller.start, preset, video_model, tts_model, photo_bytes, audio_bytes, transcript, manual))
+                controller.start, preset, video_model, tts_model, photo_bytes, audio_bytes, transcript, manual,
+                form.get("lite_start", "standard")))
         return web.json_response(controller.state, status=202)
 
     async def state(request):

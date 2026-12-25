@@ -1,6 +1,11 @@
 const $ = id => document.getElementById(id);
 
 const VIDEO_META = {
+  flashhead_lite_realtime: {
+    label: "FlashHead Lite 实时优化",
+    mode: "流式交互",
+    desc: "Windows · 512×512 · 原生视频分片 · 首轮预热和提前渲染",
+  },
   fusion: {
     label: "LivePortrait + MuseTalk 融合",
     mode: "分段交互",
@@ -89,15 +94,16 @@ const TTS_META = {
 const PRESETS = [
   {id: "融合方案", label: "融合方案", video: "fusion", tts: "cosyvoice"},
   {id: "MuseTalk 实时优化", label: "MuseTalk 实时优化", video: "musetalk_realtime", tts: "cosyvoice"},
-  {id: "E2E-01", label: "E2E-01", video: "wav2lip", tts: "edgetts"},
-  {id: "E2E-02", label: "E2E-02", video: "wav2lip", tts: "cosyvoice"},
-  {id: "E2E-03", label: "E2E-03", video: "musetalk", tts: "cosyvoice"},
-  {id: "E2E-04", label: "E2E-04", video: "musetalk", tts: "gpt-sovits"},
-  {id: "E2E-05", label: "E2E-05", video: "liveportrait", tts: "cosyvoice"},
-  {id: "E2E-06", label: "E2E-06", video: "echomimic_v2", tts: "cosyvoice"},
-  {id: "E2E-07", label: "E2E-07", video: "musetalk", tts: "openvoice"},
+  {id: "E2E-01", label: "E2E-01 (Wav2Lip + Edge TTS)", video: "wav2lip", tts: "edgetts"},
+  {id: "E2E-02", label: "E2E-02 (Wav2Lip + CosyVoice2)", video: "wav2lip", tts: "cosyvoice"},
+  {id: "E2E-03", label: "E2E-03 (MuseTalk + CosyVoice2)", video: "musetalk", tts: "cosyvoice"},
+  {id: "E2E-04", label: "E2E-04 (MuseTalk + GPT-SoVITS)", video: "musetalk", tts: "gpt-sovits"},
+  {id: "E2E-05", label: "E2E-05 (LivePortrait + CosyVoice2)", video: "liveportrait", tts: "cosyvoice"},
+  {id: "E2E-06", label: "E2E-06 (EchoMimic V2 + CosyVoice2)", video: "echomimic_v2", tts: "cosyvoice"},
+  {id: "E2E-07", label: "E2E-07 (MuseTalk + OpenVoice V2 + MeloTTS)", video: "musetalk", tts: "openvoice"},
   {id: "E2E-19", label: "E2E-19 (FlashHead Lite + CosyVoice3)", video: "flashhead_lite", tts: "cosyvoice3"},
   {id: "E2E-20", label: "E2E-20 (FlashHead Pro + CosyVoice3)", video: "flashhead_pro", tts: "cosyvoice3"},
+  {id: "FlashHead Lite 实时优化", label: "FlashHead Lite 实时优化 + CosyVoice3", video: "flashhead_lite_realtime", tts: "cosyvoice3"},
   {id: "E2E-21", label: "E2E-21 (Ditto + CosyVoice3)", video: "ditto", tts: "cosyvoice3"},
   {id: "自定义组合", label: "自定义组合", custom: true},
   {id: "离线回放", label: "离线回放", offline: true},
@@ -108,7 +114,7 @@ for (const preset of PRESETS) $("preset").add(new Option(preset.label, preset.id
 let peer, events, session, base, pending, timer, recorder;
 let managed = false, starting = false, managedVoice;
 let configuredLlm = "", runtimeConfig = null, serverState = null, demoCatalog = {};
-const EXPECTED_CONTROLLER_VERSION = 7;
+const EXPECTED_CONTROLLER_VERSION = 11;
 const urls = new Map();
 let metrics = {};
 
@@ -243,7 +249,11 @@ function refreshUI() {
   const video = $("videoModel").value;
   const realtime = video === "musetalk_realtime";
   if (realtime) $("ttsModel").value = "cosyvoice";
-  $("ttsModel").disabled = realtime || starting;
+  const liteLive = video === "flashhead_lite_realtime";
+  $("liteStart").hidden = !liteLive;
+  $("liteStart").disabled = starting;
+  if (liteLive) $("ttsModel").value = "cosyvoice3";
+  $("ttsModel").disabled = realtime || liteLive || starting;
   $("videoModel").disabled = starting;
   const tts = $("ttsModel").value;
 
@@ -263,8 +273,8 @@ function refreshUI() {
   const tDesc = realtime
     ? "实时优化链路固定使用 CosyVoice2（FP16 音色缓存 + CUDA Graph）"
     : (tMeta.desc || "");
-  $("ttsDesc").textContent = tDesc;
-  $("ttsDesc").title = tDesc;
+  $("ttsDesc").textContent = liteLive ? "CosyVoice3 · 音色缓存 · CUDA Graph · 首音设置在生成时生效" : tDesc;
+  $("ttsDesc").title = $("ttsDesc").textContent;
   $("ttsModel").title = tMeta.label || tts;
 
   const llmName = runtimeConfig?.llm || configuredLlm || "由服务端配置";
@@ -409,6 +419,7 @@ function onPresetChange() {
 }
 
 function onModuleChange() {
+  if ($("videoModel").value === "flashhead_lite_realtime") $("ttsModel").value = "cosyvoice3";
   if ($("videoModel").value === "musetalk_realtime") {
     $("ttsModel").value = "cosyvoice";
   }
@@ -840,6 +851,7 @@ $("startChain").onclick = async () => {
   form.append("preset", $("preset").value);
   form.append("video_model", video);
   form.append("tts_model", tts);
+  if (video === "flashhead_lite_realtime") form.append("lite_start", $("liteStart").value);
   form.append("realtime_source", source === "sun" ? "sun" : "custom");
   form.append("demo", (source === "P1" || source === "P2") ? source : "");
   if (source === "custom") {

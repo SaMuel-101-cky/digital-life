@@ -253,6 +253,15 @@ def _load_cosyvoice3(spec: TTSSpec, *, root: Path, reference: Path, transcript: 
     from cosyvoice.cli.cosyvoice import CosyVoice3
 
     model = CosyVoice3(str(model_dir), fp16=True)
+    realtime = _opts.get("realtime", False)
+    if realtime:
+        from integrations.cosyvoice.decoder import install
+        core = model.model
+        if not install(core):
+            raise RuntimeError("CosyVoice3 token graph unavailable for this model")
+        core.token_hop_len, core.stream_scale_factor, core.token_max_hop_len = 25, 1, 25
+        if os.getenv("CIVAL_LITE_SHORT_START") == "audio":
+            core.token_hop_len, core.stream_scale_factor = 24, 2
     prompt_text = ref_text if "<|endofprompt|>" in ref_text else f"You are a helpful assistant.<|endofprompt|>{ref_text}"
     spk_id = "tts_benchmark"
     model.add_zero_shot_spk(prompt_text, str(ref_wav), spk_id)
@@ -281,6 +290,7 @@ def _load_cosyvoice3(spec: TTSSpec, *, root: Path, reference: Path, transcript: 
 
     return synthesize, {
         "backend": "CosyVoice3 (PyTorch streaming)",
+        "realtime": realtime,
         "mode": "zero-shot streaming",
         "precision": "FP16 enabled",
         "cached_reference": True,
@@ -909,12 +919,16 @@ def load_tts_engine(
     transcript: Path | None = None,
     threads: int = 8,
     seed: int = 42,
+    realtime: bool = False,
 ):
     """Load one of the supplement TTS engines (11..19 or slug) offline."""
     spec = get_tts_spec(key)
     loader = _LOADERS[spec.case]
+    if realtime and spec.slug != "cosyvoice3":
+        raise ValueError("Realtime profile requires cosyvoice3")
     return loader(
         spec,
+        **({"realtime": True} if realtime else {}),
         root=Path(root).resolve(),
         reference=Path(reference).resolve(),
         transcript=Path(transcript).resolve() if transcript else None,
