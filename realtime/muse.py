@@ -34,12 +34,18 @@ class MouthModel:
 
     def run(self, latent, audio):
         if len(latent) not in self.graphs:
-            return self.forward(latent, audio).cpu().numpy()
-        graph, x, y, output = self.graphs[len(latent)]
-        x.copy_(latent)
-        y.copy_(audio)
-        graph.replay()
-        return output.cpu().numpy()
+            out = self.forward(latent, audio).cpu().numpy()
+        else:
+            graph, x, y, output = self.graphs[len(latent)]
+            x.copy_(latent)
+            y.copy_(audio)
+            graph.replay()
+            out = output.cpu().numpy()
+        # Guard against rare FP16 SD-VAE washout batches by re-running affected frames eagerly once.
+        if out.size and float(out.std()) < 15.0:
+            logging.warning("MuseTalk low-variance FP16 batch detected (std=%.2f); retrying eagerly", float(out.std()))
+            out = self.forward(latent, audio).cpu().numpy()
+        return out
 
 
 def prepare_model(model, batch, use_graph):
@@ -82,3 +88,6 @@ class MuseBatches:
         from utils.image import mirror_index
         ids = [mirror_index(len(self.latents), index + i) for i in positions]
         return self.runner.run(self.latents[ids], chunks[positions])
+
+    def predict_indices(self, chunks, positions, frame_ids):
+        return self.runner.run(self.latents[frame_ids], chunks[positions])

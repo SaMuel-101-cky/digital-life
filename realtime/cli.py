@@ -18,7 +18,18 @@ LIVE = ROOT / "LiveTalking"
 PACK = ROOT / "test_assets/video/man_and_woman"
 
 
-def assets(person, model, check=False):
+def assets(person, model, check=False, avatar_override=None):
+    if model == "echomimic":
+        from realtime.action_lib import MANIFEST_NAME, load_manifest_for_avatar
+        avatar = avatar_override or f"echomimic_{person}_v1"
+        folder = LIVE / "data/avatars" / avatar
+        for name in ("latents.pt", "coords.pkl", "mask_coords.pkl", "mask/00000000.png",
+                     "full_imgs/00000000.png", "voice.wav", MANIFEST_NAME):
+            (folder / name).resolve(strict=True)
+        manifest = load_manifest_for_avatar(folder)
+        assert manifest is not None
+        print(f"EchoMimic action-lib {avatar} ({len(manifest.clips)} clips, {manifest.total_frames} frames)", flush=True)
+        return folder / "full_imgs/00000000.png", folder / "voice.wav", avatar
     if person in prepare_musetalk.CLIPS:
         if model != "musetalk":
             raise ValueError("Official videos require musetalk")
@@ -86,9 +97,10 @@ def start(stack, env, module, port, *args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=["musetalk", "liveportrait", "realtime"])
+    parser.add_argument("model", choices=["musetalk", "liveportrait", "realtime", "echomimic"])
     parser.add_argument("--events", type=Path, help="Use the same directory as E2E client --out")
     parser.add_argument("person", choices=["p1", "p2", *prepare_musetalk.CLIPS])
+    parser.add_argument("--avatar", help="Override avatar ID (used with echomimic multi-action packs)")
     parser.add_argument("--optimized", action="store_true",
                         help="Use streaming scheduling and GPU batches with MuseTalk alone")
     parser.add_argument("--check", action="store_true", help="Validate assets and app without inference or API calls")
@@ -104,10 +116,11 @@ def main():
                         help="Capture fixed MuseTalk batches during realtime startup")
     args = parser.parse_args()
     lp = args.model == "liveportrait"
+    echomimic = args.model == "echomimic"
     official = args.person in prepare_musetalk.CLIPS
-    if (official or args.optimized) and args.model != "musetalk":
-        parser.error("Official clips and --optimized require the musetalk mode")
-    realtime = args.model == "realtime" or args.optimized
+    if (official or args.optimized) and args.model not in ("musetalk", "echomimic"):
+        parser.error("Official clips and --optimized require the musetalk or echomimic mode")
+    realtime = args.model in ("realtime", "echomimic") or args.optimized
     if args.buffer_ms is not None and not 0 <= args.buffer_ms <= 2000:
         parser.error("--buffer-ms must be between 0 and 2000")
     if not realtime and (args.buffer_ms is not None or args.merge_phrases is not None):
@@ -130,13 +143,17 @@ def main():
         for port in ([8010, 9881, 9871, 9873] if lp else [8010, 9881]):
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", port))
-    portrait, voice, avatar = assets(args.person, args.model, check=args.check)
+    portrait, voice, avatar = assets(args.person, args.model, check=args.check, avatar_override=args.avatar)
     app = LIVE / "app.py"
     source = app.read_text(encoding="utf-8-sig")
     bind = "web.TCPSite(runner, '0.0.0.0', opt.listenport)"
-    if source.count(bind) != 1:
+    bind_env = 'web.TCPSite(runner, os.environ.get("LIVETALKING_BIND_HOST", "0.0.0.0"), opt.listenport)'
+    if source.count(bind) == 1:
+        source = source.replace(bind, bind.replace("0.0.0.0", "127.0.0.1"))
+    elif source.count(bind_env) == 1:
+        os.environ.setdefault("LIVETALKING_BIND_HOST", "127.0.0.1")
+    else:
         raise RuntimeError("Unexpected LiveTalking listener")
-    source = source.replace(bind, bind.replace("0.0.0.0", "127.0.0.1"))
     if args.model == "realtime":
         from realtime.prepare import AVATARS, cache_id, prepare
         avatar = cache_id(args.person, portrait, voice)

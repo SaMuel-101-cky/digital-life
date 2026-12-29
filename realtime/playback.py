@@ -43,7 +43,11 @@ def infer(avatar, window, index, packets, stop):
                 continue
             positions = list(range(offset, start, stride))
             before = monotonic()
-            predictions = avatar._muse.predict(chunks, positions, index)
+            if getattr(avatar, "_actions", None) is not None:
+                frame_ids = [packets[p].index for p in positions]
+                predictions = avatar._muse.predict_indices(chunks, positions, frame_ids)
+            else:
+                predictions = avatar._muse.predict(chunks, positions, index)
             elapsed = monotonic() - before
             cost = elapsed / len(positions)
             if len(positions) == batch or not hasattr(avatar, "_frame_seconds"):
@@ -112,8 +116,13 @@ def schedule(avatar, output, stop, cursor, pool):
         window.extend([silence] * (left + groups * 2 * batch + right - len(window)))
         if len(frames) % 2:
             frames.append(AudioFrameData(data=silence, type=1))
-        packets = [Packet(frames[i:i+2], index + i//2, avatar.tts.stale)
-                   for i in range(0, len(frames), 2)]
+        actions = getattr(avatar, "_actions", None)
+        if actions is not None:
+            packets = [Packet(frames[i:i+2], actions.next_speaking_index(frames[i].userdata), avatar.tts.stale)
+                       for i in range(0, len(frames), 2)]
+        else:
+            packets = [Packet(frames[i:i+2], index + i//2, avatar.tts.stale)
+                       for i in range(0, len(frames), 2)]
         future = pool.submit(infer, avatar, window, index, packets, stop)
         future.add_done_callback(report_error)
         for packet in packets:
@@ -186,11 +195,38 @@ def render(avatar, quit_event):
     import numpy as np
     from avatars.base_avatar import AudioFrameData
     from utils.image import mirror_index
+    from realtime.action_lib import ActionController, ClipCrossfader, load_inhale
+    from realtime.interrupt_motion import InterruptMotion
 
     avatar.quit_event = quit_event
     avatar._realtime_pcm = True
     avatar._inferred = 0
     avatar._inference_seconds = 0.0
+    actions = getattr(avatar, "_actions", None)
+    avatar_id = getattr(avatar, "avatar_id", None) or getattr(avatar.opt, "avatar_id", None)
+    avatar_dir = Path("./data/avatars") / str(avatar_id)
+    if actions is None and avatar_id:
+        actions = ActionController.from_avatar_dir(avatar_dir, expected_frames=avatar.get_avatar_length())
+        avatar._actions = actions
+    crossfader = None
+    if actions is not None:
+        logging.getLogger("utils.logger").info(
+            "Loaded multi-action library %s (%d clips, %d frames)",
+            actions.manifest.avatar_id, len(actions.manifest.clips), actions.manifest.total_frames,
+        )
+        crossfader = ClipCrossfader(transition_frames=int(os.getenv("ACTION_CROSSFADE_FRAMES", "2")))
+    motion = InterruptMotion(avatar.opt.fps, float(os.getenv("CHAT_INHALE_STRENGTH", "1")))
+    if actions is not None and motion.strength and avatar_id:
+        motion.clip = load_inhale(avatar_dir, avatar.opt.fps, avatar.frame_list_cycle[0].shape)
+
+    # Use the actual displayed index. Stale speech can be dropped by the consumer.
+    def finish_video_frame(frame, idx, speaking):
+        if crossfader is not None:
+            crossfader.enqueue_clip(actions.clip_id_for_index(idx))
+            frame = crossfader.apply(frame)
+        return motion.apply(frame, avatar.coord_list_cycle[idx], speaking, avatar.tts.interrupted_at)
+
+    avatar._finish_video_frame = finish_video_frame
     avatar.init_customindex()
     avatar.tts.render(quit_event)
     gate = Playout(int(os.getenv("CHAT_BUFFER_MS", "0")), avatar.opt.fps)
@@ -218,6 +254,8 @@ def render(avatar, quit_event):
             if held is not None and held.expired():
                 previous = held = None
                 playing = False
+                if actions is not None:
+                    actions.on_interrupt()
             if held is None:
                 item = take_current(output, avatar.tts.stale)
                 held = item[0] if item else None
@@ -225,17 +263,23 @@ def render(avatar, quit_event):
                     gate.begin(monotonic(), getattr(avatar, "_frame_seconds", 0.06) * avatar.batch_size,
                                held.pair[0].userdata.get("_cival_request_started_perf"))
             waiting = False
+            in_scene_approach = actions is not None and actions.is_in_scene_transition()
             if held is not None and not playing:
                 with output.mutex:
                     buffered = [held, *(item[0] for item in output.queue)]
                 complete = any(f.userdata.get("status") == "end" for p in buffered for f in p.pair)
-                waiting = gate.waiting(monotonic(), held.prediction is not None, len(buffered), complete)
+                waiting = in_scene_approach or gate.waiting(monotonic(), held.prediction is not None, len(buffered), complete)
             if held is None:
                 previous = None
                 playing = False
-                frame, audio, index = None, [silence, silence], cursor[0]
+                idle_idx = actions.next_idle_index() if actions is not None else cursor[0]
+                frame, audio, index = None, [silence, silence], idle_idx
             elif waiting:
-                frame, audio, index = None, [silence, silence], held.index
+                if in_scene_approach:
+                    wait_idx = actions.next_idle_index()
+                else:
+                    wait_idx = actions.last_index() if actions is not None else held.index
+                frame, audio, index = None, [silence, silence], wait_idx
             else:
                 # Never insert silence between available PCM blocks for a late GPU batch.
                 held.played = True
@@ -249,12 +293,14 @@ def render(avatar, quit_event):
                     reused += int(held.reused)
                     previous = frame
                 if frame is None:
-                    frame = avatar.frame_list_cycle[mirror_index(avatar.get_avatar_length(), index)]
-                    x1, y1, x2, y2 = avatar.coord_list_cycle[mirror_index(avatar.get_avatar_length(), index)]
+                    src_idx = index if actions is not None else mirror_index(avatar.get_avatar_length(), index)
+                    frame = avatar.frame_list_cycle[src_idx]
+                    x1, y1, x2, y2 = avatar.coord_list_cycle[src_idx]
                     frame = frame[y1:y2, x1:x2]
                 held = None
             gate.observe(audio[0].userdata.get("_cival_request_started_perf"))
-            avatar.res_frame_queue.put_nowait((frame, audio, mirror_index(avatar.get_avatar_length(), index)))
+            out_idx = index if actions is not None else mirror_index(avatar.get_avatar_length(), index)
+            avatar.res_frame_queue.put_nowait((frame, audio, out_idx))
             cursor[0] = index + 1
             deadline = max(deadline + 1 / avatar.opt.fps, monotonic())
             quit_event.wait(max(0, deadline - monotonic()))
@@ -266,6 +312,12 @@ def render(avatar, quit_event):
                      audio_gaps_s=gate.gaps, audio_gap_total_s=round(sum(gate.gaps), 3),
                      inferred_frames=avatar._inferred, unet_vae_seconds=round(avatar._inference_seconds, 4),
                      late_frames=missed, reused_frames=reused, fresh_frames=total-missed-reused)
+        if actions is not None:
+            stats.update(actions.stats())
+            if crossfader is not None:
+                stats["action_crossfades"] = crossfader.transitions_applied
+        stats["interrupt_inhales"] = motion.count
+        stats["interrupt_clip_frames"] = len(motion.clip)
         logging.getLogger("utils.logger").info("Mouth playback %s", stats)
         if os.getenv("CIVAL_E2E_RUN_DIR"):
             path = Path(os.environ["CIVAL_E2E_RUN_DIR"]) / "mouth_playback.jsonl"
