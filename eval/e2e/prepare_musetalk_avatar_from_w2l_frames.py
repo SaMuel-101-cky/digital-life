@@ -18,6 +18,8 @@ def main():
     parser.add_argument("--source-avatar", default="wav2lip256_avatar1")
     parser.add_argument("--avatar-id", default="musetalk_e2e")
     parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--skip-indices-file", type=Path,
+                        help="Optional JSON list of display-only scene frame indices that skip S3FD/VAE")
     args = parser.parse_args()
     for name in (args.source_avatar, args.avatar_id):
         if Path(name).name != name or name in (".", ".."):
@@ -55,11 +57,25 @@ def main():
     vae.vae = vae.vae.half().to(device)
     parser = FaceParsing(left_cheek_width=90, right_cheek_width=90)
 
+    skip_indices = set()
+    if args.skip_indices_file is not None:
+        skip_indices = {int(i) for i in json.loads(args.skip_indices_file.read_text(encoding="utf-8"))}
+
     coordinates = []
     mask_coords = []
     latents = []
     failed = []
+    dummy_mask = np.zeros((16, 16, 3), dtype=np.uint8)
+    dummy_latent = torch.zeros((1, 8, 32, 32), device=device, dtype=torch.float16)
     for index, image_path in enumerate(source_images):
+        if index in skip_indices:
+            cv2.imwrite(str(mask_out / image_path.name), dummy_mask)
+            coordinates.append((0, 0, 16, 16))
+            mask_coords.append([0, 0, 16, 16])
+            latents.append(dummy_latent)
+            if index % 25 == 0:
+                print(f"processed {index + 1}/{len(source_images)} frames (scene skip)", flush=True)
+            continue
         frame = cv2.imread(str(image_path))
         if frame is None:
             raise RuntimeError(f"Unable to read source frame: {image_path}")

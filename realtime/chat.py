@@ -83,21 +83,34 @@ def llm_response(message, avatar_session, datainfo=None, *, shared_client=None, 
 
     if not current():
         return
+    from realtime.action_lib import ActionController, DEFAULT_DIRECTIVE_PROMPT, DirectiveStreamFilter
+    actions = getattr(avatar_session, "_actions", None)
+    use_directives = isinstance(actions, ActionController)
+    if use_directives:
+        actions.on_user_input()
+    sys_prompt = DEFAULT_DIRECTIVE_PROMPT if use_directives else "请用自然口语回答，先用简短完整的一句话回应，再按需补充。避免 Markdown。"
+    directive_filter = DirectiveStreamFilter() if use_directives else None
     try:
         with (nullcontext(shared_client) if shared_client is not None else _llm_client(avatar_session.opt)) as client:
             stream = client.chat.completions.create(
                 model=_llm_model(avatar_session.opt), stream=True,
-                messages=[{"role": "system", "content": "请用自然口语回答，先用简短完整的一句话回应，再按需补充。避免 Markdown。"},
+                messages=[{"role": "system", "content": sys_prompt},
                           {"role": "user", "content": message}])
             with closing(stream):
                 split = phrases if merge else segments
-                for text in split(tokens(stream)):
+                token_iter = directive_filter.feed(tokens(stream)) if directive_filter is not None else tokens(stream)
+                for text in split(token_iter):
                     # Only throttle the LLM executor, never the aiohttp request handler.
                     while current() and avatar_session.tts.msgqueue.qsize() >= 2:
                         sleep(0.02)
                     if not current():
                         return
                     data = dict(info, tts_segment_id=uuid4().hex)
+                    if directive_filter is not None and directive_filter.latest:
+                        if "emotion" in directive_filter.latest:
+                            data["action_emotion"] = directive_filter.latest["emotion"]
+                        if "action" in directive_filter.latest:
+                            data["action_name"] = directive_filter.latest["action"]
                     avatar_session.put_msg_txt(text, data)
                     record("tts_segment_queued", data)
         if current():
@@ -111,8 +124,11 @@ def guard_playback(source):
     # Keep Whisper's feature and PCM queues aligned. Discard stale pairs only
     # after the inference thread has joined each video frame with both PCM frames.
     anchor = "                res_frame,audio_frames,idx = self.res_frame_queue.get(block=True, timeout=1)"
-    if source.count(anchor) != 1:
+    watermark = '            cv2.putText(combine_frame, "LiveTalking"'
+    if source.count(anchor) != 1 or source.count(watermark) != 1:
         raise RuntimeError("Unsupported LiveTalking playback loop")
+    source = source.replace(watermark, """            combine_frame = self._finish_video_frame(combine_frame, idx, current_speaking)
+""" + watermark)
     return source.replace(anchor, anchor + """
                 if any(self.tts.stale(f.userdata) for f in audio_frames):
                     continue""")

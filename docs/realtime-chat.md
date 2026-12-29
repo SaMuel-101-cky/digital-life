@@ -113,3 +113,17 @@ $avatar = & $py -B -c "from realtime.cli import assets; from realtime.prepare im
 client_metrics.json 记录客户端的首音、视频和恢复时间。service_events.jsonl 中 tts_first_pcm 从 TTS 请求发起开始计时，server_first_tts_audio_frame 从用户请求到达开始计时，二者不能相加。会话断开后查看 mouth_playback.jsonl。fresh_frames 是新生成的口型帧，reused_frames 是按 GPU 速度主动复用的帧，late_frames 是推理未赶上播放期限而用上一张脸或中性脸代替的帧。三项合计为 speech_frames。客户端接收帧率包含空闲动作，不能用于推算模型吞吐。短测完成仍需检查音频停顿和口型自然度。
 
 实时模式沿用 LiveTalking 的 16 kHz PCM、25 FPS 输出和每视频帧两块音频的配对。中断后，已发送的 WebRTC 数据仍可能播放，已提交的 GPU 任务也可能继续运行至当前批次结束。
+
+### 打断后的吸气动作
+
+`realtime`、`echomimic` 和开启 `--optimized` 的 MuseTalk 默认启用。说话中被打断并进入静音时，画面用一帧缓和口型切换，随后头部和肩膀轻抬、回落。25 FPS 下共 14 帧（约 0.56 秒）。动作叠加在原有待机或倾听画面上，不添加声音。新回复可以立即开口。播放日志中的 `interrupt_inhales` 记录触发次数。
+
+启动前在 PowerShell 设置 `$env:CHAT_INHALE_STRENGTH = "0.7"` 可减弱动作。默认值为 1，范围 0 到 2，设为 0 关闭。效果依赖人脸框对肩部位置的估计，复杂背景或侧身镜头建议先降低强度。
+
+EchoMimic 角色包可附带独立的 `interrupt_inhale.mp4`，尺寸和帧率须与角色一致，长度为 5 帧至 2 秒。构建时在 spec 的 `interrupt_inhale` 字段填写视频路径。专用片段只在静音时播放一次，新语音会立即接管。强度 1 以上按原片播放，0 到 1 之间控制混合比例。缺少片段时自动使用程序动作。
+
+P2 近景版使用 `python -B -m realtime.cli echomimic p2 --avatar echomimic_p2_close_v1`，其中吸气片段为 19 帧，持续 0.76 秒。
+
+P1 男性近景包使用 `python -B -m realtime.cli echomimic p1`。16 帧动作来自 `outputs/inhale/p1/48.mp4` 的第 9 至 24 帧（从 0 开始）。项目根目录下用 LiveTalking Python 运行 `-m integrations.echomimic.inhale_assets --build P1` 可重新生成素材。成品的安装路径和验证命令见 [工作台说明](LiveTalking实验台.md)。专用片段在切入时估算一次头部角度，匹配不可靠时沿用原始姿态。
+
+用 `python -B -m integrations.echomimic.scale_motion 输入.mp4 输出.mp4 --strength 0.45 --eyes 154 153 276 192 --start 9 --length 16` 可以单独做离线减幅。眼部坐标仅适用于当前 P1 构图。参数控制相对首帧保留的估计位移，眼睑局部变化单独保留。这和播放时的透明度混合不同。

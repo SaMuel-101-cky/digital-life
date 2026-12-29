@@ -1,6 +1,7 @@
 """Local controller for the LiveTalking experiment page."""
 import argparse
 import asyncio
+from io import BytesIO
 from hashlib import sha256
 import json
 import os
@@ -17,12 +18,13 @@ from aiohttp import web
 import cv2
 from dotenv import dotenv_values
 import numpy as np
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = Path(__file__).resolve().parent / "web"
 LIVETALKING_WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
-CONTROLLER_VERSION = 7
+CONTROLLER_VERSION = 9
 DEMO_PACK = ROOT / "test_assets/video/man_and_woman"
 LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
 LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
@@ -49,13 +51,14 @@ PRESETS = {
     "E2E-06": ("echomimic_v2", "cosyvoice"),
     "E2E-07": ("musetalk", "openvoice"),
     "E2E-19": ("flashhead_lite", "cosyvoice3"),
+    "E2E-19B": ("flashhead_lite_inhale", "cosyvoice3"),
     "E2E-20": ("flashhead_pro", "cosyvoice3"),
     "E2E-21": ("ditto", "cosyvoice3"),
 }
 PRESET_BY_PAIR = {pair: name for name, pair in PRESETS.items()}
 VIDEO_MODELS = (
     "musetalk_realtime", "fusion", "wav2lip", "musetalk", "liveportrait",
-    "echomimic_v2", "flashhead_lite", "flashhead_pro", "ditto",
+    "echomimic_v2", "flashhead_lite", "flashhead_lite_inhale", "flashhead_pro", "ditto",
 )
 TTS_MODELS = ("cosyvoice", "cosyvoice3", "gpt-sovits", "openvoice", "edgetts")
 STAGE_LABELS = {
@@ -176,6 +179,39 @@ def free_ports(count):
             listener.close()
 
 
+MATTE_MODEL = MODELS / "models/avatar_animation/modnet.onnx"
+PHOTO_LIMIT = 8 * 1024 * 1024
+
+
+def cutout_png(raw):
+    if not raw or len(raw) > PHOTO_LIMIT:
+        raise ValueError("请选择不超过 8 MB 的人物照片")
+    try:
+        with Image.open(BytesIO(raw)) as source:
+            if min(source.size) < 32 or source.width * source.height > 40_000_000:
+                raise ValueError("请使用短边至少 32 像素、总像素不超过 4000 万的照片")
+            source.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+            rgba = np.array(ImageOps.exif_transpose(source).convert("RGBA"))
+    except (OSError, Image.DecompressionBombError) as exc:
+        raise ValueError("无法读取人物照片，请使用 JPG 或 PNG") from exc
+    # Ignore stray translucent pixels in ordinary phone exports.
+    if np.mean(rgba[:, :, 3] < 16) < 0.01:
+        if not MATTE_MODEL.is_file():
+            raise ValueError("缺少 modnet.onnx，请按照实验台文档安装人像抠图模型")
+        h, w = rgba.shape[:2]
+        size = tuple(max(32, round(n * 16 / max(h, w)) * 32) for n in (w, h))
+        blob = cv2.dnn.blobFromImage(rgba[:, :, :3], 1 / 127.5, size, (127.5,) * 3)
+        net = cv2.dnn.readNetFromONNX(str(MATTE_MODEL))
+        net.setInput(blob)
+        alpha = cv2.resize(net.forward()[0, 0], (w, h), interpolation=cv2.INTER_LINEAR)
+        rgba[:, :, 3] = np.rint(np.clip(alpha, 0, 1) * 255)
+    if np.mean(rgba[:, :, 3] > 128) < 0.01:
+        raise ValueError("未能分离人物，请换一张清晰的单人半身照")
+    output = BytesIO()
+    Image.fromarray(rgba).save(output, format="PNG")
+    return output.getvalue()
+
+
 def portrait_image(raw):
     image = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
     if image is None:
@@ -184,6 +220,17 @@ def portrait_image(raw):
     scale = min(512 / max(h, w), 1)
     return cv2.resize(image, (max(2, int(w * scale) // 2 * 2), max(2, int(h * scale) // 2 * 2)),
                       interpolation=cv2.INTER_AREA)
+
+
+def inhale_portrait(photo):
+    # Only use a pre-generated face for an exact match to the original demo.
+    for name, filename in (("P1", "man.png"), ("P2", "woman.png")):
+        source = DEMO_PACK / filename
+        if source.is_file() and photo == source.read_bytes():
+            image = cv2.imdecode(np.frombuffer(photo, np.uint8), cv2.IMREAD_COLOR)
+            # The standard centered square would cut off the forehead.
+            return image[:image.shape[1]], name
+    return portrait_image(photo), "custom"
 
 
 def geometry(image, manual, portrait, muse_python):
@@ -307,7 +354,8 @@ class Controller:
         self.gpu_peak = None
         self.folder = ROOT / "outputs/experiment_runs" / uuid4().hex
         self.folder.mkdir(parents=True)
-        model = video_model
+        inhale = video_model == "flashhead_lite_inhale"
+        model = "flashhead_lite" if inhale else video_model
         self.state = {"phase": "starting", "stage": "准备数字人素材", "preset": preset,
                       "video_model": video_model, "tts": tts}
         try:
@@ -327,7 +375,10 @@ class Controller:
             if model == "musetalk_realtime" and not photo:
                 self.launch_realtime(live_python, env, llm, preset)
                 return
-            image = portrait_image(photo)
+            if inhale:
+                image, motion_source = inhale_portrait(photo)
+            else:
+                image = portrait_image(photo)
             portrait = self.folder / "portrait.png"
             if not cv2.imwrite(str(portrait), image):
                 raise OSError("无法保存照片")
@@ -420,6 +471,9 @@ class Controller:
             if tts == "gpt-sovits":
                 common += ["--REF_FILE", wav, "--REF_TEXT", transcript]
             origin = f"http://127.0.0.1:{app_port}"
+            env.pop("FLASHHEAD_INHALE", None)
+            if inhale:
+                env["FLASHHEAD_INHALE"] = motion_source
             self.launch("livetalking", live_python, launch + common,
                         origin + "/experiment/capabilities", env=env)
             self.state = {"phase": "ready", "origin": origin, "preset": preset,
@@ -465,6 +519,30 @@ async def main():
         hosts = (f"127.0.0.1:{args.port}", f"localhost:{args.port}")
         return request.host in hosts and request.headers.get("Origin") == f"http://{request.host}"
 
+    matte_lock = asyncio.Lock()
+
+    async def cutout(request):
+        if not same_origin(request):
+            raise web.HTTPForbidden()
+        form = await request.post()
+        photo = form.get("photo")
+        demo = str(form.get("demo", ""))
+        paths = resolve_demo_paths(demo) if demo in ("P1", "P2") else None
+        try:
+            async with matte_lock:
+                if paths:
+                    raw = paths[0].read_bytes()
+                elif isinstance(photo, web.FileField):
+                    raw = photo.file.read(PHOTO_LIMIT + 1)
+                else:
+                    raise ValueError("请先选择人物照片")
+                png = await asyncio.to_thread(cutout_png, raw)
+        except ValueError as exc:
+            return web.json_response({"error": str(exc)}, status=400)
+        except (OSError, cv2.error):
+            return web.json_response({"error": "本地抠图失败，请检查照片和 MODNet 模型"}, status=500)
+        return web.Response(body=png, content_type="image/png", headers={"Cache-Control": "no-store"})
+
     async def start(request):
         if not same_origin(request):
             return web.json_response({"error": "请从本机实验台提交"}, status=403)
@@ -493,6 +571,8 @@ async def main():
         photo, audio = form.get("photo"), form.get("reference")
         transcript, manual = str(form.get("transcript", "")).strip(), str(form.get("geometry", "")).strip()
         demo = str(form.get("demo", "")).strip()
+        if video_model == "flashhead_lite_inhale" and tts_model != "cosyvoice3":
+            return web.json_response({"error": "FlashHead Lite 吸气打断版使用 CosyVoice3"}, status=400)
         if video_model == "musetalk_realtime" and tts_model != "cosyvoice":
             return web.json_response({"error": "MuseTalk 实时优化链路固定使用分支的 CosyVoice2 音色缓存"}, status=400)
         if video_model == "musetalk_realtime" and form.get("realtime_source", "sun") == "sun" and not demo and not isinstance(photo, web.FileField):
@@ -503,7 +583,8 @@ async def main():
                 return web.json_response({"error": "本地示例素材不存在，请上传自己的素材"}, status=400)
             portrait_path, audio_path, text_path = paths
             try:
-                photo_bytes = portrait_path.read_bytes()
+                # A composed portrait keeps the demo voice and transcript.
+                photo_bytes = photo.file.read(PHOTO_LIMIT + 1) if isinstance(photo, web.FileField) else portrait_path.read_bytes()
                 audio_bytes = audio_path.read_bytes()
                 transcript = text_path.read_text(encoding="utf-8-sig").strip()
             except OSError:
@@ -511,9 +592,9 @@ async def main():
         elif not isinstance(photo, web.FileField):
             return web.json_response({"error": "请上传人物照片或选择内置示例"}, status=400)
         else:
-            photo_bytes = photo.file.read(8 * 1024 * 1024 + 1)
+            photo_bytes = photo.file.read(PHOTO_LIMIT + 1)
             audio_bytes = audio.file.read(12 * 1024 * 1024 + 1) if isinstance(audio, web.FileField) else b""
-        if len(photo_bytes) > 8 * 1024 * 1024 or len(audio_bytes) > 12 * 1024 * 1024 or len(transcript) > 4096:
+        if len(photo_bytes) > PHOTO_LIMIT or len(audio_bytes) > 12 * 1024 * 1024 or len(transcript) > 4096:
             return web.json_response({"error": "素材或参考文本超出大小限制"}, status=400)
         async with lifecycle:
             if controller.job and not controller.job.done():
@@ -604,6 +685,7 @@ async def main():
     app.router.add_get("/experiment.js", lambda r: no_cache_file(WEB / "experiment.js"))
     app.router.add_get("/controller/state", state)
     app.router.add_get("/controller/demo/{demo}/{kind}", demo_file)
+    app.router.add_post("/controller/cutout", cutout)
     app.router.add_post("/controller/start", start)
     app.router.add_post("/controller/stop", stop)
     app.router.add_post("/controller/shutdown", shutdown)

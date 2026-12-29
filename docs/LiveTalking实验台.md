@@ -1,5 +1,42 @@
 # LiveTalking 实验台
 
+## 试用 FlashHead Lite 吸气打断
+
+双击 `start_experiment.cmd`，选择 **E2E-19B（SoulX-FlashHead Lite + CosyVoice 3 · 吸气打断版）**，选择 P1 男性示例并点击「生成数字人」。也可以直接执行 `.\start_experiment.ps1 -Preset E2E-19B -Demo P1`。
+
+选文字复读，发送一句稍长的话。听到声音后点击「打断」，或直接发送下一句话。工作台会显示本次连接的吸气打断次数和动作来源。正常说完、待机时点击打断都不会触发。新语音可以提前结束动作。此链路沿用分段生成，已经发出的音视频仍可能有短暂尾音。
+
+P1 和 P2 原始照片各自使用角色目录中的 `interrupt_inhale.mp4`。自定义照片、换背景后的合成照以及缺少动作素材的角色使用轻微起伏。E2E-19 保留原有行为，可用来对照。
+
+### 换机部署吸气动作
+
+仓库跟踪生成参数、加工代码与成品 SHA-256。人像、语音、视频和模型留在本机。换机时同步有权使用的示例素材包 `test_assets/video/man_and_woman/`，并保留以下两个文件的相对路径。
+
+- `LiveTalking/data/avatars/echomimic_p1_v1/interrupt_inhale.mp4`（416×704，16 帧）
+- `LiveTalking/data/avatars/echomimic_p2_close_v1/interrupt_inhale.mp4`（416×544，19 帧）
+
+在项目根目录用 LiveTalking 环境执行 `python -B -m integrations.echomimic.inhale_assets` 校验。若显示 MISMATCH，请核对文件和编码版本。工作台仅检查可解码性、尺寸和帧率等兼容条件，校验值用于确认是否与原版完全相同。
+
+如需重新制作，使用 EchoMimic V3 环境运行 `python -B -m integrations.echomimic.generate_v3_batch --jobs integrations/echomimic/inhale_jobs.json`。先按任务文件准备 P1 原照、P2 原照裁出的近景图（从左上角 x=0、y=4 开始，宽 420、高 548）和 4 秒静音 WAV。已有原片可跳过生成。再用 LiveTalking 环境运行以下命令，目标目录内已有同名文件时不会覆盖。
+
+```powershell
+python -B -m integrations.echomimic.inhale_assets --build P1
+python -B -m integrations.echomimic.inhale_assets --build P2
+```
+
+## 用生活照替换背景
+
+双击 `start_experiment.cmd`，在「人物素材来源」选择「上传自定义素材」，或用 P1、P2 试效果。官方 sun 使用预制视频，不提供照片换背景。
+
+1. 选择一张清晰的单人半身照（≤8 MB），尽量让头发、肩膀两侧都留些空间。已有透明底人像 PNG 也可以直接使用。
+2. 在「替换背景」选择一张家里或公园的空景（JPG、PNG、WebP，≤20 MB）。尽量匹配拍摄高度和光线方向。背景在浏览器内按人像宽高比裁剪。
+3. 查看头发和肩膀边缘，调整人物大小、左右位置、背景取景和虚化。半身照下沿始终贴底，原图已裁断肩膀时建议保持原大小或放大。可直接「保存合成照」，无需启动语音服务。
+4. 按所选语音模块补齐素材后点击「生成数字人」。更换场景后需要重新生成。「恢复原照」会取消本次背景替换。
+
+本地控制器使用 OpenCV DNN 在 CPU 上执行 MODNet，预览最长边 1024 像素。合成照沿用实验台的 512 像素长边上限并保存到运行目录。该步骤不重新打光，也不补画遮挡部位。
+
+新机器需将 [MODNet ONNX 权重](https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx) 保存到 `local_models/models/avatar_animation/modnet.onnx`。权重不随 Git 分发。用 `Get-FileHash local_models/models/avatar_animation/modnet.onnx` 核对 SHA256，应为 `07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9`。
+
 ## 一键启动
 
 双击仓库根目录的 `start_experiment.cmd`。脚本会启动本地控制器，加载官方 sun 的 MuseTalk 实时优化链路，就绪后打开演示页。已经就绪的官方 sun 链路会直接复用。退出演示时可以点击页面上的「停止链路」释放显存。

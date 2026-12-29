@@ -46,6 +46,10 @@ input,select{max-width:100%}
 .module-value{width:100%;min-width:0;padding:8px 10px;border:1px solid #d7e3df;border-radius:6px;background:#fff;font-weight:600;color:#172b28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
 .upload-box{min-width:0;overflow:hidden;border:1px solid #e1ebe7;border-radius:8px;padding:10px 12px;background:#fbfdfc}
+#scenePanel{margin-top:12px}
+#scenePanel canvas{display:block;max-width:100%;max-height:360px;margin:auto;border-radius:8px}
+#scenePanel .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:center}
+#scenePanel input[type=range]{padding:0;width:100%;accent-color:#116650}
 .upload-box input{width:100%;min-width:0}
 details{margin-top:10px;padding:8px 12px;border:1px solid #e1ebe7;border-radius:8px;background:#fbfdfc}
 summary{cursor:pointer;font-weight:500;color:#2f4c43}
@@ -95,6 +99,7 @@ summary{cursor:pointer;font-weight:500;color:#2f4c43}
         <option value="liveportrait">LivePortrait</option>
         <option value="echomimic_v2">EchoMimic V2</option>
         <option value="flashhead_lite">SoulX-FlashHead Lite</option>
+        <option value="flashhead_lite_inhale">SoulX-FlashHead Lite · 吸气打断</option>
         <option value="flashhead_pro">SoulX-FlashHead Pro</option>
         <option value="ditto">Ditto-TalkingHead</option>
       </select>
@@ -177,6 +182,26 @@ summary{cursor:pointer;font-weight:500;color:#2f4c43}
     </div>
   </div>
 
+  <div id="scenePanel" class="upload-box" hidden>
+    <div class="grid">
+      <div>
+        <label>替换背景（可选）<input id="background" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <small>建议用单人半身照，搭配家里、公园等光线相近的空景。人物在本机抠图，背景按人物照片比例裁剪。</small>
+        <div id="sceneControls" hidden>
+          <label>人物大小<input id="sceneScale" type="range" min="60" max="130" value="100"></label>
+          <label>人物左右位置<input id="sceneX" type="range" min="-35" max="35" value="0"></label>
+          <label>背景取景位置<input id="sceneCrop" type="range" min="0" max="100" value="50"></label>
+          <label>背景虚化<input id="sceneBlur" type="range" min="0" max="12" value="2"></label>
+        </div>
+        <div class="row">
+          <button id="clearScene" type="button" class="secondary" hidden>恢复原照</button>
+          <button id="saveScene" type="button" class="secondary" hidden>保存合成照</button>
+          <small id="sceneHint" role="status"></small>
+        </div>
+      </div>
+      <canvas id="scenePreview" aria-label="换背景预览" hidden></canvas>
+    </div>
+  </div>
   <small id="materialHelp">直接连接模式可用 MuseTalk / Wav2Lip 服务生成头像。CosyVoice2 会话音色更新需要 16 kHz 单声道 PCM WAV。</small>
 
   <details id="geometryWrap" hidden>
@@ -235,4 +260,4 @@ summary{cursor:pointer;font-weight:500;color:#2f4c43}
   </div>
 </div>
 </main>
-<script type="module" src="./experiment.js?v=7"></script></html>
+<script type="module" src="./experiment.js?v=9"></script></html>

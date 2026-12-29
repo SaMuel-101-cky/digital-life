@@ -106,6 +106,10 @@ class BufferedVideoAvatar(BaseAvatar):
         self.last_audio = 0
         self.wait_for_end = False
         self.silence = AudioFrameData(np.zeros(self.chunk, dtype=np.float32), type=1)
+        source = os.getenv("FLASHHEAD_INHALE")
+        if opt.model == "flashhead_lite" and source:
+            from integrations.flashhead.inhale import attach
+            self.interrupt_motion = attach(self, source)
 
     def put_msg_txt(self, msg, datainfo=None):
         info = datainfo or {}
