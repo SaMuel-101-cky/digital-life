@@ -23,7 +23,7 @@ from cosyvoice.cli.cosyvoice import CosyVoice3
 from eval.models.tts_quality import CampPlusEmbedder, cosine_similarity
 
 model_dir = ROOT / "local_models/models/tts/Fun-CosyVoice3-0.5B-2512"
-out = ROOT / "outputs/cosy3-flow-sim"
+out = ROOT / "outputs/benchmarks/cosyvoice3-flow-simulation"
 out.mkdir(parents=True, exist_ok=True)
 
 man_dir = ROOT / "test_assets/video/man_and_woman"

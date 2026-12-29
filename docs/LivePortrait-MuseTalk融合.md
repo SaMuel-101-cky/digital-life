@@ -28,7 +28,7 @@ $ffmpeg = (Get-Command ffmpeg.exe).Source
 准备 P1、P2 的 E2E 配置、肖像、参考语音及文本，并按现有 E2E 指南配置 CosyVoice2 和 LLM。配置文件可从 `eval/e2e/e2e_cases.json` 复制，分别设置 E2E-05 的肖像、E2E-03 的参考语音和文本，以及 common 的 emotion_audio。运行脚本会按人物启动和停止本地服务。
 
 ~~~powershell
-& .\local_models\envs\livetalking\python.exe -B .\eval\e2e\run_hybrid_e2e.py --output .\outputs\hybrid_run --config-dir $configDir --smoke-audio-dir $smokeAudioDir --musetalk-python $musePython --ffmpeg $ffmpeg
+& .\local_models\envs\livetalking\python.exe -B .\eval\e2e\run_hybrid_e2e.py --output .\outputs\e2e\E2E-05\fusion\manual-run --config-dir $configDir --smoke-audio-dir $smokeAudioDir --musetalk-python $musePython --ffmpeg $ffmpeg
 ~~~
 
 配置文件名为 `P1_e2e05_config.json` 和 `P2_e2e05_config.json`。冒烟音频目录下需有 `P1/speech.wav` 和 `P2/speech.wav`。脚本内的几何坐标针对本次两份素材，使用其他人物时需调整。默认执行长测和五轮打断测试，`--smoke-only` 仅验证本地渲染服务。

@@ -14,11 +14,11 @@ Ubuntu 22.04，RTX 4090，Python 3.10.22，PyTorch 2.7.1+cu128，Triton 3.3.1，
 
 两组有损配置均检测到 300 个 vLLM FP8 线性层和 30 个使用 FP16 累加的 VAE 层。最快路径生成 1.12 秒视频需要 2.03 秒。首次运行有损路径的 VAE 自动调优会显著增加预热时间，本次首次解码约 49 秒。此前 Windows 的按张量 FP8 实现测得 16.13 FPS，两个环境的 FP8 算法不同，无法从这个差值单独推断 WSL 的开销。
 
-本次使用项目默认油画人像。第二片中间帧里，SDPA 和 FlashAttention 的嘴部张开，SageAttention 组更闭合，SageAttention 加有损时尤其明显。不能仅据此认定哪一组口型更准。候选配置需要用目标角色和对应音频进一步验证。数据与样帧保存在 outputs/wsl-pro/bench。
+本次使用项目默认油画人像。第二片中间帧里，SDPA 和 FlashAttention 的嘴部张开，SageAttention 组更闭合，SageAttention 加有损时尤其明显。不能仅据此认定哪一组口型更准。候选配置需要用目标角色和对应音频进一步验证。数据与样帧保存在 outputs/benchmarks/flashhead-pro-wsl/bench。
 
 ## HTTP 切片复测
 
-WSL 内回环请求使用 SageAttention 和上游有损优化。初次联调的两个 /frames 请求在服务端分别耗时 3.12、2.94 秒，其中运动帧编码均约 0.68 秒。将预热和后续推理放到同一常驻线程后，四个连续请求均返回了完整的 28 帧，服务端用时分别为 2.065、2.024、2.037、2.031 秒，均值约 2.04 秒。详见 outputs/wsl-pro/http.json。该时间不含响应体发送、Windows 接收及 WebRTC 播放。
+WSL 内回环请求使用 SageAttention 和上游有损优化。初次联调的两个 /frames 请求在服务端分别耗时 3.12、2.94 秒，其中运动帧编码均约 0.68 秒。将预热和后续推理放到同一常驻线程后，四个连续请求均返回了完整的 28 帧，服务端用时分别为 2.065、2.024、2.037、2.031 秒，均值约 2.04 秒。详见 outputs/benchmarks/flashhead-pro-wsl/http.json。该时间不含响应体发送、Windows 接收及 WebRTC 播放。
 
 ## 本机环境分工
 
@@ -28,7 +28,7 @@ WSL 内回环请求使用 SageAttention 和上游有损优化。初次联调的�
 | Ubuntu 的 ~/.cache/soulx-pro | Linux 安装包和编译缓存，避免频繁跨文件系统读写 |
 | E 盘项目的 local_models/models/avatar_animation | Windows 与 WSL 共用的 Pro 和 wav2vec2 权重 |
 | E 盘项目的 local_models/repos/avatar_animation/SoulX-FlashHead | 共用模型源码 |
-| E 盘项目的 outputs/wsl-pro/bench | 每组独立日志、逐片计时和样帧 |
+| E 盘项目的 outputs/benchmarks/flashhead-pro-wsl/bench | 每组独立日志、逐片计时和样帧 |
 
 WSL 默认发行版是 docker-desktop。在项目根目录打开 PowerShell，执行以下命令进入 Ubuntu。若终端默认目录不同，进入 /mnt/e/AI/digital-life-migration-upload 再运行脚本。脚本直接选择专用环境，无需手动激活。原有 cosyvoice2、lorasd 和 Windows 环境分开维护。
 
@@ -100,7 +100,7 @@ bash integrations/flashhead/wsl.sh worker --attention sage2 --compile-dit --comp
 
 只编译 Wan VAE decoder.forward，保留运动编码与原来的尾帧反馈。RTX 4090 上首次预热约 113 秒，已有缓存时约 21 秒。连续发送 9 个 28 帧请求，输入为同一段 3 片语音重复三遍，服务端 17.54 FPS，含本机 HTTP 往返 17.36 FPS。未包含 TTS、视频编码和客户端播放。
 
-在同一台机器上复测时，先生成 ref，再运行其他组。每组使用新的 Python 进程。结果在 outputs/wsl-pro/bench/sage2-compile-*.json。
+在同一台机器上复测时，先生成 ref，再运行其他组。每组使用新的 Python 进程。结果在 outputs/benchmarks/flashhead-pro-wsl/bench/sage2-compile-*.json。
 
 ```bash
 export TORCHINDUCTOR_COMPILE_THREADS=2
@@ -128,8 +128,8 @@ TensorRT FP16 的复测命令为 `VAE_BENCH=trt bash integrations/flashhead/wsl.
 使用 man.png 上方正方形区域，512×512、seed 42、2 步、Sage 2、DiT 和解码器编译。复现时先在项目根目录执行以下命令。基准脚本只修改自己的进程，worker 的接口和默认值不变。
 
 ```bash
-mkdir -p outputs/wsl-pro/man-steps
-ffmpeg -loglevel error -n -i test_assets/video/man_and_woman/man.png -vf crop=iw:iw:0:0 outputs/wsl-pro/man-steps/input.png
+mkdir -p outputs/benchmarks/flashhead-pro-wsl/man-steps
+ffmpeg -loglevel error -n -i test_assets/video/man_and_woman/man.png -vf crop=iw:iw:0:0 outputs/benchmarks/flashhead-pro-wsl/man-steps/input.png
 export PATH="$HOME/miniconda3/envs/soulx-pro/bin:$PATH"
 export TRITON_CACHE_DIR=~/.cache/soulx-pro/triton TORCHINDUCTOR_CACHE_DIR=~/.cache/soulx-pro/inductor
 export HF_HOME=~/.cache/soulx-pro/hf HF_HUB_OFFLINE=1 PYTHONNOUSERSITE=1 OMP_NUM_THREADS=2 TORCHINDUCTOR_COMPILE_THREADS=2

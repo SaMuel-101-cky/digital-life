@@ -121,6 +121,8 @@ def main():
     if args.single_request and args.min_requests != 1:
         parser.error("single-request requires --min-requests 1")
     local = args.local_root.resolve()
+    out_root = (args.output_root or REPO / "outputs/e2e/single").resolve()
+    out = out_root / f"{args.case}-{datetime.now():%Y%m%d-%H%M%S-%f}"
     transport_tts, args.tts_server = resolve_tts_transport(args.tts, args.tts_server)
     command, cwd = build_server_command(local, args.model, args.avatar, transport_tts,
                                         args.tts_server, args.port, args.llm_provider, args.llm_model,
@@ -135,7 +137,8 @@ def main():
     if args.ref_file:
         command += ["--REF_FILE", args.ref_file]
     if args.dry_run:
-        print(json.dumps({"command": command, "cwd": str(cwd), "mode": args.mode}, indent=2))
+        print(json.dumps({"command": command, "cwd": str(cwd), "mode": args.mode,
+                          "output": str(out)}, indent=2))
         return
     if args.tts == "openvoice":
         from urllib.request import urlopen
@@ -153,8 +156,6 @@ def main():
     shell = find_sampler_shell()
     if not shell:
         parser.error("The GPU sampler requires pwsh or Windows PowerShell (powershell)")
-    out_root = (args.output_root or local / "local_models/results/eval").resolve()
-    out = out_root / (args.case + "-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     out.mkdir(parents=True)
     env = os.environ.copy()
     key = env.pop("E2E_API_KEY", "")

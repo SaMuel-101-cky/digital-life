@@ -83,7 +83,7 @@ avatar_bench 支持 02/03/04/09。直接运行 EchoMimic 04 时需通过 `--echo
 
 ## 输出与限制
 
-单轮 E2E 输出到 `local_models/results/eval/`，批次 E2E 输出到 `local_models/results/e2e/`。单模块批次输出到 `local_models/results/modules/`。
+E2E 结果默认写到代码仓库的 `outputs/e2e/`。批测按组合编号分目录，单轮调试、独立采样和正式请求测量写到 `outputs/e2e/single/`，男女素材补测写到 `outputs/e2e/man-woman-dataset/`。独立入口可用 `-OutputRoot` 或 `--output-root` 指定输出路径。单模块批次输出到 `local_models/results/modules/`。
 
 E2E 输出含 run.json、client_metrics.json、service_events.jsonl、client_events.jsonl、录音 WAV、视频 MP4、帧时间 CSV、GPU CSV/summary 和服务日志。来源仓库 HEAD/工作区差异哈希、GPU 身份、模式和批量参数随记录归档。离线输出含 environment.txt、command.json、inference.log、gpu.csv、summary.csv；加载/生成阶段的 CIVAL_METRIC 保留在原始日志里。
 

@@ -9,7 +9,7 @@ E2E-08、10、11、13、14 共用 `test_assets/e2e_testset/performance_testset.j
     python -B eval/e2e/run_supplement_dataset.py
     python -B eval/e2e/run_supplement_dataset.py --case E2E-08 --voice p1 --mode echo
 
-可用 `--dataset-case PERF-SHORT-01` 选择问题，或用 `--repeats 1` 覆盖重复次数。结果保存在 `local_models/results/e2e-man-woman-dataset`。
+可用 `--dataset-case PERF-SHORT-01` 选择问题，或用 `--repeats 1` 覆盖重复次数。结果保存在 `outputs/e2e/man-woman-dataset/<时间戳>/`。
 
 在项目根目录打开 PowerShell。端到端评估入口是 `eval/e2e/run_e2e.ps1`（单轮调试入口是 `eval/e2e/run_live_e2e_case.ps1`）。已有的 `eval/.env` 仍可使用。
 
@@ -122,7 +122,7 @@ EchoMimic V2 的默认配置是 512 像素、6 步。需要测试速度优先的
 
 PowerShell 会显示模型加载、预热、当前题号、重复次数和本题耗时。运行中每 15 秒报告等待阶段，语音段总数显示为 `?` 时表示尚未确定总段数。长回答需要等所有语音段播放结束，收到首帧后仍会继续计时。按 Ctrl+C 会中断当前轮次。
 
-每轮结果在 `local_models/results/e2e/<方案编号>/<模式-时间戳>/`。查看 `selected_dataset.json` 核对题目，`metrics.csv` 查看逐次结果，`suite.json` 查看汇总。首响应只统计成功的非打断题，打断恢复按成功的打断题单独统计。FPS 为预热后全会话接收帧率，峰值显存为整轮采样值。测试中的进度和失败详情见 `dataset/<运行编号>/client_metrics.json`。中断后请核对 `completed_reply_count` 与 `total_trials`，单独补测会写入新的结果目录。
+每轮结果在 `outputs/e2e/<方案编号>/<模式-时间戳>/`。查看 `selected_dataset.json` 核对题目，`metrics.csv` 查看逐次结果，`suite.json` 查看汇总。首响应只统计成功的非打断题，打断恢复按成功的打断题单独统计。FPS 为预热后全会话接收帧率，峰值显存为整轮采样值。测试中的进度和失败详情见 `dataset/<运行编号>/client_metrics.json`。中断后请核对 `completed_reply_count` 与 `total_trials`，单独补测会写入新的结果目录。
 
 在项目根目录运行。脚本默认使用 `test_assets/video/man_and_woman` 中的成年男性图片、P1 参考音频和对应文字，自动启动 CosyVoice3 及本组视频 worker，测试结束后关闭本次启动的服务。逐组执行以避免显存叠加。
 
@@ -155,6 +155,6 @@ E2E-19、20 自动启动服务时可加 `-UseFaceCrop` 启用 FlashHead 官方�
 
 ## 看结果
 
-每批目录 local_models/results/e2e/编号/模式-时间戳。suite.json 记录配置、状态及各轮目录。metrics.csv 每行一轮，先核对 status 和 failures，失败不能按 0 秒统计。各轮 client_metrics.json 的 emotion_by_request 记录标签、分数和推理秒数。run.json、service_events.jsonl、client.log、音视频、显存 CSV 均保留。
+每批目录为 `outputs/e2e/<方案编号>/<模式-时间戳>/`。suite.json 记录配置、状态及各轮目录。metrics.csv 每行一轮，先核对 status 和 failures，失败不能按 0 秒统计。各轮 client_metrics.json 的 emotion_by_request 记录标签、分数和推理秒数。run.json、service_events.jsonl、client.log、音视频、显存 CSV 均保留。
 
 suite.json 的 excel 对象给出 J 至 P 对应数值，按字母回填。K、L 分别为服务端收到请求至 LLM 首字、首音帧的累计时间，M 是首音帧到视频入队，N 是逐请求取客户端首声和首视频的较晚时间再求均值，含情绪识别。三者不可相加。O 为成功轮新声恢复均值，X 另写 recovery.completed / attempted 及失败原因。P 为整卡 GiB。失败指标和未执行项留空。Q 查看共享显存和 OOM 日志，R 进行三分钟人工复核，V 独立核查许可。表 3 的 W 仅为指标初筛，缺少实时证据、打断失败或有 OOM 时需另行复核。脚本不改写 Excel。

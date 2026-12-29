@@ -24,8 +24,8 @@ LIVETALKING_WEB = ROOT / "LiveTalking/web"
 MODELS = ROOT / "local_models"
 CONTROLLER_VERSION = 11
 DEMO_PACK = ROOT / "test_assets/video/man_and_woman"
-LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215/assets"
-LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e_musetalk_cosyvoice2/20261214"
+LEGACY_DEMO_ASSETS = ROOT / "outputs/e2e/E2E-05/liveportrait-cosyvoice2/20261215/assets"
+LEGACY_DEMO_TEXTS = ROOT / "outputs/e2e/E2E-03/musetalk-cosyvoice2/20261214"
 DEMO_FILES = {
     "P1": (
         (DEMO_PACK / "man.png", LEGACY_DEMO_ASSETS / "P1_portrait.png"),
@@ -306,7 +306,7 @@ class Controller:
         self.stop()
         self.cancel_requested = False
         self.gpu_peak = None
-        self.folder = ROOT / "outputs/experiment_runs" / uuid4().hex
+        self.folder = ROOT / "outputs/workbench/runs" / uuid4().hex
         self.folder.mkdir(parents=True)
         model = video_model
         lite_live = model == "flashhead_lite_realtime"

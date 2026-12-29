@@ -11,10 +11,10 @@ sys.path[:0]=[str(root),str(root/"LiveTalking")]
 os.environ["NO_PROXY"]="127.0.0.1"
 from integrations.liveportrait.avatar import render_flash_slice
 from integrations.avatar.render_service import wait_for_idle_renderer
-out=root/"outputs/pro-live"
+out=root/"outputs/benchmarks/flashhead-pro-live"
 voice="http://127.0.0.1:29931"
 video="http://127.0.0.1:29932"
-health=wait_for_idle_renderer(video,"flashhead_pro",root/"outputs/wsl-pro/man-steps/input.png")
+health=wait_for_idle_renderer(video,"flashhead_pro",root/"outputs/benchmarks/flashhead-pro-wsl/man-steps/input.png")
 print(health)
 length=health["settings"]["slice_len"]
 message="人工智能就是让计算机模拟人类的学习、理解和推理能力，帮助我们高效处理信息和解决问题的一类技术。"

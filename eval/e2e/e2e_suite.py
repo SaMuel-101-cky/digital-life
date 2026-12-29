@@ -229,7 +229,7 @@ def main():
         env["CIVAL_EMOTION_COMMAND"] = json.dumps(list(map(str,files)))
     else:
         env.pop("CIVAL_EMOTION_COMMAND", None)
-    base = ROOT/"local_models/results/e2e"/a.case/(a.mode+"-"+datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
+    base = ROOT / "outputs/e2e" / a.case / f"{a.mode}-{datetime.now():%Y%m%d-%H%M%S-%f}"
     if data:
         snapshot = base / "selected_dataset.json"
         if not a.dry_run:

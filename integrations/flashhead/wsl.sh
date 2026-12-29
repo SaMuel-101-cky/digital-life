@@ -10,7 +10,7 @@ export TRITON_CACHE_DIR="$cache/triton" TORCHINDUCTOR_CACHE_DIR="$cache/inductor
 export HF_HOME="$cache/hf" HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2
 export PATH="$prefix/bin:$PATH"
 unset PYTHONPATH CIVAL_FLASHHEAD_PRO_PROFILE
-mkdir -p "$cache/wheels" outputs/wsl-pro
+mkdir -p "$cache/wheels" outputs/benchmarks/flashhead-pro-wsl
 cmd="${1:-check}"
 if [[ $# -gt 0 ]]; then shift; fi
 if [[ $cmd == setup && ! -x $prefix/bin/python ]]; then
@@ -51,7 +51,7 @@ print("FP8",quantized.dtype, "Triton",triton.__version__,"FlashAttention",flash_
 PY
     ;;
   bench)
-    exec python -u eval/tools/bench_flashhead_wsl.py --out outputs/wsl-pro/bench "$@"
+    exec python -u eval/tools/bench_flashhead_wsl.py --out outputs/benchmarks/flashhead-pro-wsl/bench "$@"
     ;;
   cache)
     python -m integrations.flashhead.wsl_cache --populate

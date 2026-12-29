@@ -24,7 +24,7 @@ $python = Join-Path $root 'local_models\envs\livetalking\python.exe'
 $entry = Join-Path $root 'workbench\app.py'
 $origin = "http://127.0.0.1:$Port"
 $page = "$origin/experiment.html?v=7"
-$logFolder = Join-Path $root 'outputs\experiment_launcher'
+$logFolder = Join-Path $root 'outputs\workbench\launcher-logs'
 $hasCustom = [bool]($Photo -or $Reference -or $TranscriptFile)
 $explicitLaunch = $AutoStart -or $PSBoundParameters.ContainsKey('Preset') -or $hasCustom -or
                   $PSBoundParameters.ContainsKey('Tts') -or $PSBoundParameters.ContainsKey('Demo')
@@ -58,8 +58,8 @@ if ($hasCustom) {
         P1 = @('man.png', 'P1_man_reference_3-10.5s.wav', 'P1_man_transcript.txt')
         P2 = @('woman.png', 'P2_woman_reference_0-8s.wav', 'P2_woman_transcript.txt')
     }
-    $legacyAssets = Join-Path $root 'outputs\e2e05_liveportrait_cosyvoice2\20261215\assets'
-    $legacyTexts = Join-Path $root 'outputs\e2e_musetalk_cosyvoice2\20261214'
+    $legacyAssets = Join-Path $root 'outputs\e2e\E2E-05\liveportrait-cosyvoice2\20261215\assets'
+    $legacyTexts = Join-Path $root 'outputs\e2e\E2E-03\musetalk-cosyvoice2\20261214'
     $packFiles = $demoMap[$Demo] | ForEach-Object { Join-Path $pack $_ }
     $legacyFiles = @(
         (Join-Path $legacyAssets "${Demo}_portrait.png"),

@@ -131,7 +131,7 @@ Invoke-RestMethod http://127.0.0.1:9881/health
 .\eval\e2e\run_live_e2e_case.ps1 -CaseId E2E-03 -Model musetalk -Avatar musetalk_e2e -Tts cosyvoice -TtsServer http://127.0.0.1:9881 -Mode echo -Port 18014 -DurationSeconds 45 -MinRequests 1 -SingleRequest -PromptFile .\eval\e2e\prompts\echo_smoke.txt
 ```
 
-单句记录在 `local_models/results/eval/`。检查最近一轮的 `run.json` 和音视频。服务报错时先看 `server.stderr.log` 和 `client.log`。
+单句记录在 `outputs/e2e/single/`。检查最近一轮的 `run.json` 和音视频。服务报错时先看 `server.stderr.log` 和 `client.log`。
 
 **第四步，在窗口 B 运行 Chat。** 确认本机已配置可信的模型接口。实际运行会多次调用该接口，可能产生费用。
 
@@ -165,7 +165,7 @@ Invoke-RestMethod http://127.0.0.1:9872/health
 
 ## 查看结果与排查问题
 
-统一入口每批写入 `local_models/results/e2e/<方案>/<模式>-<时间戳>/`。先看 `suite.json` 的实际配置和各轮状态，再看 `metrics.csv` 的失败原因和统计值。单轮目录中有 `run.json`、`client_metrics.json`、服务端事件、GPU 采样和音视频录制。
+统一入口每批写入 `outputs/e2e/<方案>/<模式>-<时间戳>/`。先看 `suite.json` 的实际配置和各轮状态，再看 `metrics.csv` 的失败原因和统计值。单轮目录中有 `run.json`、`client_metrics.json`、服务端事件、GPU 采样和音视频录制。
 
 - **首响应**取每次请求首声、首画中较晚的到达时间，再求均值。LLM 首字和服务端首音都从服务端收到请求起算，不能直接相加。
 - **打断恢复**统计完成轮从打断到收到新回复声音的时间。比较时同时报告完成轮数和尝试轮数，失败项不要填零。

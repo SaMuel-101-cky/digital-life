@@ -1,7 +1,7 @@
 """Compare native Pro schedules and an evenly spaced 3-step control."""
 from bench_flashhead_wsl import ROOT, Path, os, sys, wave, json, SimpleNamespace, timings, perf_counter, redirect_stdout, StringIO
 
-out = ROOT/"outputs/wsl-pro/man-steps"
+out = ROOT/"outputs/benchmarks/flashhead-pro-wsl/man-steps"
 sys.path.insert(0, str(Path.home()/".cache/soulx-pro/sage2"))
 os.environ["FLASHHEAD_LOSSY_ACCEL"] = "1"
 import numpy as np

@@ -14,7 +14,7 @@ PowerShell 中可以指定方案、人物和端口。
 .\start_experiment.ps1 -UiOnly -Port 18015
 ~~~
 
-参考文本使用 UTF-8 文件。使用 `-NoBrowser` 可只启动服务，使用 `-CheckOnly` 可预检文件并查看控制器状态。控制器启动日志保存在 `outputs/experiment_launcher`。脚本会检查当前是否正在播报或录制，再决定能否切换链路。
+参考文本使用 UTF-8 文件。使用 `-NoBrowser` 可只启动服务，使用 `-CheckOnly` 可预检文件并查看控制器状态。控制器启动日志保存在 `outputs/workbench/launcher-logs`。脚本会检查当前是否正在播报或录制，再决定能否切换链路。
 
 ## 单独启动控制器
 

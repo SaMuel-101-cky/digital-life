@@ -13,18 +13,18 @@ RTX 4090，PyTorch 2.7.1+cu128，512×512，4 步，关闭 torch.compile。每�
 | VAE 解码卷积 FP16 累加 | 1.937 | 14.45 | 8.3% |
 | 300 个线性层使用本地 FP8 实现 | 1.736 | 16.13 | 11.6% |
 
-逐片记录在 `outputs/flashhead-accel/pro.json`。最终每片约 0.80 秒去噪、0.83 秒解码、0.09 秒编码运动帧。25 FPS 要求每片用时不超过 1.12 秒，仍需减少约 35% 的耗时，且需给同卡 TTS 留出余量。首次 Triton 自动调优时单次解码约 60 秒，启动时需要预热。
+逐片记录在 `outputs/benchmarks/flashhead-pro-acceleration/pro.json`。最终每片约 0.80 秒去噪、0.83 秒解码、0.09 秒编码运动帧。25 FPS 要求每片用时不超过 1.12 秒，仍需减少约 35% 的耗时，且需给同卡 TTS 留出余量。首次 Triton 自动调优时单次解码约 60 秒，启动时需要预热。
 
 [上游说明](https://github.com/Soul-AILab/SoulX-FlashHead)中的 30.6 FPS 和 20.2 FPS 分别是 RTX 5090 开启和关闭有损优化的数据。此处沿用上游注意力、融合算子及 VAE 内核。Windows 环境无 vLLM，FP8 改用按张量动态缩放的 Triton E4M3 量化和 PyTorch `_scaled_mm`，与上游按 token 量化不同。最终三片相对 SDPA 的 RGB 平均绝对误差分别为 5.81、6.24、5.33（量程 255）。该指标无法判断主观画质、身份稳定性或口型同步。
 
-在独立进程中通过 worker 的 fp8 配置复测 5.55 秒音频，预热后五片合计 8.687 秒，旧 MP4 路径 8.834 秒。首片含再次调优为 19.77 秒。结果见 `outputs/flashhead-accel/worker.json`。该复测直接调用渲染器，未启动 WebRTC 或 TTS。
+在独立进程中通过 worker 的 fp8 配置复测 5.55 秒音频，预热后五片合计 8.687 秒，旧 MP4 路径 8.834 秒。首片含再次调优为 19.77 秒。结果见 `outputs/benchmarks/flashhead-pro-acceleration/worker.json`。该复测直接调用渲染器，未启动 WebRTC 或 TTS。
 
 ### 启用与回退
 
-本机已将依赖安装在项目的 `outputs/flashhead-accel/deps`，未改动共享环境。新机器或清理 outputs 后，在项目根目录用 FlashHead 环境执行下列安装命令。此配置针对 Windows、PyTorch 2.7 和 RTX 4090 验证。
+本机已将依赖安装在项目的 `outputs/benchmarks/flashhead-pro-acceleration/deps`，未改动共享环境。新机器或清理 outputs 后，在项目根目录用 FlashHead 环境执行下列安装命令。此配置针对 Windows、PyTorch 2.7 和 RTX 4090 验证。
 
 ```powershell
-& .\local_models\envs\flashhead\python.exe -m pip install --only-binary=:all: --no-deps --target outputs/flashhead-accel/deps triton-windows==3.3.1.post21 sageattention==1.0.6
+& .\local_models\envs\flashhead\python.exe -m pip install --only-binary=:all: --no-deps --target outputs/benchmarks/flashhead-pro-acceleration/deps triton-windows==3.3.1.post21 sageattention==1.0.6
 ```
 
 在同一个 PowerShell 窗口设置环境变量，再启动新的实验台或 E2E-20 进程。已运行的 worker 需要重启。默认配置保持不变。可选值 `layout`、`vae`、`fp8` 对应表格最后三行。请勿同时设置上游 `FLASHHEAD_LOSSY_ACCEL=1`。
@@ -40,7 +40,7 @@ $env:CIVAL_FLASHHEAD_PRO_PROFILE = "fp8"
 
 ```powershell
 & .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_pro.py
-& .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_stream.py --model pro --pro-profile fp8 --runs 1 --output outputs/flashhead-accel/worker.json
+& .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_stream.py --model pro --pro-profile fp8 --runs 1 --output outputs/benchmarks/flashhead-pro-acceleration/worker.json
 ```
 
 ## 未启用有损加速时的本机测量
@@ -56,7 +56,7 @@ RTX 4090 24 GB，Windows，512×512，25 FPS，4 步推理，关闭编译，未�
 | 旧 MP4 路径整段耗时 | 3.16 秒 | 15.91 秒 |
 | 模型加载与初始化 | 100.5 秒 | 138.6 秒 |
 
-结果见 `outputs/flashhead-profile/lite.json` 和 `pro.json`。切片耗时包含音频特征、生成和拷回 CPU。整段最后一片有填充，吞吐按完整原生切片计算。加载时间受磁盘、缓存和机器负载影响。
+结果见 `outputs/benchmarks/flashhead-profiling/lite.json` 和 `pro.json`。切片耗时包含音频特征、生成和拷回 CPU。整段最后一片有填充，吞吐按完整原生切片计算。加载时间受磁盘、缓存和机器负载影响。
 
 Pro 日志中每步去噪约 0.47 秒，4 步约 1.88 秒，VAE 解码约 1.10 秒，运动帧编码约 0.10 秒。仅模型计算就超过切片对应的播放时长。Lite 的主要开销也是去噪，预热后具备单独运行时的实时余量。当前环境缺少匹配的 Triton、FlashAttention，使用 PyTorch 注意力回退。官方公布的 Pro 实时数据使用 RTX 5090 和有损加速，不能直接套用到本机。[上游说明](https://github.com/Soul-AILab/SoulX-FlashHead)
 
@@ -75,8 +75,8 @@ MuseTalk 路径可用较小的嘴部推理批次，配合音频队列和独立�
 在项目根目录运行，输出路径由脚本解析到启动目录。
 
 ```powershell
-& .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_stream.py --model lite --no-compile --runs 1 --output outputs/flashhead-profile/lite.json
-& .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_stream.py --model pro --no-compile --runs 1 --output outputs/flashhead-profile/pro.json
+& .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_stream.py --model lite --no-compile --runs 1 --output outputs/benchmarks/flashhead-profiling/lite.json
+& .\local_models\envs\flashhead\python.exe -B eval/tools/bench_flashhead_stream.py --model pro --no-compile --runs 1 --output outputs/benchmarks/flashhead-profiling/pro.json
 ```
 
 首轮作为预热，后续轮次可通过 `--runs` 增加。若启用编译或加速，请记录配置、单独检查画质，并在 CosyVoice 同卡运行时复测首声、首视频、卡顿和打断恢复。GPU 争用会降低上述吞吐。

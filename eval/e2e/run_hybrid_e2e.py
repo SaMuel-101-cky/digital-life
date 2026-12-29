@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 FFMPEG = Path(r"D:\HKUST\Fumage\ffmpeg-7.1-full_build\bin\ffmpeg.exe")
-OLD = ROOT / "outputs/e2e05_liveportrait_cosyvoice2/20261215"
+OLD = ROOT / "outputs/e2e/E2E-05/liveportrait-cosyvoice2/20261215"
 GEOMETRY = {"P1": ([94, 83, 220, 215], [157, 174, 43, 29]),
             "P2": ([88, 94, 212, 222], [153, 190, 42, 29])}
 
@@ -56,7 +56,7 @@ def main():
     parser.add_argument("--config-dir", type=Path, default=OLD,
                         help="Directory containing P1_e2e05_config.json and P2_e2e05_config.json")
     parser.add_argument("--smoke-audio-dir", type=Path,
-                        default=ROOT / "outputs/e2e05_quality_comparison/20261215")
+                        default=ROOT / "outputs/e2e/E2E-05/liveportrait-quality-comparison/20261215")
     parser.add_argument("--musetalk-python", type=Path, default=Path(r"E:\conda_envs\musetalk\python.exe"))
     parser.add_argument("--ffmpeg", type=Path, default=FFMPEG)
     args = parser.parse_args()
@@ -120,7 +120,9 @@ def main():
                     "--selected-tts", "cosyvoice", "--step", "both"], cwd=ROOT, env=env,
                     stdout=log, stderr=subprocess.STDOUT)
             lines = (folder / "suite.log").read_text(encoding="utf-8", errors="replace").splitlines()
-            base = next((Path(line.strip()) for line in lines if line.strip().startswith(str(ROOT / "local_models/results/e2e"))), None)
+            suite_root = ROOT / "outputs/e2e/E2E-05"
+            base = next((Path(line.strip()) for line in lines
+                         if line.strip().startswith(str(suite_root) + os.sep)), None)
             if base is None or not (base / "suite.json").is_file():
                 raise RuntimeError(f"Suite failed before producing results, exit {suite.returncode}")
             summary = json.loads((base / "suite.json").read_text(encoding="utf-8"))

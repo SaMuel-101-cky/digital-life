@@ -7,7 +7,7 @@ import sys
 def prepare_acceleration(root: Path):
     if os.environ.get("FLASHHEAD_LOSSY_ACCEL") == "1":
         raise ValueError("Choose either the upstream vLLM mode or the local Pro profile")
-    folder = root / "outputs/flashhead-accel"
+    folder = root / "outputs/benchmarks/flashhead-pro-acceleration"
     deps = folder / "deps"
     if deps.is_dir():
         sys.path.insert(0, str(deps))

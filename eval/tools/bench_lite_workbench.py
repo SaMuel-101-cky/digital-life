@@ -7,7 +7,7 @@ sys.path[:0]=[str(root),str(root/"LiveTalking")]
 os.environ.update(NO_PROXY="127.0.0.1,localhost",PYTHONIOENCODING="utf-8",HF_HUB_OFFLINE="1")
 from integrations.liveportrait.avatar import render_flash_slice
 import numpy as np
-out=root/"outputs/lite-workbench"
+out=root/"outputs/e2e/E2E-19/workbench-debug"
 out.mkdir(exist_ok=True,parents=True)
 with socket.socket() as sock:
     sock.bind(("127.0.0.1",0))
@@ -15,7 +15,7 @@ with socket.socket() as sock:
 url=f"http://127.0.0.1:{port}"
 start=time.perf_counter()
 with (out/"worker.log").open("w") as log:
-    proc=subprocess.Popen([str(root/"local_models/envs/flashhead/python.exe"),"-B","-m","integrations.flashhead.worker","--local-root",str(root),"--portrait",str(root/"outputs/wsl-pro/man-steps/input.png"),"--model-type","lite","--port",str(port)],stdout=log,stderr=log,cwd=root)
+    proc=subprocess.Popen([str(root/"local_models/envs/flashhead/python.exe"),"-B","-m","integrations.flashhead.worker","--local-root",str(root),"--portrait",str(root/"outputs/benchmarks/flashhead-pro-wsl/man-steps/input.png"),"--model-type","lite","--port",str(port)],stdout=log,stderr=log,cwd=root)
     try:
         while time.perf_counter()-start<240:
             if proc.poll() is not None: raise RuntimeError("worker exited")

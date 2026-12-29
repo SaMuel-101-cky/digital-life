@@ -171,7 +171,9 @@ def main():
         one_file("man.png" if voice == "p1" else "woman.png")
         if not transcript(voice):
             parser.error(f"Empty transcript for {voice}")
+    output_root = ROOT / "outputs/e2e/man-woman-dataset"
     if args.dry_run:
+        print("Output root:", output_root, flush=True)
         for case in cases:
             for voice in voices:
                 for mode in modes:
@@ -190,7 +192,7 @@ def main():
                 parser.error(f"Set {key} in eval/.env or the environment")
         model = env["E2E_MODEL"]
     avatars = {voice: prepare(voice) for voice in voices}
-    out = ROOT / "local_models/results/e2e-man-woman-dataset" / time.strftime("%Y%m%d-%H%M%S")
+    out = output_root / time.strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=False)
     try:
         dataset = select_dataset(out, args.dataset_case, args.repeats, args.guided_length)

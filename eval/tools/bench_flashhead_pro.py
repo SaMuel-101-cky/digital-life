@@ -16,7 +16,7 @@ def main():
     from integrations.flashhead.profile import prepare_acceleration
     prepare_acceleration(root)
     import numpy as np
-    folder = root / "outputs/flashhead-accel"
+    folder = root / "outputs/benchmarks/flashhead-pro-acceleration"
     folder.mkdir(parents=True, exist_ok=True)
     checkout, portrait, ckpt, wav = resolve_paths(root, None, None, None)
     os.environ.update(HF_HUB_OFFLINE="1", FLASHHEAD_LOSSY_ACCEL="0")

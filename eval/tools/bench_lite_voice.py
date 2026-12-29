@@ -12,7 +12,7 @@ os.environ["NO_PROXY"]="127.0.0.1"
 from integrations.liveportrait.avatar import render_flash_slice
 from integrations.avatar.render_service import wait_for_idle_renderer
 import subprocess, socket, contextlib
-folder=root/"outputs/lite-workbench"
+folder=root/"outputs/e2e/E2E-19/workbench-debug"
 folder.mkdir(exist_ok=True,parents=True)
 def launch(stack,env,module,options):
     with socket.socket() as sock:
@@ -26,7 +26,7 @@ def launch(stack,env,module,options):
 
 def run(out):
     out.mkdir(exist_ok=True)
-    health=wait_for_idle_renderer(video,"flashhead_lite",root/"outputs/wsl-pro/man-steps/input.png")
+    health=wait_for_idle_renderer(video,"flashhead_lite",root/"outputs/benchmarks/flashhead-pro-wsl/man-steps/input.png")
     print(health)
     length=health["settings"]["slice_len"]
     message="人工智能就是让计算机模拟人类的学习、理解和推理能力，帮助我们高效处理信息和解决问题的一类技术。"
@@ -68,7 +68,7 @@ def run(out):
 
 with contextlib.ExitStack() as stack:
     replay = "--replay" in sys.argv
-    portrait = "outputs/wsl-pro/man-steps/input.png"
+    portrait = "outputs/benchmarks/flashhead-pro-wsl/man-steps/input.png"
     reference = []
     if replay:
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
