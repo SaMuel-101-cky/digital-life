@@ -36,6 +36,11 @@ const VIDEO_META = {
     mode: "分段交互",
     desc: "1.3B 轻量化 LTX VAE 驱动，原生微表情与头姿（512×512）",
   },
+  flashhead_lite_inhale: {
+    label: "SoulX-FlashHead Lite · 吸气打断",
+    mode: "分段交互 · 吸气过渡",
+    desc: "说话时点击打断或发送新消息，短暂吸气后回到待机。内置角色使用专用动作，自定义和合成照片使用轻微起伏。",
+  },
   flashhead_pro: {
     label: "SoulX-FlashHead Pro",
     mode: "分段交互",
@@ -97,6 +102,7 @@ const PRESETS = [
   {id: "E2E-06", label: "E2E-06", video: "echomimic_v2", tts: "cosyvoice"},
   {id: "E2E-07", label: "E2E-07", video: "musetalk", tts: "openvoice"},
   {id: "E2E-19", label: "E2E-19 (FlashHead Lite + CosyVoice3)", video: "flashhead_lite", tts: "cosyvoice3"},
+  {id: "E2E-19B", label: "E2E-19B (SoulX-FlashHead Lite + CosyVoice 3 · 吸气打断版)", video: "flashhead_lite_inhale", tts: "cosyvoice3"},
   {id: "E2E-20", label: "E2E-20 (FlashHead Pro + CosyVoice3)", video: "flashhead_pro", tts: "cosyvoice3"},
   {id: "E2E-21", label: "E2E-21 (Ditto + CosyVoice3)", video: "ditto", tts: "cosyvoice3"},
   {id: "自定义组合", label: "自定义组合", custom: true},
@@ -119,6 +125,10 @@ const isOffline = () => $("preset").value === "离线回放";
 
 function measure(name, value) {
   metrics[name] = value;
+  renderMetrics();
+}
+
+function renderMetrics() {
   $("metrics").replaceChildren(...Object.entries(metrics).flatMap(([key, val]) => {
     const label = document.createElement("dt"), data = document.createElement("dd");
     label.textContent = key; data.textContent = val;
@@ -228,7 +238,7 @@ function syncMaterialSourceOptions() {
   if (options.some(([value]) => value === current)) {
     select.value = current;
   } else {
-    select.value = video === "musetalk_realtime" ? "sun" : "custom";
+    select.value = video === "musetalk_realtime" ? "sun" : video === "flashhead_lite_inhale" ? "P1" : "custom";
   }
 }
 
@@ -243,7 +253,9 @@ function refreshUI() {
   const video = $("videoModel").value;
   const realtime = video === "musetalk_realtime";
   if (realtime) $("ttsModel").value = "cosyvoice";
-  $("ttsModel").disabled = realtime || starting;
+  const inhale = video === "flashhead_lite_inhale";
+  if (inhale) $("ttsModel").value = "cosyvoice3";
+  $("ttsModel").disabled = realtime || inhale || starting;
   $("videoModel").disabled = starting;
   const tts = $("ttsModel").value;
 
@@ -378,6 +390,11 @@ function disconnect() {
   $("record").disabled = true;
   peer?.close(); events?.close(); clearInterval(timer);
   peer = events = session = pending = runtimeConfig = null;
+  if ("本次连接吸气打断" in metrics) {
+    delete metrics["打断动作"];
+    delete metrics["本次连接吸气打断"];
+    renderMetrics();
+  }
   $("video").srcObject = null;
   $("send").disabled = $("interrupt").disabled = $("disconnect").disabled = $("applyReference").disabled = true;
   $("connect").disabled = false;
@@ -411,6 +428,7 @@ function onPresetChange() {
 }
 
 function onModuleChange() {
+  if ($("videoModel").value === "flashhead_lite_inhale") $("ttsModel").value = "cosyvoice3";
   if ($("videoModel").value === "musetalk_realtime") {
     $("ttsModel").value = "cosyvoice";
   }
@@ -474,6 +492,10 @@ async function connect() {
     events.onmessage = ({data}) => {
       let msg;
       try { msg = JSON.parse(data); } catch { return; }
+      if (msg.event === "interrupt_inhale") {
+        measure("本次连接吸气打断", msg.count + " 次");
+        measure("打断动作", msg.source === "procedural" ? "轻微起伏" : msg.source + " 专用素材");
+      }
       if ((msg.event === "chat_reply" || msg.event === "chat_error") &&
           (!pending || msg.request_id !== pending.id)) return;
       if (pending && msg.request_id && msg.request_id !== pending.id) return;

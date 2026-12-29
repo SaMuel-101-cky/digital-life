@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [ValidateSet('realtime','fusion','E2E-01','E2E-02','E2E-03','E2E-04','E2E-05','E2E-06','E2E-07','E2E-19','E2E-20','E2E-21')]
+    [ValidateSet('realtime','fusion','E2E-01','E2E-02','E2E-03','E2E-04','E2E-05','E2E-06','E2E-07','E2E-19','E2E-19B','E2E-20','E2E-21')]
     [string]$Preset = 'realtime',
     [ValidateSet('P1','P2')][string]$Demo = 'P1',
     [ValidateRange(1024,65535)][int]$Port = 18014,
@@ -72,6 +72,9 @@ if ($hasCustom) {
 }
 if ($Preset -eq 'realtime' -and $Tts -and $Tts -ne 'cosyvoice') {
     throw 'MuseTalk 实时优化使用 CosyVoice2。'
+}
+if ($Preset -eq 'E2E-19B' -and $Tts -and $Tts -ne 'cosyvoice3') {
+    throw 'FlashHead Lite 吸气打断版使用 CosyVoice3。'
 }
 if ($RealtimeWorktree) {
     $RealtimeWorktree = (Resolve-Path -LiteralPath $RealtimeWorktree).Path

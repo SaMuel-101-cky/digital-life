@@ -51,13 +51,14 @@ PRESETS = {
     "E2E-06": ("echomimic_v2", "cosyvoice"),
     "E2E-07": ("musetalk", "openvoice"),
     "E2E-19": ("flashhead_lite", "cosyvoice3"),
+    "E2E-19B": ("flashhead_lite_inhale", "cosyvoice3"),
     "E2E-20": ("flashhead_pro", "cosyvoice3"),
     "E2E-21": ("ditto", "cosyvoice3"),
 }
 PRESET_BY_PAIR = {pair: name for name, pair in PRESETS.items()}
 VIDEO_MODELS = (
     "musetalk_realtime", "fusion", "wav2lip", "musetalk", "liveportrait",
-    "echomimic_v2", "flashhead_lite", "flashhead_pro", "ditto",
+    "echomimic_v2", "flashhead_lite", "flashhead_lite_inhale", "flashhead_pro", "ditto",
 )
 TTS_MODELS = ("cosyvoice", "cosyvoice3", "gpt-sovits", "openvoice", "edgetts")
 STAGE_LABELS = {
@@ -221,6 +222,17 @@ def portrait_image(raw):
                       interpolation=cv2.INTER_AREA)
 
 
+def inhale_portrait(photo):
+    # Only use a pre-generated face for an exact match to the original demo.
+    for name, filename in (("P1", "man.png"), ("P2", "woman.png")):
+        source = DEMO_PACK / filename
+        if source.is_file() and photo == source.read_bytes():
+            image = cv2.imdecode(np.frombuffer(photo, np.uint8), cv2.IMREAD_COLOR)
+            # The standard centered square would cut off the forehead.
+            return image[:image.shape[1]], name
+    return portrait_image(photo), "custom"
+
+
 def geometry(image, manual, portrait, muse_python):
     h, w = image.shape[:2]
     if manual:
@@ -342,7 +354,8 @@ class Controller:
         self.gpu_peak = None
         self.folder = ROOT / "outputs/experiment_runs" / uuid4().hex
         self.folder.mkdir(parents=True)
-        model = video_model
+        inhale = video_model == "flashhead_lite_inhale"
+        model = "flashhead_lite" if inhale else video_model
         self.state = {"phase": "starting", "stage": "准备数字人素材", "preset": preset,
                       "video_model": video_model, "tts": tts}
         try:
@@ -362,7 +375,10 @@ class Controller:
             if model == "musetalk_realtime" and not photo:
                 self.launch_realtime(live_python, env, llm, preset)
                 return
-            image = portrait_image(photo)
+            if inhale:
+                image, motion_source = inhale_portrait(photo)
+            else:
+                image = portrait_image(photo)
             portrait = self.folder / "portrait.png"
             if not cv2.imwrite(str(portrait), image):
                 raise OSError("无法保存照片")
@@ -455,6 +471,9 @@ class Controller:
             if tts == "gpt-sovits":
                 common += ["--REF_FILE", wav, "--REF_TEXT", transcript]
             origin = f"http://127.0.0.1:{app_port}"
+            env.pop("FLASHHEAD_INHALE", None)
+            if inhale:
+                env["FLASHHEAD_INHALE"] = motion_source
             self.launch("livetalking", live_python, launch + common,
                         origin + "/experiment/capabilities", env=env)
             self.state = {"phase": "ready", "origin": origin, "preset": preset,
@@ -552,6 +571,8 @@ async def main():
         photo, audio = form.get("photo"), form.get("reference")
         transcript, manual = str(form.get("transcript", "")).strip(), str(form.get("geometry", "")).strip()
         demo = str(form.get("demo", "")).strip()
+        if video_model == "flashhead_lite_inhale" and tts_model != "cosyvoice3":
+            return web.json_response({"error": "FlashHead Lite 吸气打断版使用 CosyVoice3"}, status=400)
         if video_model == "musetalk_realtime" and tts_model != "cosyvoice":
             return web.json_response({"error": "MuseTalk 实时优化链路固定使用分支的 CosyVoice2 音色缓存"}, status=400)
         if video_model == "musetalk_realtime" and form.get("realtime_source", "sun") == "sun" and not demo and not isinstance(photo, web.FileField):
