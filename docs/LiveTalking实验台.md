@@ -1,5 +1,29 @@
 # LiveTalking 实验台
 
+## 试用 FlashHead Lite 吸气打断
+
+双击 `start_experiment.cmd`，选择 **E2E-19B（SoulX-FlashHead Lite + CosyVoice 3 · 吸气打断版）**，选择 P1 男性示例并点击「生成数字人」。也可以直接执行 `.\start_experiment.ps1 -Preset E2E-19B -Demo P1`。
+
+选文字复读，发送一句稍长的话。听到声音后点击「打断」，或直接发送下一句话。工作台会显示本次连接的吸气打断次数和动作来源。正常说完、待机时点击打断都不会触发。新语音可以提前结束动作。此链路沿用分段生成，已经发出的音视频仍可能有短暂尾音。
+
+P1 和 P2 原始照片各自使用角色目录中的 `interrupt_inhale.mp4`。自定义照片、换背景后的合成照以及缺少动作素材的角色使用轻微起伏。E2E-19 保留原有行为，可用来对照。
+
+### 换机部署吸气动作
+
+仓库跟踪生成参数、加工代码与成品 SHA-256。人像、语音、视频和模型留在本机。换机时同步有权使用的示例素材包 `test_assets/video/man_and_woman/`，并保留以下两个文件的相对路径。
+
+- `LiveTalking/data/avatars/echomimic_p1_v1/interrupt_inhale.mp4`（416×704，16 帧）
+- `LiveTalking/data/avatars/echomimic_p2_close_v1/interrupt_inhale.mp4`（416×544，19 帧）
+
+在项目根目录用 LiveTalking 环境执行 `python -B -m integrations.echomimic.inhale_assets` 校验。若显示 MISMATCH，请核对文件和编码版本。工作台仅检查可解码性、尺寸和帧率等兼容条件，校验值用于确认是否与原版完全相同。
+
+如需重新制作，使用 EchoMimic V3 环境运行 `python -B -m integrations.echomimic.generate_v3_batch --jobs integrations/echomimic/inhale_jobs.json`。先按任务文件准备 P1 原照、P2 原照裁出的近景图（从左上角 x=0、y=4 开始，宽 420、高 548）和 4 秒静音 WAV。已有原片可跳过生成。再用 LiveTalking 环境运行以下命令，目标目录内已有同名文件时不会覆盖。
+
+```powershell
+python -B -m integrations.echomimic.inhale_assets --build P1
+python -B -m integrations.echomimic.inhale_assets --build P2
+```
+
 ## 用生活照替换背景
 
 双击 `start_experiment.cmd`，在「人物素材来源」选择「上传自定义素材」，或用 P1、P2 试效果。官方 sun 使用预制视频，不提供照片换背景。
