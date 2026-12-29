@@ -108,7 +108,7 @@ for (const preset of PRESETS) $("preset").add(new Option(preset.label, preset.id
 let peer, events, session, base, pending, timer, recorder;
 let managed = false, starting = false, managedVoice;
 let configuredLlm = "", runtimeConfig = null, serverState = null, demoCatalog = {};
-const EXPECTED_CONTROLLER_VERSION = 7;
+const EXPECTED_CONTROLLER_VERSION = 9;
 const urls = new Map();
 let metrics = {};
 
@@ -278,6 +278,8 @@ function refreshUI() {
 
   $("modulePanel").hidden = offline;
   $("materialSection").hidden = offline;
+  $("scenePanel").hidden = !managed || offline || source === "sun";
+  syncScene();
   $("interactive").hidden = offline;
   $("capture").hidden = offline;
   $("offline").hidden = !offline;
@@ -322,7 +324,7 @@ function refreshUI() {
 
     if (managed) {
       if (source === "sun") {
-        $("sourceHint").textContent = "直接使用内置官方 sun 视频和音频，无需上传素材，直接点击下方「生成数字人」即可。";
+        $("sourceHint").textContent = "官方 sun 使用预制视频，可直接生成。要替换背景，请选择「上传自定义素材」或 P1、P2 示例。";
       } else if (source === "P1" || source === "P2") {
         const available = demoCatalog[source]?.available !== false;
         $("sourceHint").textContent = available
@@ -622,7 +624,86 @@ $("interrupt").onclick = async () => {
   try { await post("/interrupt_talk", {sessionid: session}); pending = null; status("已请求打断"); }
   catch (e) { status(e.message); }
 };
-$("portrait").onchange = () => fileURL("portrait", "preview");
+const canvas = $("scenePreview");
+let scenePortrait, sceneFile, foreground, backdrop, revision = 0;
+
+function drawScene() {
+  if (!foreground || !backdrop || canvas.hidden) return;
+  const ctx = canvas.getContext("2d");
+  const {width: w, height: h} = canvas;
+  const blur = Number($("sceneBlur").value) * Math.max(w, h) / 1024;
+  const pad = Math.ceil(blur * 3);
+  const cover = Math.max((w + 2 * pad) / backdrop.width, (h + 2 * pad) / backdrop.height);
+  const bw = backdrop.width * cover, bh = backdrop.height * cover;
+  const crop = Number($("sceneCrop").value) / 100;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.filter = `blur(${blur}px)`;
+  ctx.drawImage(backdrop, (w + 2 * pad - bw) * crop - pad, (h + 2 * pad - bh) * crop - pad, bw, bh);
+  ctx.filter = "none";
+  const scale = Number($("sceneScale").value) / 100;
+  const x = Number($("sceneX").value) / 100;
+  ctx.drawImage(foreground, w * ((1 - scale) / 2 + x), h * (1 - scale), w * scale, h * scale);
+}
+
+async function syncScene() {
+  const source = $("materialSource").value;
+  const portrait = source === "custom" ? $("portrait").files[0] : source;
+  const file = $("scenePanel").hidden ? undefined : $("background").files[0];
+  if (scenePortrait === portrait && sceneFile === file) return;
+  const current = ++revision;
+  if (scenePortrait !== portrait) {
+    foreground?.close();
+    foreground = null;
+  }
+  backdrop?.close();
+  backdrop = null;
+  scenePortrait = portrait;
+  sceneFile = file;
+  canvas.hidden = $("sceneControls").hidden = $("saveScene").hidden = true;
+  $("clearScene").hidden = !file;
+  const hint = $("sceneHint");
+  hint.textContent = "";
+  if (!file) return;
+  if (!portrait) { hint.textContent = "请先选择人物照片"; return; }
+  hint.textContent = "正在本机处理照片…";
+  try {
+    if (file.size > 20 * 1024 * 1024) throw new Error("背景照片请控制在 20 MB 以内");
+    const bg = await createImageBitmap(file);
+    if (current !== revision) { bg.close(); return; }
+    backdrop = bg;
+    if (!foreground) {
+      const form = new FormData();
+      form.append(source === "custom" ? "photo" : "demo", portrait);
+      const res = await fetch("/controller/cutout", {method: "POST", body: form});
+      if (!res.ok) throw new Error(res.status === 413 ? "人物照片不能超过 8 MB" : (await res.json()).error);
+      const fg = await createImageBitmap(await res.blob());
+      if (current !== revision) { fg.close(); return; }
+      foreground = fg;
+    }
+    canvas.width = foreground.width;
+    canvas.height = foreground.height;
+    canvas.hidden = $("sceneControls").hidden = $("saveScene").hidden = false;
+    drawScene();
+    hint.textContent = "生成数字人将使用这张合成照";
+  } catch (error) {
+    if (current === revision) hint.textContent = error instanceof DOMException ? "无法读取照片，请使用 JPG 或 PNG" : error.message;
+  }
+}
+
+$("portrait").onchange = () => { fileURL("portrait", "preview"); syncScene(); };
+$("background").onchange = syncScene;
+$("sceneControls").oninput = drawScene;
+$("clearScene").onclick = () => {
+  $("background").value = "";
+  syncScene();
+};
+$("saveScene").onclick = () => {
+  const link = document.createElement("a");
+  link.download = "portrait-scene.png";
+  link.href = canvas.toDataURL();
+  link.click();
+};
 $("reference").onchange = () => fileURL("reference", "referencePlayer");
 $("applyReference").onclick = async () => {
   const file = $("reference").files[0], transcript = $("transcript").value.trim();
@@ -842,8 +923,9 @@ $("startChain").onclick = async () => {
   form.append("tts_model", tts);
   form.append("realtime_source", source === "sun" ? "sun" : "custom");
   form.append("demo", (source === "P1" || source === "P2") ? source : "");
+  if (sceneFile && canvas.hidden) { status($("sceneHint").textContent); return; }
   if (source === "custom") {
-    if (image) form.append("photo", image);
+    if (!sceneFile && image) form.append("photo", image);
     if (audio && tMeta.needsAudio) form.append("reference", audio);
     if (transcript && tMeta.needsTranscript) form.append("transcript", transcript);
   }
@@ -854,6 +936,11 @@ $("startChain").onclick = async () => {
   disconnect();
   try {
     setBusy(true);
+    if (sceneFile) {
+      const png = await new Promise(resolve => canvas.toBlob(resolve));
+      if (!png) throw new Error("合成照导出失败，请重新选择背景");
+      form.append("photo", png, "portrait-scene.png");
+    }
     status("正在提交配置并启动对应模块服务...");
     serverState = await controllerCommand("start", form);
     updateRuntimeBadge();

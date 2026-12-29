@@ -1,5 +1,18 @@
 # LiveTalking 实验台
 
+## 用生活照替换背景
+
+双击 `start_experiment.cmd`，在「人物素材来源」选择「上传自定义素材」，或用 P1、P2 试效果。官方 sun 使用预制视频，不提供照片换背景。
+
+1. 选择一张清晰的单人半身照（≤8 MB），尽量让头发、肩膀两侧都留些空间。已有透明底人像 PNG 也可以直接使用。
+2. 在「替换背景」选择一张家里或公园的空景（JPG、PNG、WebP，≤20 MB）。尽量匹配拍摄高度和光线方向。背景在浏览器内按人像宽高比裁剪。
+3. 查看头发和肩膀边缘，调整人物大小、左右位置、背景取景和虚化。半身照下沿始终贴底，原图已裁断肩膀时建议保持原大小或放大。可直接「保存合成照」，无需启动语音服务。
+4. 按所选语音模块补齐素材后点击「生成数字人」。更换场景后需要重新生成。「恢复原照」会取消本次背景替换。
+
+本地控制器使用 OpenCV DNN 在 CPU 上执行 MODNet，预览最长边 1024 像素。合成照沿用实验台的 512 像素长边上限并保存到运行目录。该步骤不重新打光，也不补画遮挡部位。
+
+新机器需将 [MODNet ONNX 权重](https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx) 保存到 `local_models/models/avatar_animation/modnet.onnx`。权重不随 Git 分发。用 `Get-FileHash local_models/models/avatar_animation/modnet.onnx` 核对 SHA256，应为 `07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9`。
+
 ## 一键启动
 
 双击仓库根目录的 `start_experiment.cmd`。脚本会启动本地控制器，加载官方 sun 的 MuseTalk 实时优化链路，就绪后打开演示页。已经就绪的官方 sun 链路会直接复用。退出演示时可以点击页面上的「停止链路」释放显存。
