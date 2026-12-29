@@ -257,8 +257,10 @@ class WorkbenchIntegrationTests(unittest.TestCase):
     def test_workbench_registers_e2e_19_to_21_and_matches_frontend(self):
         from workbench import app as wb
 
-        self.assertEqual(wb.CONTROLLER_VERSION, 11)
+        self.assertEqual(wb.CONTROLLER_VERSION, 12)
         self.assertEqual(wb.PRESETS["FlashHead Lite 实时优化"], ("flashhead_lite_realtime", "cosyvoice3"))
+        self.assertEqual(wb.PRESETS["E2E-19B"], ("flashhead_lite_inhale", "cosyvoice3"))
+        self.assertIn("flashhead_lite_inhale", wb.VIDEO_MODELS)
         self.assertEqual(wb.WEB, Path(wb.__file__).resolve().parent / "web")
         self.assertEqual(wb.PRESETS["E2E-19"], ("flashhead_lite", "cosyvoice3"))
         self.assertEqual(wb.PRESETS["E2E-20"], ("flashhead_pro", "cosyvoice3"))
@@ -270,10 +272,12 @@ class WorkbenchIntegrationTests(unittest.TestCase):
 
         html = (wb.WEB / "experiment.html").read_text(encoding="utf-8")
         js = (wb.WEB / "experiment.js").read_text(encoding="utf-8")
-        self.assertIn("experiment.js?v=11", html)
-        self.assertIn("EXPECTED_CONTROLLER_VERSION = 11", js)
+        self.assertIn("experiment.js?v=12", html)
+        self.assertIn("EXPECTED_CONTROLLER_VERSION = 12", js)
         self.assertIn('value="flashhead_lite_realtime"', html)
         self.assertIn('video: "flashhead_lite_realtime", tts: "cosyvoice3"', js)
+        self.assertIn('value="flashhead_lite_inhale"', html)
+        self.assertIn('id: "E2E-19B"', js)
         for token in ('value="flashhead_lite"', 'value="flashhead_pro"', 'value="ditto"', 'value="cosyvoice3"'):
             self.assertIn(token, html)
         for token in ('id: "E2E-19"', 'id: "E2E-20"', 'id: "E2E-21"', "cosyvoice3:"):

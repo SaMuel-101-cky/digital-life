@@ -1,0 +1,26 @@
+[
+  {
+    "name": "p1_short_48",
+    "image": "test_assets/video/man_and_woman/man.png",
+    "audio": "outputs/echomimic_v3_action_lib/p1/raw/silence_4s.wav",
+    "output": "outputs/inhale/p1/48.mp4",
+    "seed": 48,
+    "audio_guidance_scale": 0.5,
+    "guidance_scale": 6,
+    "prompt": "A seated man blinks once and breathes softly through barely parted lips. He remains still, eyes facing camera, quiet attentive expression. Stable head, still hands and shoulders, static camera.",
+    "negative_prompt": "speech, nodding, big gestures, shrugging, open mouth, raised eyebrows, camera movement, moving fingers",
+    "video_length": 33
+  },
+  {
+    "name": "inhale_43",
+    "image": "outputs/echomimic_v3_action_lib/p2/close.png",
+    "audio": "outputs/echomimic_v3_action_lib/p1/raw/silence_4s.wav",
+    "output": "outputs/inhale/43.mp4",
+    "seed": 43,
+    "audio_guidance_scale": 0.5,
+    "guidance_scale": 6,
+    "prompt": "The headset woman takes one quick visible breath in. She immediately parts her lips slightly, blinks both eyes once, and lifts her shoulders and upper chest together as she inhales. Her shoulders relax back down and her lips gently close. Subtle realistic movement. Locked camera, steady gaze and still hands.",
+    "negative_prompt": "talking, singing, laughing, yawning, exaggerated expression, turning, moving arms, camera movement, blurry, distortion",
+    "video_length": 37
+  }
+]

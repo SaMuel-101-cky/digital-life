@@ -41,6 +41,11 @@ const VIDEO_META = {
     mode: "分段交互",
     desc: "1.3B 轻量化 LTX VAE 驱动，原生微表情与头姿（512×512）",
   },
+  flashhead_lite_inhale: {
+    label: "SoulX-FlashHead Lite · 吸气打断",
+    mode: "分段交互 · 吸气过渡",
+    desc: "说话时点击打断或发送新消息，短暂吸气后回到待机。内置角色使用专用动作，自定义和合成照片使用轻微起伏。",
+  },
   flashhead_pro: {
     label: "SoulX-FlashHead Pro",
     mode: "分段交互",
@@ -102,6 +107,7 @@ const PRESETS = [
   {id: "E2E-06", label: "E2E-06 (EchoMimic V2 + CosyVoice2)", video: "echomimic_v2", tts: "cosyvoice"},
   {id: "E2E-07", label: "E2E-07 (MuseTalk + OpenVoice V2 + MeloTTS)", video: "musetalk", tts: "openvoice"},
   {id: "E2E-19", label: "E2E-19 (FlashHead Lite + CosyVoice3)", video: "flashhead_lite", tts: "cosyvoice3"},
+  {id: "E2E-19B", label: "E2E-19B (SoulX-FlashHead Lite + CosyVoice 3 · 吸气打断版)", video: "flashhead_lite_inhale", tts: "cosyvoice3"},
   {id: "E2E-20", label: "E2E-20 (FlashHead Pro + CosyVoice3)", video: "flashhead_pro", tts: "cosyvoice3"},
   {id: "FlashHead Lite 实时优化", label: "FlashHead Lite 实时优化 + CosyVoice3", video: "flashhead_lite_realtime", tts: "cosyvoice3"},
   {id: "E2E-21", label: "E2E-21 (Ditto + CosyVoice3)", video: "ditto", tts: "cosyvoice3"},
@@ -114,7 +120,7 @@ for (const preset of PRESETS) $("preset").add(new Option(preset.label, preset.id
 let peer, events, session, base, pending, timer, recorder;
 let managed = false, starting = false, managedVoice;
 let configuredLlm = "", runtimeConfig = null, serverState = null, demoCatalog = {};
-const EXPECTED_CONTROLLER_VERSION = 11;
+const EXPECTED_CONTROLLER_VERSION = 12;
 const urls = new Map();
 let metrics = {};
 
@@ -125,6 +131,10 @@ const isOffline = () => $("preset").value === "离线回放";
 
 function measure(name, value) {
   metrics[name] = value;
+  renderMetrics();
+}
+
+function renderMetrics() {
   $("metrics").replaceChildren(...Object.entries(metrics).flatMap(([key, val]) => {
     const label = document.createElement("dt"), data = document.createElement("dd");
     label.textContent = key; data.textContent = val;
@@ -234,7 +244,7 @@ function syncMaterialSourceOptions() {
   if (options.some(([value]) => value === current)) {
     select.value = current;
   } else {
-    select.value = video === "musetalk_realtime" ? "sun" : "custom";
+    select.value = video === "musetalk_realtime" ? "sun" : video === "flashhead_lite_inhale" ? "P1" : "custom";
   }
 }
 
@@ -249,11 +259,12 @@ function refreshUI() {
   const video = $("videoModel").value;
   const realtime = video === "musetalk_realtime";
   if (realtime) $("ttsModel").value = "cosyvoice";
+  const inhale = video === "flashhead_lite_inhale";
   const liteLive = video === "flashhead_lite_realtime";
   $("liteStart").hidden = !liteLive;
   $("liteStart").disabled = starting;
-  if (liteLive) $("ttsModel").value = "cosyvoice3";
-  $("ttsModel").disabled = realtime || liteLive || starting;
+  if (liteLive || inhale) $("ttsModel").value = "cosyvoice3";
+  $("ttsModel").disabled = realtime || liteLive || inhale || starting;
   $("videoModel").disabled = starting;
   const tts = $("ttsModel").value;
 
@@ -288,6 +299,8 @@ function refreshUI() {
 
   $("modulePanel").hidden = offline;
   $("materialSection").hidden = offline;
+  $("scenePanel").hidden = !managed || offline || source === "sun";
+  syncScene();
   $("interactive").hidden = offline;
   $("capture").hidden = offline;
   $("offline").hidden = !offline;
@@ -332,7 +345,7 @@ function refreshUI() {
 
     if (managed) {
       if (source === "sun") {
-        $("sourceHint").textContent = "直接使用内置官方 sun 视频和音频，无需上传素材，直接点击下方「生成数字人」即可。";
+        $("sourceHint").textContent = "官方 sun 使用预制视频，可直接生成。要替换背景，请选择「上传自定义素材」或 P1、P2 示例。";
       } else if (source === "P1" || source === "P2") {
         const available = demoCatalog[source]?.available !== false;
         $("sourceHint").textContent = available
@@ -386,6 +399,11 @@ function disconnect() {
   $("record").disabled = true;
   peer?.close(); events?.close(); clearInterval(timer);
   peer = events = session = pending = runtimeConfig = null;
+  if ("本次连接吸气打断" in metrics) {
+    delete metrics["打断动作"];
+    delete metrics["本次连接吸气打断"];
+    renderMetrics();
+  }
   $("video").srcObject = null;
   $("send").disabled = $("interrupt").disabled = $("disconnect").disabled = $("applyReference").disabled = true;
   $("connect").disabled = false;
@@ -420,6 +438,7 @@ function onPresetChange() {
 
 function onModuleChange() {
   if ($("videoModel").value === "flashhead_lite_realtime") $("ttsModel").value = "cosyvoice3";
+  if ($("videoModel").value === "flashhead_lite_inhale") $("ttsModel").value = "cosyvoice3";
   if ($("videoModel").value === "musetalk_realtime") {
     $("ttsModel").value = "cosyvoice";
   }
@@ -483,6 +502,10 @@ async function connect() {
     events.onmessage = ({data}) => {
       let msg;
       try { msg = JSON.parse(data); } catch { return; }
+      if (msg.event === "interrupt_inhale") {
+        measure("本次连接吸气打断", msg.count + " 次");
+        measure("打断动作", msg.source === "procedural" ? "轻微起伏" : msg.source + " 专用素材");
+      }
       if ((msg.event === "chat_reply" || msg.event === "chat_error") &&
           (!pending || msg.request_id !== pending.id)) return;
       if (pending && msg.request_id && msg.request_id !== pending.id) return;
@@ -633,7 +656,86 @@ $("interrupt").onclick = async () => {
   try { await post("/interrupt_talk", {sessionid: session}); pending = null; status("已请求打断"); }
   catch (e) { status(e.message); }
 };
-$("portrait").onchange = () => fileURL("portrait", "preview");
+const canvas = $("scenePreview");
+let scenePortrait, sceneFile, foreground, backdrop, revision = 0;
+
+function drawScene() {
+  if (!foreground || !backdrop || canvas.hidden) return;
+  const ctx = canvas.getContext("2d");
+  const {width: w, height: h} = canvas;
+  const blur = Number($("sceneBlur").value) * Math.max(w, h) / 1024;
+  const pad = Math.ceil(blur * 3);
+  const cover = Math.max((w + 2 * pad) / backdrop.width, (h + 2 * pad) / backdrop.height);
+  const bw = backdrop.width * cover, bh = backdrop.height * cover;
+  const crop = Number($("sceneCrop").value) / 100;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.filter = `blur(${blur}px)`;
+  ctx.drawImage(backdrop, (w + 2 * pad - bw) * crop - pad, (h + 2 * pad - bh) * crop - pad, bw, bh);
+  ctx.filter = "none";
+  const scale = Number($("sceneScale").value) / 100;
+  const x = Number($("sceneX").value) / 100;
+  ctx.drawImage(foreground, w * ((1 - scale) / 2 + x), h * (1 - scale), w * scale, h * scale);
+}
+
+async function syncScene() {
+  const source = $("materialSource").value;
+  const portrait = source === "custom" ? $("portrait").files[0] : source;
+  const file = $("scenePanel").hidden ? undefined : $("background").files[0];
+  if (scenePortrait === portrait && sceneFile === file) return;
+  const current = ++revision;
+  if (scenePortrait !== portrait) {
+    foreground?.close();
+    foreground = null;
+  }
+  backdrop?.close();
+  backdrop = null;
+  scenePortrait = portrait;
+  sceneFile = file;
+  canvas.hidden = $("sceneControls").hidden = $("saveScene").hidden = true;
+  $("clearScene").hidden = !file;
+  const hint = $("sceneHint");
+  hint.textContent = "";
+  if (!file) return;
+  if (!portrait) { hint.textContent = "请先选择人物照片"; return; }
+  hint.textContent = "正在本机处理照片…";
+  try {
+    if (file.size > 20 * 1024 * 1024) throw new Error("背景照片请控制在 20 MB 以内");
+    const bg = await createImageBitmap(file);
+    if (current !== revision) { bg.close(); return; }
+    backdrop = bg;
+    if (!foreground) {
+      const form = new FormData();
+      form.append(source === "custom" ? "photo" : "demo", portrait);
+      const res = await fetch("/controller/cutout", {method: "POST", body: form});
+      if (!res.ok) throw new Error(res.status === 413 ? "人物照片不能超过 8 MB" : (await res.json()).error);
+      const fg = await createImageBitmap(await res.blob());
+      if (current !== revision) { fg.close(); return; }
+      foreground = fg;
+    }
+    canvas.width = foreground.width;
+    canvas.height = foreground.height;
+    canvas.hidden = $("sceneControls").hidden = $("saveScene").hidden = false;
+    drawScene();
+    hint.textContent = "生成数字人将使用这张合成照";
+  } catch (error) {
+    if (current === revision) hint.textContent = error instanceof DOMException ? "无法读取照片，请使用 JPG 或 PNG" : error.message;
+  }
+}
+
+$("portrait").onchange = () => { fileURL("portrait", "preview"); syncScene(); };
+$("background").onchange = syncScene;
+$("sceneControls").oninput = drawScene;
+$("clearScene").onclick = () => {
+  $("background").value = "";
+  syncScene();
+};
+$("saveScene").onclick = () => {
+  const link = document.createElement("a");
+  link.download = "portrait-scene.png";
+  link.href = canvas.toDataURL();
+  link.click();
+};
 $("reference").onchange = () => fileURL("reference", "referencePlayer");
 $("applyReference").onclick = async () => {
   const file = $("reference").files[0], transcript = $("transcript").value.trim();
@@ -854,8 +956,9 @@ $("startChain").onclick = async () => {
   if (video === "flashhead_lite_realtime") form.append("lite_start", $("liteStart").value);
   form.append("realtime_source", source === "sun" ? "sun" : "custom");
   form.append("demo", (source === "P1" || source === "P2") ? source : "");
+  if (sceneFile && canvas.hidden) { status($("sceneHint").textContent); return; }
   if (source === "custom") {
-    if (image) form.append("photo", image);
+    if (!sceneFile && image) form.append("photo", image);
     if (audio && tMeta.needsAudio) form.append("reference", audio);
     if (transcript && tMeta.needsTranscript) form.append("transcript", transcript);
   }
@@ -866,6 +969,11 @@ $("startChain").onclick = async () => {
   disconnect();
   try {
     setBusy(true);
+    if (sceneFile) {
+      const png = await new Promise(resolve => canvas.toBlob(resolve));
+      if (!png) throw new Error("合成照导出失败，请重新选择背景");
+      form.append("photo", png, "portrait-scene.png");
+    }
     status("正在提交配置并启动对应模块服务...");
     serverState = await controllerCommand("start", form);
     updateRuntimeBadge();
